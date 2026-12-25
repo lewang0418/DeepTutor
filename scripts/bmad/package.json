@@ -1,0 +1,11 @@
+{
+  "name": "deeptutor-bmad",
+  "private": true,
+  "engines": {
+    "node": "22.22.2"
+  },
+  "dependencies": {
+    "bmad-dashboard": "1.0.19",
+    "bmad-method": "6.1.0"
+  }
+}

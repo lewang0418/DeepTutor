@@ -92,6 +92,9 @@ Fetch the upstream branch containing the fix. Review the exact commit and its
 prerequisites. On a new `fix/` branch from `dev`, use `git cherry-pick -x` with
 the verified commit ID. Run the regression test and affected suites before integrating.
 
-BMAD 6.1.0 workflows and templates live in `_bmad/`. The Codex skill wrappers and
-local CLI under `.agents/` are machine-local. New clones can read the tracked
-project context directly even before setting up the local BMAD integration.
+## Restore BMAD in a clone or worktree
+
+Run `./scripts/setup-bmad.sh` in each checkout. The fork tracks the BMAD 6.1.0
+workflows, templates and project context. Codex skills and npm tools under
+`.agents/` stay local. See [BMAD setup and dashboard](BMAD.md) for running
+parallel dashboards and reviewing changes to shared artifacts.

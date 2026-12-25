@@ -9,6 +9,17 @@
 data/
 !docs/data/
 !docs/data/**
+# BMAD workflow inputs are part of the versioned framework.
+!/_bmad/**/data/
+!/_bmad/**/data/**
+# Keep the shipped memory configuration and writing standards, but no personal notes.
+/_bmad/_memory/**
+!/_bmad/_memory/config.yaml
+!/_bmad/_memory/tech-writer-sidecar/
+!/_bmad/_memory/tech-writer-sidecar/documentation-standards.md
+/_bmad-output/brainstorming/
+/docs-for-dev/project-scan-report.json
+/docs-for-dev/.archive/project-scan-report-*.json
 /multi-user/
 # Public user documentation lives in docs/; developer/agent docs live in docs-for-dev/.
 # Keep obsolete local notes and downloaded references out of the repository.
