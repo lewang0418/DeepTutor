@@ -1,5 +1,9 @@
 # DeepTutor — Agent-Native Architecture
 
+For this fork, read the [project context](_bmad-output/project-context.md) and
+[branch and update guide](docs-for-dev/FORK_WORKFLOW.md) before making changes.
+Start feature branches from the fork's `dev`. Keep `main` at the original baseline.
+
 ## Overview
 
 DeepTutor is an **agent-native** intelligent learning companion organized
