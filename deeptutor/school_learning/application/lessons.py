@@ -19,11 +19,12 @@ from ..contracts.lessons import (
     LessonSubmission,
     LessonTask,
     LessonView,
+    Level,
     ProblemKind,
 )
 from ..domain import learning_time
 from ..errors import SchoolError
-from ..lessons import clear_progress, retire
+from ..lessons import clear_progress, coaching, retire
 from ..lessons.mathematics import Problem, assess, candidates
 from ..security import privacy
 from ..security.providers import authorized_config
@@ -152,9 +153,16 @@ def variants(
 ) -> list[Problem]:
     permitted = security.settings(db, session["student_id"]).progress
     seen = repo.used_problems(db, session, progress=permitted)
+    state = repo.guidance(db, session["session_id"])
+    previous = None
+    if state and state["planned_after"]:
+        current = repo.current(db, session["session_id"])
+        if state["planned_after"] == current["exercise_id"]:
+            previous = Problem.model_validate_json(current["problem"])
+    level: Level = "simpler" if state and state["difficulty"] == "simpler" else "standard"
     valid = []
-    for problem in candidates(objective.concept, kind, "standard"):
-        if problem.problem_id not in seen:
+    for problem in candidates(objective.concept, kind, level):
+        if problem.problem_id not in seen and (not previous or coaching.varied(previous, problem)):
             valid.append(problem)
             if len(valid) == 4:
                 break
@@ -171,11 +179,23 @@ def start(
     scope = assignment_service.resolve_scope(db, student_id, assignment_id)
     objective = _objective(scope, request.objective_id)
     source = _source(scope, objective.objective_id)
+    recording = security.settings(db, student_id).progress
+    if request.kind != "normal" and not recording:
+        raise SchoolError("PROGRESS_DISABLED")
     existing = db.execute(
         """SELECT * FROM school_lesson_sessions WHERE student_id=? AND assignment_id=?
            AND scope_version=? AND objective_id=? AND kind=? ORDER BY rowid DESC LIMIT 1""",
         (student_id, assignment_id, scope.scope_version, objective.objective_id, request.kind),
     ).fetchone()
+    if request.kind == "practice" and (existing is None or existing["finished"]):
+        # A recommendation is another way back to pending remediation. Starting
+        # a second stream would bypass the simpler exercise or lose its draft.
+        existing = db.execute(
+            """SELECT s.* FROM school_lesson_sessions s JOIN school_lesson_guidance g USING(session_id)
+            WHERE s.student_id=? AND s.assignment_id=? AND s.scope_version=? AND s.objective_id=?
+               AND s.kind='normal' AND s.finished=0 AND g.step IS NOT NULL""",
+            (student_id, assignment_id, scope.scope_version, objective.objective_id),
+        ).fetchone()
     if existing is not None and (request.kind == "normal" or not existing["finished"]):
         session_id = existing["session_id"]
         if learning_time.balance(db, student_id, assignment_id).stopped:
@@ -190,9 +210,7 @@ def start(
         plan = [cast(ProblemKind, kind)] * (5 if kind == "delayed" else 1)
     timestamp = database.now().isoformat()
     session_id = "school-session-" + database.new_id()
-    observed = security.settings(db, student_id).progress and claim_observed(
-        db, student_id, assignment_id
-    )
+    observed = recording and claim_observed(db, student_id, assignment_id)
     db.execute(
         """INSERT INTO school_lesson_sessions
            (session_id,student_id,assignment_id,scope_version,objective_id,kind,plan,observed,created_at,updated_at)
@@ -211,6 +229,8 @@ def start(
         ),
     )
     row = repo.session(db, student_id, session_id)
+    if request.kind == "practice":
+        repo.continue_practice(db, row)
     repo.insert_exercise(db, session_id, 0, _choose(db, row, objective, plan[0]), source)
     return view(db, student_id, session_id)
 
@@ -358,6 +378,7 @@ def view(db: sqlite3.Connection, student_id: str, session_id: str) -> LessonView
             tutoring.expire(db, exercise["exercise_id"])
         task = LessonTask(
             exercise_id=exercise["exercise_id"],
+            first_attempt_id=exercise["first_attempt_id"],
             page_id=item.source.page_id,
             printed_page=item.source.printed,
             question=item.problem.question,
@@ -410,13 +431,8 @@ def _editable(db: sqlite3.Connection, item: Activity) -> str | None:
     """Return the original ID for an authorised clarification, never another first response."""
     latest = _last(db, item.exercise["exercise_id"])
     if latest is None:
-        return None
-    if (
-        latest.correct is None
-        or latest.correct
-        and item.problem.reason_required
-        and not latest.reasoning
-    ):
+        return item.exercise["first_attempt_id"]
+    if latest.correct is not True or item.problem.reason_required and not latest.reasoning:
         return latest.correction_of or latest.attempt_id
     raise SchoolError("SUBMISSION_CONFLICT", 409)
 
@@ -464,29 +480,32 @@ def submit(
     response = request.response
     if not response.answer and not response.strokes:
         raise SchoolError("ANSWER_REQUIRED", 422)
-    result = assess(item.problem, response)
+    correction = request.correction_of is not None
+    result = assess(item.problem, response, correction=correction)
+    reason_needed = item.problem.reason_required or (correction and item.problem.kind == "familiar")
     if (
         result.correct
-        and item.problem.reason_required
+        and reason_needed
         and not (response.reasoning or response.strokes or response.model)
     ):
         raise SchoolError("REASONING_REQUIRED", 422)
-    if result.correct is None or (
-        item.problem.reason_required and result.correct and not result.reasoning
-    ):
-        feedback = "En saanut vielä selvää. Voit tarkentaa vastaustasi tai näyttää sen kuvalla."
-    elif result.correct:
-        feedback = item.problem.explanation
-    else:
-        feedback = "Kokeile vielä. Tarkista tehtävän luvut ja palaa kirjan esimerkkiin."
     prefs = security.settings(db, student_id)
+    reasoning = result.reasoning
+    if reasoning is False and not (prefs.progress and prefs.reasoning):
+        reasoning = None
+    correct = result.correct
+    if correction and correct and reason_needed and not reasoning:
+        correct = None
+    feedback = coaching.feedback(
+        item.problem, correct=correct, reasoning=reasoning, correction=correction
+    )
     stored = _response(response, prefs.reasoning)
     repo.save(db, item.exercise, request.revision, stored)
     outcome = LessonOutcome(
         attempt_id=database.new_id(),
         exercise_id=exercise_id,
-        correct=result.correct,
-        reasoning=result.reasoning,
+        correct=correct,
+        reasoning=reasoning,
         feedback=feedback,
         assisted=bool(item.exercise["helped"]),
         translated=bool(item.exercise["translated"]),
@@ -494,6 +513,7 @@ def submit(
         events=[],
         revision=request.revision + 1,
     )
+    repo.plan_follow_up(db, item.session, item.exercise, item.problem, outcome)
     repo.store_attempt(db, request, digest, stored, outcome)
     if prefs.progress:
         outcome.events = record_evidence(
@@ -505,13 +525,21 @@ def submit(
             attempt_id=outcome.attempt_id,
             problem_id=item.problem.problem_id,
             kind=item.problem.kind,
-            correct=result.correct,
-            reasoning=result.reasoning if result.correct is not None else None,
+            correct=correct,
+            reasoning=reasoning if correct is not None else None,
             translated=outcome.translated,
             helped=outcome.assisted,
             label=item.problem.question,
             session_id=item.session["session_id"],
-            misconception=None,
+            misconception=coaching.verified_observation(
+                reason=response.reasoning,
+                objective_id=item.objective.objective_id,
+                permitted_objectives=set(item.source.objective_ids),
+                session_id=item.session["session_id"],
+                attempt_id=outcome.attempt_id,
+            )
+            if reasoning is False and not outcome.assisted and not correction
+            else None,
             correction_of=request.correction_of,
             family=item.problem.family,
             observed=bool(item.session["observed"]),

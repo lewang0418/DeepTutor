@@ -27,6 +27,7 @@ import {
   type View,
 } from './common'
 import { LessonFeedback, PreviousWork, Review } from './LessonFeedback'
+import { LessonHelp } from './LessonHelp'
 import { useLessonDraft } from './useLessonDraft'
 import { useLessonTurn } from './useLessonTurn'
 
@@ -62,15 +63,23 @@ export function ExerciseForm({
   const draft = useLessonDraft(view.session_id, initial, onInvalid)
   const turn = useLessonTurn(view.session_id, task.exercise_id, view.help_turn, refresh)
   const [submitted, setSubmitted] = useState<Outcome | null>(null)
+  const [priorEdits, setPriorEdits] = useState<Outcome[]>([])
   const [translating, setTranslating] = useState(false)
   const [translationFailed, setTranslationFailed] = useState(false)
   const [english, setEnglish] = useState(task.translated)
   const [drawing, setDrawing] = useState(
     Boolean(initial.response.strokes?.length || initial.response.model)
   )
+  const [optional, setOptional] = useState(Boolean(initial.response.reasoning))
   const [book, setBook] = useState(false)
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(
+    Boolean(
+      view.last_result && initial.revision > view.last_result.revision && task.first_attempt_id
+    )
+  )
   const sourceButton = useRef<HTMLButtonElement>(null)
+  const passageButton = useRef<HTMLButtonElement>(null)
+  const fromPassage = useRef(false)
   const hintButton = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const problem = useRef<HTMLParagraphElement>(null)
@@ -82,15 +91,42 @@ export function ExerciseForm({
     view.last_result && view.last_result.revision > (submitted?.revision ?? -1)
       ? view.last_result
       : (submitted ?? view.last_result)
-  const prior = view.results.filter(outcome => outcome.exercise_id !== task.exercise_id)
-  const position = Math.min(
-    view.total,
-    view.completed + (view.last_result && view.last_result.correct !== null ? 0 : 1)
+  const prior = [
+    ...new Map(
+      [...view.results, ...priorEdits].map(outcome => [outcome.attempt_id, outcome])
+    ).values(),
+  ].filter(outcome => outcome.attempt_id !== result?.attempt_id)
+  const counted = view.results.some(
+    outcome => outcome.exercise_id === task.exercise_id && outcome.correct !== null
   )
+  const total = result?.total ?? view.total
+  const position = Math.min(total, view.completed + (counted ? 0 : 1))
+  const needsReason =
+    result?.correct === null || (result?.correct && task.reason_required && !result.reasoning)
+  const needsCorrection = result?.correct === false
+  const stepDown = result?.next_step === 'simpler'
   const answer = draft.answer
   const busy = draft.checking || pending || translating || turn.busy
   const locked = draft.locked || pending
   const canEdit = !result || editing
+  const helpOpen = turn.open && canEdit && !book
+  const setHelpOpen = turn.setOpen
+  useEffect(() => {
+    if (!helpOpen) return
+    function close(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setHelpOpen(false)
+        requestAnimationFrame(() => hintButton.current?.focus())
+      }
+    }
+    document.addEventListener('keydown', close)
+    return () => document.removeEventListener('keydown', close)
+  }, [helpOpen, setHelpOpen])
+  function revise() {
+    setEditing(true)
+    turn.setOpen(false)
+    requestAnimationFrame(() => heading.current?.focus())
+  }
   async function translate() {
     if (!task.english || translating) return
     if (english) {
@@ -117,8 +153,9 @@ export function ExerciseForm({
     }
   }
   function check() {
-    const initialId = result?.correction_of ?? result?.attempt_id ?? null
+    const initialId = result?.correction_of ?? result?.attempt_id ?? task.first_attempt_id ?? null
     void draft.check(initialId, confirmed => {
+      if (result) setPriorEdits(history => [...history, result])
       setSubmitted(confirmed)
       setEditing(false)
     })
@@ -128,7 +165,11 @@ export function ExerciseForm({
   }
   function closeBook() {
     setBook(false)
-    requestAnimationFrame(() => sourceButton.current?.focus())
+    requestAnimationFrame(() => {
+      const trigger = fromPassage.current ? passageButton.current : sourceButton.current
+      trigger?.focus()
+      fromPassage.current = false
+    })
   }
   return (
     <div className="@container space-y-4">
@@ -143,14 +184,14 @@ export function ExerciseForm({
                 {lessonText('page', { page: task.printed_page })}
               </span>
               <span className="tabular-nums" aria-hidden>
-                {position} / {view.total}
+                {position} / {total}
               </span>
               <span className="sr-only">
-                {lessonText('number', { current: position, total: view.total })}
+                {lessonText('number', { current: position, total: total })}
               </span>
             </div>
             <div className="flex gap-1" aria-hidden>
-              {Array.from({ length: view.total }, (_, index) => (
+              {Array.from({ length: total }, (_, index) => (
                 <span
                   key={index}
                   className={
@@ -161,6 +202,7 @@ export function ExerciseForm({
             </div>
           </div>
           <div className="space-y-2 break-words">
+            {task.simpler && <p className="font-medium">{lessonText('stripPractice')}</p>}
             <h2
               tabIndex={-1}
               ref={heading}
@@ -205,40 +247,30 @@ export function ExerciseForm({
                 type="button"
                 ref={hintButton}
                 className={secondary}
-                disabled={busy}
+                disabled={busy && !turn.open}
                 aria-expanded={turn.open}
                 onClick={() => {
-                  if (turn.parts.length) turn.setOpen(!turn.open)
+                  if (turn.open || turn.parts.length) turn.setOpen(!turn.open)
                   else turn.run('hint')
                 }}
               >
                 <Lightbulb size={18} aria-hidden />
-                {lessonText(turn.open && turn.parts.length ? 'hideHelp' : 'hint')}
+                {lessonText(turn.open ? 'hideHelp' : 'hint')}
               </button>
             )}
           </div>
           {turn.open && !turn.generating && canEdit && (
-            <aside aria-label={lessonText('hint')} className="space-y-3 rounded-xl bg-muted p-4">
-              <div className="space-y-2" aria-live="polite">
-                {turn.parts.map(text => (
-                  <p key={text}>{text}</p>
-                ))}
-                {turn.busy && (
-                  <p>{lessonText(turn.recovering ? 'resumeNetwork' : 'helpLoading')}</p>
-                )}
-                {turn.error && <p role="alert">{lessonText('helpFail')}</p>}
-              </div>
-              {task.help_available && turn.parts.length > 0 && (
-                <button
-                  className={secondary}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => turn.run('explain')}
-                >
-                  {lessonText('explainMore')}
-                </button>
-              )}
-            </aside>
+            <LessonHelp
+              turn={turn}
+              english={Boolean(english && task.english)}
+              busy={busy}
+              explain={task.help_available}
+              passage={passageButton}
+              openPassage={() => {
+                fromPassage.current = true
+                setBook(true)
+              }}
+            />
           )}
           {canEdit ? (
             <form
@@ -288,9 +320,17 @@ export function ExerciseForm({
                     />
                   </label>
                 )}
-                {task.reason_required && (
+                {!task.reason_required && !result && !task.first_attempt_id && !optional && (
+                  <button type="button" className={secondary} onClick={() => setOptional(true)}>
+                    {lessonText('optionalReason')}
+                  </button>
+                )}
+                {(task.reason_required || result || task.first_attempt_id || optional) && (
                   <label className="block space-y-2">
                     <span className="font-medium">{lessonText('explain')}</span>
+                    {(result || task.first_attempt_id) && (
+                      <span className="block">{lessonText('revisedPrompt')}</span>
+                    )}
                     <textarea
                       aria-label={lessonText('explain')}
                       autoComplete="off"
@@ -366,44 +406,53 @@ export function ExerciseForm({
           ) : (
             <>
               <LessonFeedback result={result} reasonRequired={task.reason_required} />
-              <Review result={result} onInvalid={onInvalid} />
+              {result.correction_of && <p className="font-medium">{lessonText('revised')}</p>}
+              <Review key={result.attempt_id} result={result} onInvalid={onInvalid} />
               {turn.generating && <p role="status">{lessonText('preparing')}</p>}
               {turn.error === 'generate' && <p role="alert">{lessonText('generationFail')}</p>}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
                   className={
-                    position === view.total && result.correct !== null ? primary : secondary
+                    position === total && !needsReason && !needsCorrection ? primary : secondary
                   }
                   disabled={busy}
                   onClick={stop}
                 >
                   {lessonText('finish')}
                 </button>
-                {result.correct === null ||
-                (result.correct && task.reason_required && !result.reasoning) ? (
-                  <button type="button" className={primary} onClick={() => setEditing(true)}>
-                    {lessonText('explain')}
+                {(needsReason || needsCorrection) && (
+                  <button
+                    type="button"
+                    className={stepDown && !needsReason ? secondary : primary}
+                    disabled={busy}
+                    onClick={revise}
+                  >
+                    {lessonText(needsCorrection ? 'correctAnswer' : 'explain')}
                   </button>
-                ) : (
-                  position < view.total && (
-                    <div className="flex flex-wrap gap-2">
-                      {task.generation_available && (
-                        <button
-                          className={secondary}
-                          type="button"
-                          disabled={busy}
-                          onClick={() => turn.run('generate')}
-                        >
-                          {lessonText('generation')}
-                        </button>
-                      )}
-                      <button type="button" className={primary} disabled={busy} onClick={advance}>
-                        {lessonText('next')}
-                        <ArrowRight size={19} aria-hidden />
+                )}
+                {!needsReason && position < total && (
+                  <div className="flex flex-wrap gap-2">
+                    {task.generation_available && (
+                      <button
+                        className={secondary}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => turn.run('generate')}
+                      >
+                        {lessonText('generation')}
                       </button>
-                    </div>
-                  )
+                    )}
+                    <button
+                      type="button"
+                      className={needsCorrection && !stepDown ? secondary : primary}
+                      disabled={busy}
+                      onClick={advance}
+                    >
+                      {lessonText('next')}
+                      <ArrowRight size={19} aria-hidden />
+                    </button>
+                  </div>
                 )}
               </div>
             </>

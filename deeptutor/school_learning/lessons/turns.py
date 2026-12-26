@@ -32,6 +32,7 @@ from deeptutor.services.llm.factory import complete_with_config
 from deeptutor.services.session.protocol import TurnRepository
 from deeptutor.services.workspace.activity import data_activity
 
+from .. import security
 from ..application import lessons
 from ..contracts.lessons import OpaqueId
 from ..errors import SchoolError
@@ -48,7 +49,7 @@ _SAFE_COMMAND = {"content", "session_id", "capability", "config", "client_submis
 class _Command(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     school_exercise: OpaqueId
-    action: Literal["hint", "generate", "explain"]
+    action: Literal["hint", "generate", "explain", "steps", "diagram", "example"]
     submission: OpaqueId
 
 
@@ -86,6 +87,7 @@ class LessonTurns:
     def active(self, session_id: str) -> dict[str, Any] | None:
         try:
             with database.transaction() as db:
+                repo.session(db, self._student(), session_id)
                 current = repo.current(db, session_id)
                 tutoring.expire(db, current["exercise_id"])
                 row = db.execute(
@@ -128,6 +130,8 @@ class LessonTurns:
                     raise SchoolError("SUBMISSION_CONFLICT")
                 return prior["turn_id"], False
             item = lessons.activity(db, student, cmd.school_exercise)
+            if cmd.action in generation.METHODS and not item.exercise["helped"]:
+                raise SchoolError("HINT_REQUIRED", 409)
             if cmd.action == "generate":
                 lessons.next_kind(db, item)
             if cmd.action in _PURPOSE and not tutoring.available(
@@ -221,7 +225,9 @@ class LessonTurns:
                 self._access(db, turn)
                 action = turn["action"]
             async with stream.stage("generation", source="deep_question"):
-                if action != "generate":
+                if action in generation.METHODS:
+                    await stream.content(action, source="deep_question")
+                elif action != "generate":
                     await stream.content("first", source="deep_question")
                 if action in _PURPOSE:
                     approved = await self._dispatch(turn_id)
@@ -289,6 +295,7 @@ class LessonTurns:
                             "first",
                             "parts",
                             "mark",
+                            *generation.METHODS,
                         }:
                             fragment = event.content
                         elif event.type == StreamEventType.RESULT:
@@ -345,19 +352,43 @@ class LessonTurns:
                 event_type = StreamEventType.ERROR
                 metadata["error_code"] = "EXPLANATION_UNAVAILABLE"
             else:
-                cues = {
-                    "first": generation.first_cue(item.problem),
-                    **generation.cues(item.problem),
-                }
-                if fragment not in cues or turn["action"] == "generate":
+                cues = generation.methods(item.problem)
+                action = turn["action"]
+                allowed = (
+                    {action}
+                    if action in generation.METHODS
+                    else (
+                        {"first", "parts", "mark"}
+                        if action == "explain"
+                        else {"first"}
+                        if action == "hint"
+                        else set()
+                    )
+                )
+                if fragment not in allowed or fragment not in cues:
                     raise SchoolError("INVALID_FRAGMENT")
                 event_type = StreamEventType.CONTENT
-                text = cues[fragment]
-                # Help is classified at delivery, not on request or provider dispatch.
-                db.execute(
-                    "UPDATE school_exercises SET helped=1 WHERE exercise_id=?",
-                    (turn["exercise_id"],),
+                text, english = cues[fragment]
+                if item.scope.english:
+                    metadata["english"] = english
+                student = item.scope.student_id
+                if fragment == "diagram" or (
+                    fragment == "first" and security.settings(db, student).diagram
+                ):
+                    metadata["diagram"] = generation.diagram(item.problem)
+                # The first delivered fragment classifies help. Replays neither resubmit
+                # evidence nor revive a parent-rejected preference suggestion.
+                delivered = db.execute(
+                    "UPDATE school_help_turns SET delivered=1 WHERE turn_id=? AND delivered=0",
+                    (turn_id,),
                 )
+                if delivered.rowcount:
+                    db.execute(
+                        "UPDATE school_exercises SET helped=1 WHERE exercise_id=?",
+                        (turn["exercise_id"],),
+                    )
+                    if fragment == "diagram":
+                        security.suggest_diagram(db, student)
             event = StreamEvent(
                 type=event_type,
                 source="deep_question",

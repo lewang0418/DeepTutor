@@ -338,3 +338,116 @@ async def test_generation_without_optional_progress_keeps_terminal_event(scenari
     scenario.next_output = [_proposal()]
     events = await _events(scenario, await _start(scenario, "generate"))
     assert events[-1]["metadata"]["status"] == "completed"
+    with scenario.db.transaction() as db:
+        assert not db.execute("SELECT * FROM school_lesson_attempts").fetchall()
+        assert all(row[0] == "{}" for row in db.execute("SELECT draft FROM school_exercises"))
+
+
+def _compare(scenario):
+    _submit(scenario)
+    with scenario.db.transaction() as db:
+        session_id = scenario.view.session_id
+        second = lessons.advance(db, "emma", session_id, scenario.view.exercise.exercise_id)
+        lessons.submit(
+            db,
+            "emma",
+            second.exercise.exercise_id,
+            LessonSubmission(submission_id="number", revision=0, response=LessonAnswer(answer="3")),
+        )
+        scenario.view = lessons.advance(db, "emma", session_id, second.exercise.exercise_id)
+        assert scenario.view.exercise.options == ["⅓", "¼"]
+
+
+@pytest.mark.asyncio
+async def test_progressive_replay_and_words_never_give_away_the_answer(scenario, monkeypatch):
+    from deeptutor.school_learning import security
+
+    _compare(scenario)
+    exercise = scenario.view.exercise.exercise_id
+    monkeypatch.setattr(
+        security, "suggest_diagram", lambda db, sid: scenario.db.suggestions.append(sid)
+    )
+    with pytest.raises(RuntimeError):
+        await _start(scenario, "diagram")
+    with scenario.db.transaction() as db:
+        lessons.translate(db, "emma", exercise)
+    first = await _events(scenario, await _start(scenario))
+    cue = first[1]
+    assert "yhtä pitkää" in cue["content"] and "yhtä suuriin osiin" in cue["content"]
+    assert "Vertaa yhtä palaa" in cue["content"]
+    assert "one piece" in cue["metadata"]["english"]
+    assert "diagram" not in cue["metadata"]
+    seen = {cue["content"]}
+    for index, method in enumerate(("diagram", "steps", "example")):
+        turn = await _start(scenario, method, "action" + str(index))
+        events = await _events(scenario, turn)
+        assert events[-1]["metadata"]["status"] == "completed"
+        assert not any(
+            token in repr(events)
+            for token in ("⅓", "1/3", "¼", "1/4", "EXCLUDED_OTHER_SKILL", "larger", "suurempi")
+        )
+        content = events[1]
+        assert content["type"] == "content" and content["content"] not in seen
+        assert content["metadata"]["english"]
+        if method == "diagram":
+            assert content["metadata"]["diagram"] == [3, 4]
+            assert await _events(scenario, turn) == events
+            assert scenario.db.suggestions == ["emma"]
+            scenario.db.english = False
+            assert "english" not in (await _events(scenario, turn))[1]["metadata"]
+            scenario.db.english = True
+        seen.add(content["content"])
+    assert not scenario.model_calls
+    with scenario.db.transaction() as db:
+        assert (
+            db.execute("SELECT COUNT(*) FROM school_help_turns WHERE delivered=1").fetchone()[0]
+            == 4
+        )
+        result = lessons.submit(
+            db,
+            "emma",
+            exercise,
+            LessonSubmission(
+                submission_id="check",
+                revision=0,
+                response=LessonAnswer(answer="¼", reasoning="4 > 3"),
+            ),
+        )
+        assert result.assisted
+    scenario.db.scope_version += 1
+    assert (await _events(scenario, turn))[0]["type"] == "protocol_error"
+
+
+@pytest.mark.asyncio
+async def test_parent_diagram_setting_applies_only_on_request_and_malformed_replay_fails_closed(
+    scenario,
+):
+    _compare(scenario)
+    scenario.db.diagram = True
+    with scenario.db.transaction() as db:
+        assert not lessons.view(db, "emma", scenario.view.session_id).help_turn
+    turn = await _start(scenario)
+    first = await _events(scenario, turn)
+    assert first[1]["metadata"]["diagram"] == [3, 4]
+    with scenario.db.transaction() as db:
+        db.execute(
+            """UPDATE school_exercises SET problem=json_set(problem,'$.left',-1) WHERE exercise_id=?""",
+            (scenario.view.exercise.exercise_id,),
+        )
+    replay = await _events(scenario, turn)
+    assert replay[0]["type"] == "protocol_error" and "diagram" not in repr(replay)
+    with scenario.db.transaction() as db, pytest.raises(SchoolError, match="EXERCISE_UNAVAILABLE"):
+        lessons.view(db, "emma", scenario.view.session_id)
+
+
+@pytest.mark.asyncio
+async def test_unavailable_provider_does_not_prevent_verified_local_methods(scenario):
+    _compare(scenario)
+    scenario.approved.add("tutoring")
+    scenario.next_output.append('{"cue":"diagram","left":-2,"printed_page":43,"revision":0}')
+    failure = await _events(scenario, await _start(scenario, "explain"))
+    assert failure[-1]["metadata"]["status"] == "failed"
+    assert "-2" not in repr(failure)
+    scenario.approved.clear()
+    local = await _events(scenario, await _start(scenario, "steps", "local"))
+    assert "Laske" in local[1]["content"] and len(scenario.model_calls) == 1

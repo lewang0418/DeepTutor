@@ -254,3 +254,206 @@ it('retains the partial stroke on stylus cancellation and rejects stale pointer 
   expect(strokes).toHaveLength(1)
   expect(strokes[0]).toHaveLength(2)
 })
+
+it('links a correction to the original and opens fresh practice without carrying help', async () => {
+  const user = userEvent.setup()
+  const wrong = {
+    ...outcome,
+    correct: false,
+    reasoning: null,
+    feedback: 'Miten päätit vastauksesi?',
+  }
+  const corrected = {
+    ...outcome,
+    attempt_id: 'corrected',
+    correction_of: wrong.attempt_id,
+    revision: 8,
+    total: 7,
+    next_step: 'fresh',
+    feedback: 'Korjasit vastauksesi.',
+  }
+  mock.get.mockResolvedValue({
+    ...initial,
+    completed: 3,
+    last_result: wrong,
+    results: [wrong],
+    draft: { ...initial.draft, response: { answer: '¼', reasoning: '' }, revision: 6 },
+  })
+  mock.send.mockImplementation(async (path, _method, data) => {
+    if (path.endsWith('/draft')) return { ...data, revision: data.revision + 1 }
+    if (path.endsWith('/attempts')) return corrected
+    if (path.endsWith('/advance'))
+      return {
+        ...initial,
+        completed: 3,
+        total: 7,
+        exercise: {
+          ...initial.exercise,
+          exercise_id: 'fresh',
+          question: 'Kumpi on suurempi, ½ vai ⅕? Perustele.',
+        },
+        draft: { ...initial.draft, exercise_id: 'fresh', revision: 0 },
+        results: [wrong, corrected],
+      }
+    return initial
+  })
+  render(<ExerciseWorkspace sessionId="session1" />)
+  expect(await screen.findByText('Miten päätit vastauksesi?')).toBeVisible()
+  expect(screen.queryByText(fi.answerOK)).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Korjaa vastausta' }))
+  expect(screen.getByRole('radio', { name: /neljäsosa/i })).toBeChecked()
+  await user.click(screen.getByRole('radio', { name: /kolmasosa/i }))
+  const reason = screen.getByRole('textbox', { name: 'Perustele' })
+  await user.type(reason, 'Sama kokonainen, eri määrä osia.')
+  await user.click(screen.getByRole('button', { name: 'Tarkista' }))
+  expect(await screen.findByText(corrected.feedback)).toBeVisible()
+  expect(screen.getByText('3 / 7')).toBeVisible()
+  expect(screen.getByText('Korjaus')).toBeVisible()
+  expect(mock.send.mock.calls.find(([p]) => p.endsWith('/attempts'))?.[2]).toMatchObject({
+    correction_of: 'initial',
+    response: { answer: '⅓', reasoning: 'Sama kokonainen, eri määrä osia.' },
+  })
+  await user.click(screen.getByRole('button', { name: 'Seuraava tehtävä' }))
+  await screen.findByText('Kumpi on suurempi, ½ vai ⅕? Perustele.')
+  expect(screen.getByText('4 / 7')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Vihje' })).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByRole('textbox', { name: 'Perustele' })).toHaveValue('')
+  expect(screen.getByRole('button', { name: 'English' })).toBeEnabled()
+})
+
+it('preserves the first identity on resumed unsupported corrections and offers simpler practice', async () => {
+  const user = userEvent.setup()
+  const wrong = { ...outcome, correct: false, reasoning: false, feedback: 'Vertasit nimittäjiä.' }
+  const unclear = {
+    ...outcome,
+    attempt_id: 'unclear',
+    correction_of: wrong.attempt_id,
+    correct: null,
+    reasoning: null,
+    feedback: 'Voitko kertoa lisää?',
+    revision: 8,
+  }
+  mock.get.mockResolvedValue({
+    ...initial,
+    completed: 3,
+    last_result: unclear,
+    results: [wrong, unclear],
+    draft: { ...initial.draft, revision: 8, response: { answer: '⅓', reasoning: 'Ehkä' } },
+  })
+  mock.send.mockResolvedValueOnce({
+    ...outcome,
+    correction_of: wrong.attempt_id,
+    attempt_id: 'revision',
+    next_step: 'simpler',
+    total: 7,
+    revision: 9,
+  })
+  render(<ExerciseWorkspace sessionId="session1" />)
+  expect(await screen.findByText('Voitko kertoa lisää?')).toBeVisible()
+  expect(screen.getByText('3 / 6')).toBeVisible()
+  expect(screen.queryByText(fi.answerOK)).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Perustele' }))
+  await user.click(screen.getByRole('button', { name: 'Tarkista' }))
+  await screen.findByText(outcome.feedback)
+  expect(mock.send.mock.calls[0][2].correction_of).toBe('initial')
+  expect(screen.getByText(/kokeillaan suikaleilla/i)).toBeVisible()
+})
+
+it('offers a safe stop if no verified variant exists and keeps the accepted answer', async () => {
+  const user = userEvent.setup()
+  mock.get.mockResolvedValue({ ...initial, completed: 3, last_result: outcome, results: [outcome] })
+  mock.send.mockRejectedValueOnce(
+    new ApiError({
+      scope: 'session',
+      code: 'PRACTICE_VARIANT_UNAVAILABLE',
+      status: 409,
+      retryable: false,
+      message: 'Unavailable',
+    })
+  )
+  render(<ExerciseWorkspace sessionId="session1" />)
+  await user.click(await screen.findByRole('button', { name: 'Seuraava tehtävä' }))
+  expect(await screen.findByText(/uutta tarkistettua tehtävää/i)).toBeVisible()
+  expect(screen.getByText(outcome.feedback)).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Lopeta' })).toBeEnabled()
+})
+
+it('accepts a voluntary explanation on a simpler item before checking', async () => {
+  const user = userEvent.setup()
+  mock.get.mockResolvedValue({
+    ...initial,
+    exercise: { ...initial.exercise, reason_required: false, simpler: true },
+  })
+  render(<ExerciseWorkspace sessionId="session1" />)
+  await user.click(await screen.findByRole('radio', { name: /neljäsosa/i }))
+  await user.click(screen.getByRole('button', { name: 'Lisää perustelu' }))
+  await user.type(screen.getByRole('textbox', { name: 'Perustele' }), 'Koska 4 on suurempi kuin 3.')
+  await user.click(screen.getByRole('button', { name: 'Tarkista' }))
+  await waitFor(() => expect(mock.send.mock.calls.at(-1)?.[0]).toContain('/attempts'))
+  expect(mock.send.mock.calls.at(-1)?.[2].response).toMatchObject({
+    answer: '¼',
+    reasoning: 'Koska 4 on suurempi kuin 3.',
+  })
+})
+
+it('closes historical work when a fresh policy withholds saved reasoning', async () => {
+  const user = userEvent.setup()
+  let reasoning = true
+  mock.get.mockImplementation(async path => {
+    if (path.endsWith('/work'))
+      return {
+        outcome,
+        question,
+        printed_page: 42,
+        answer: { answer: '⅓', reasoning: 'Yksityinen perustelu' },
+      }
+    return {
+      ...initial,
+      exercise: null,
+      draft: null,
+      status: 'summary',
+      completed: 3,
+      results: [outcome],
+      save_reasoning: reasoning,
+    }
+  })
+  render(<ExerciseWorkspace sessionId="session1" />)
+  await user.click(await screen.findByText('Aiemmat vastaukset'))
+  await user.click(await screen.findByRole('button', { name: 'Näytä vastaukseni' }))
+  expect(await screen.findByText('Yksityinen perustelu')).toBeVisible()
+  reasoning = false
+  fireEvent(window, new Event('focus'))
+  await waitFor(() => expect(screen.queryByText('Yksityinen perustelu')).not.toBeInTheDocument())
+})
+
+it('restores a partially saved correction for the same attempt after reload', async () => {
+  const user = userEvent.setup()
+  const wrong = {
+    ...outcome,
+    correct: false,
+    reasoning: null,
+    feedback: 'Miten päätit vastauksesi?',
+  }
+  mock.get.mockResolvedValue({
+    ...initial,
+    exercise: { ...initial.exercise, first_attempt_id: wrong.attempt_id },
+    last_result: wrong,
+    results: [wrong],
+    completed: 3,
+    draft: { ...initial.draft, response: { answer: '⅓', reasoning: 'Korjaukseni' }, revision: 7 },
+  })
+  mock.send.mockResolvedValueOnce({
+    ...outcome,
+    attempt_id: 'corrected',
+    correction_of: wrong.attempt_id,
+    revision: 8,
+  })
+  render(<ExerciseWorkspace sessionId="session1" />)
+  expect(await screen.findByRole('textbox', { name: 'Perustele' })).toHaveValue('Korjaukseni')
+  await user.click(screen.getByRole('button', { name: 'Tarkista' }))
+  await screen.findByText(outcome.feedback)
+  expect(mock.send.mock.calls.at(-1)?.[2]).toMatchObject({
+    revision: 7,
+    correction_of: wrong.attempt_id,
+  })
+})

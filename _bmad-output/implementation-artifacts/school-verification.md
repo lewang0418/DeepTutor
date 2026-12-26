@@ -86,3 +86,21 @@ The branch `feat/school-exercises` started at `16f21cb88`. Stories 4.1–4.11 ad
 The first review reproduced 50 seconds of billed time after five seconds of practice. Reading a finished answer, resuming a receipt or replaying a confirmation no longer starts a heartbeat. Multiple excerpts on the same printed page now reopen the assigned position, and delayed maintenance cannot reopen expired work. A separate failing test reproduced a completed photo decode lost during reordering. Functional state updates now preserve that result.
 
 A parent’s prior notice cannot approve a replacement model on the same host. The server verifies the reviewed configuration and current relationship on approval. Existing grants require renewed review on upgrade. Restores reject overlapping destinations and missing or damaged required textbook assets. The offline copy drops generated orphan files while preserving referenced material. See the [lesson review](school-lesson-verification.md) for the item and replay checks. Educational review, provider timing and the device and family gates stay open. Academic and award consumers are checked as their epics land.
+
+## Epic 5
+
+The branch `feat/school-coaching` started at `217d72d8e`. Six stories add graduated hints, clarification, diagrams, corrections, independent transfer and adaptation within verified material.
+
+### Checks and evidence
+
+- The full Python suite passed 16,975 tests and 31 subtests, with 136 skips and 68 warnings.
+- `npm --prefix web run check:fast` passed 1,538 Node and 1,964 Vitest tests with 59 existing lint warnings. All 27 school Chromium cases passed.
+- Scoped Ruff, mypy with imported packages skipped, ESLint, TypeScript, locale checks, architecture and import boundaries, generated requirements, OpenAPI and TypeScript contracts and documentation checks passed.
+- 376 focused Python tests and 40 school UI tests passed. Signed household tests covered source confinement, withdrawn scope, help and replay, strict, limited and flexible time stops and a generation request crossing the limit.
+- A signed Chromium session against the running API submitted an incorrect ¼ versus ⅓ comparison. The learner requested a hint, opened the diagram, explained the correction and received another problem. Another comparable error led to simpler practice. Assisted success kept the simpler level. Independent success with English support restored the original difficulty. The session summary preserved seven submissions.
+- The production build passed all nine JavaScript budgets. The local automated accessibility scan of the open diagram reported no definite violations. Contrast and physical assistive technology still need checking.
+- Offline recovery upgraded the version-four copy with 58 school rows and 116 files in 12 workspaces. Reopening the version-five backup after practice verified 95 rows and the same files, three profiles and two family links. The original copies stayed intact.
+
+### Review and limits
+
+Review addressed pending adaptations after alternate entry, duplicate receipts, help disclosure, retention and verification of existing columns during the coaching migration. See [the coaching review](school-coaching-verification.md). One pre-existing narrow-screen formula scroll assertion failed intermittently in the separate Learning suite. An eight-run stress check reproduced it on both the original and new builds. All 18 Learning cases passed on the next full run and on each build in serial. The pilot still needs a Finnish reviewer, real assistive technology, appropriate task difficulty and a family trial.

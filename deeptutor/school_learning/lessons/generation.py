@@ -83,7 +83,13 @@ def first_cue(problem: Problem) -> str:
         )
     if problem.template == "loaves":
         return "Mitä tiedät kummankin kokonaisen leivän koosta?"
-    return "Kuvittele kaksi yhtä pitkää paperisuikaletta. Miten voit jakaa ne yhtä suuriin osiin?"
+    invitation = (
+        "Vertaa merkitsemiäsi osuuksia." if problem.equal else "Vertaa yhtä palaa kummastakin."
+    )
+    return (
+        "Ota kaksi yhtä pitkää paperisuikaletta. Jaa kumpikin yhtä suuriin osiin tehtävän lukujen mukaan. "
+        + invitation
+    )
 
 
 def cues(problem: Problem) -> dict[str, str]:
@@ -96,6 +102,11 @@ def cues(problem: Problem) -> dict[str, str]:
         return {
             "parts": "Piirrä toinen leipä aivan pieneksi ja toinen suureksi. Mitä huomaat, kun vertaat paloja?",
             "mark": "Kokeile vaihtaa leipien koot keskenään. Säilyykö palojen järjestys?",
+        }
+    if problem.equal:
+        return {
+            "parts": "Laske kaikkien osien määrä kummassakin suikaleessa. Kuinka monta osaa kumpikin murtoluku pyytää valitsemaan?",
+            "mark": "Merkitse kummastakin suikaleesta pyydetty osuus. Aseta suikaleiden alkupäät kohdakkain.",
         }
     return {
         "parts": "Laske kummankin kokonaisen kaikki yhtä suuret osat. Vertaa sitten yhden osan kokoa.",
@@ -146,3 +157,102 @@ def prompt(
     else:
         raise ValueError("No approved choices")
     return json.dumps(data, ensure_ascii=False)
+
+
+# These alternatives are reviewed locally. A model cannot supply text,
+# labels, rendering instructions or mathematical parameters for a diagram.
+METHODS = frozenset({"diagram", "example", "steps"})
+
+
+def methods(problem: Problem) -> dict[str, tuple[str, str]]:
+    if problem.kind == "recall":
+        return {
+            "first": (
+                first_cue(problem),
+                "Look at the fraction bar. Where can you see the number of equal parts in the whole?",
+            ),
+            "parts": (
+                cues(problem)["parts"],
+                "Imagine cutting one sheet into equal pieces. Which number would you use to count the pieces?",
+            ),
+            "mark": (
+                cues(problem)["mark"],
+                "Look at a single piece. Which number tells you how many parts there are in the whole sheet?",
+            ),
+            "diagram": (
+                "Katso esimerkkisuikaleita. Missä kohtaa murtolukua kertoisit kaikkien osien määrän?",
+                "Look at these sample strips. Where in a fraction would you put the total number of parts?",
+            ),
+            "example": (
+                "Taita paperi yhtä suuriin osiin. Miten kertoisit kaverille, kuinka monta osaa paperissa on?",
+                "Fold a sheet into equal parts. How would you tell a friend the number of parts?",
+            ),
+            "steps": (
+                "Etsi murtoviiva. Katso sen ylä- ja alapuolelle. Kumpi paikka kertoo, kuinka moneen osaan kokonainen jaettiin?",
+                "Find the fraction bar. Look above and below it. Where do you see how many parts the whole was divided into?",
+            ),
+        }
+    if problem.template == "loaves":
+        return {
+            "first": (first_cue(problem), "What do you know about the size of each whole loaf?"),
+            "parts": (
+                cues(problem)["parts"],
+                "Draw a very small loaf and a large loaf. What do you notice when you compare their pieces?",
+            ),
+            "mark": (
+                cues(problem)["mark"],
+                "Try swapping the loaf sizes. Does the order of the pieces stay the same?",
+            ),
+            "diagram": (
+                "Kuvittele ensin kaksi samanpituista leipää. Entä jos toinen leipä onkin pidempi?",
+                "Imagine two loaves of the same length first. What if one loaf is longer?",
+            ),
+            "example": (
+                "Mieti sämpylää ja isoa limppua. Miten valitset niistä palan?",
+                "Think of a roll and a large loaf. How would you take a piece of each?",
+            ),
+            "steps": (
+                "Piirrä kaksi leipää. Jaa ne osiin. Muuta sitten toisen leivän kokoa ja vertaa uudelleen.",
+                "Draw two loaves. Divide them into parts. Change the size of one loaf and compare again.",
+            ),
+        }
+    fi = "Vertaa merkittyjä osuuksia." if problem.equal else "Vertaa yhtä palaa kummastakin."
+    en = "Compare the marked portions." if problem.equal else "Compare one piece from each."
+    return {
+        "first": (
+            first_cue(problem),
+            "Take two equal-length strips. Divide each into equal parts using the numbers in the question. "
+            + en,
+        ),
+        "parts": (
+            cues(problem)["parts"],
+            "Count all the equal parts in each strip. How many parts does each fraction ask you to select?"
+            if problem.equal
+            else "Count all the equal parts in each strip. Then compare a single piece.",
+        ),
+        "mark": (
+            cues(problem)["mark"],
+            "Mark the requested amount on each strip. Line up the ends of the strips.",
+        ),
+        "diagram": (
+            "Suikaleet ovat yhtä pitkät. Etsi kuvasta kummankin murtoluvun osuus.",
+            "The strips have equal length. Find the portion shown by each fraction.",
+        ),
+        "example": (
+            "Leikkaa kaksi yhtä pitkää nauhaa osiin tehtävän lukujen mukaan. Laita valitsemasi palat vierekkäin.",
+            "Cut two ribbons of equal length into pieces using the numbers in the question. Place your chosen pieces side by side.",
+        ),
+        "steps": (
+            "1. Piirrä kaksi yhtä pitkää suikaletta. 2. Jaa ne yhtä suuriin osiin. Laske osat. 3. Merkitse pyydetyt osat. 4. "
+            + fi,
+            "1. Draw two equal-length strips. 2. Divide them and count the parts. 3. Mark the requested parts. 4. "
+            + en,
+        ),
+    }
+
+
+def diagram(problem: Problem) -> list[int]:
+    if problem.kind == "recall":
+        # A vocabulary hint uses other partitions, never the requested count.
+        return [part for part in (2, 3, 4) if part != problem.left][:2]
+    return [problem.left, problem.right]

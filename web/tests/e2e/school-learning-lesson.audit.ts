@@ -3,7 +3,8 @@ import { sourceModuleInventory } from './fixtures/modules'
 
 const question = 'Kumpi on suurempi, ⅓ vai ¼? Perustele.'
 const english = 'Which is larger, ⅓ or ¼? Explain your reasoning.'
-const hint = 'Kuvittele kaksi yhtä pitkää paperisuikaletta. Miten voit jakaa ne yhtä suuriin osiin?'
+const hint =
+  'Ota kaksi yhtä pitkää paperisuikaletta. Jaa kumpikin yhtä suuriin osiin tehtävän lukujen mukaan. Vertaa yhtä palaa kummastakin.'
 const feedback = 'Kun sama kokonainen jaetaan useampaan yhtä suureen osaan, palat pienenevät.'
 const balance = {
   mode: 'strict',
@@ -15,7 +16,13 @@ const balance = {
   extension_seconds: 0,
 }
 
-async function setup(page: Page, layout: string, theme: string, interrupt = false) {
+async function setup(
+  page: Page,
+  layout: string,
+  theme: string,
+  interrupt = false,
+  malformed = false
+) {
   const commands: string[] = []
   const submitted: string[] = []
   let revoked = false
@@ -144,6 +151,15 @@ async function setup(page: Page, layout: string, theme: string, interrupt = fals
         commands.push('resume-' + command.seq)
       } else return
       expect(command.protocol_version).toBe('2.0')
+      const action = command.config?.action
+      const method =
+        action === 'diagram'
+          ? 'Suikaleet ovat yhtä pitkät.'
+          : action === 'steps'
+            ? 'Laske osat.'
+            : action === 'example'
+              ? 'Leikkaa kaksi yhtä pitkää nauhaa.'
+              : hint
       for (const [index, type] of ['stage_start', 'content', 'result', 'done'].entries()) {
         if (interrupt && command.type === 'start_turn' && index === 2) {
           void socket.close({ code: 1012 })
@@ -157,8 +173,16 @@ async function setup(page: Page, layout: string, theme: string, interrupt = fals
             turn_id: 'school-turn-help',
             source: 'deep_question',
             stage: 'generation',
-            content: type === 'content' ? hint : '',
-            metadata: type === 'done' ? { status: 'completed' } : {},
+            content: type === 'content' ? method : '',
+            metadata:
+              type === 'done'
+                ? { status: 'completed' }
+                : type === 'content'
+                  ? {
+                      english: 'Compare one piece from each.',
+                      diagram: action === 'diagram' ? (malformed ? [0, 222] : [3, 4]) : undefined,
+                    }
+                  : {},
             session_id: view.session_id,
             seq: index + 1,
             timestamp: 1234,
@@ -251,6 +275,31 @@ for (const [layout, theme] of [
       await hintButton.focus()
       await page.keyboard.press('Enter')
       await expect(article.getByText(hint)).toBeVisible()
+      const help = article.getByRole('complementary', { name: 'Vihje' })
+      await expect(help.getByText('Compare one piece from each.')).toHaveAttribute('lang', 'en')
+      await help.getByRole('button', { name: 'Näytä kuva' }).tap()
+      await expect(
+        help.getByRole('img', { name: /Ylempi suikale.*3 yhtä suurta osaa, 0 väritetty/ })
+      ).toBeVisible()
+      await expect(
+        help.getByRole('img', { name: /Alempi suikale.*4 yhtä suurta osaa, 0 väritetty/ })
+      ).toBeVisible()
+      expect(await help.innerText()).not.toContain('⅓')
+      expect(await help.innerText()).not.toContain('¼')
+      await help.screenshot({ path: info.outputPath('diagram.png') })
+      await help.getByRole('button', { name: 'Pienin askelin' }).tap()
+      await expect(help.getByText('Laske osat.')).toBeVisible()
+      await help.getByRole('button', { name: 'Arjen esimerkki' }).tap()
+      await expect(help.getByText('Leikkaa kaksi yhtä pitkää nauhaa.')).toBeVisible()
+      const passage = help.getByRole('button', { name: 'Katso kirjan kohtaa' })
+      await passage.tap()
+      await expect(page.getByRole('img', { name: 'Oppikirjan sivu 42' })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(passage).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(hintButton).toBeFocused()
+      await expect(input).toHaveValue(feedback)
+      await expect(radio).toBeChecked()
       expect(
         await article.evaluate(element => element.scrollWidth - element.clientWidth)
       ).toBeLessThanOrEqual(1)
@@ -287,4 +336,25 @@ test('Replays only the missing help suffix after a socket interruption', async (
   await expect.poll(() => fixture.commands, { timeout: 10000 }).toEqual(['start', 'resume-2'])
   await expect(page.getByText(hint)).toHaveCount(1)
   await expect(page.getByRole('button', { name: 'Tarkista' })).toBeEnabled()
+})
+
+test('Withholds malformed partitions and keeps an available alternative and the draft', async ({
+  page,
+}) => {
+  test.setTimeout(60000)
+  const fixture = await setup(page, 'modern', 'light', false, true)
+  await page.goto('/school/learn/school-session-one', { waitUntil: 'domcontentloaded' })
+  const input = page.getByRole('textbox', { name: 'Perustele' })
+  await expect(input).toBeVisible({ timeout: 30000 })
+  await input.fill('Oma keskeneräinen vastaus')
+  await page.getByRole('button', { name: 'Vihje' }).tap()
+  const help = page.getByRole('complementary', { name: 'Vihje' })
+  await help.getByRole('button', { name: 'Näytä kuva' }).tap()
+  await expect(help.getByRole('alert')).toBeVisible()
+  await expect(help.getByRole('img')).toHaveCount(0)
+  await expect(help.getByText('Suikaleet ovat yhtä pitkät.')).toHaveCount(0)
+  await help.getByRole('button', { name: 'Pienin askelin' }).tap()
+  await expect(help.getByText('Laske osat.')).toBeVisible()
+  await expect(input).toHaveValue('Oma keskeneräinen vastaus')
+  expect(fixture.commands).toEqual(['start', 'start', 'start'])
 })

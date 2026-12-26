@@ -33,9 +33,9 @@ _References — FR14, FR19–20 · NFR08, NFR10, NFR17–18 · SC10, DR08, DR10,
 - [x] Test excluded pages and sections, revoked revisions, altered IDs and all time modes.
 - [x] Verify current permissions and protected data handling in both layouts. Run focused tests before integration.
 
-## Remaining acceptance checks
+## Follow-up verification
 
-- [ ] Repeat SC10 at the exercise, hint, feedback, translation, replay and assessment boundaries. No live model or external processing was used.
+- [x] Synthetic HTTP and WebSocket tests checked the excluded neighbouring PDF page at answer, hint, feedback, translation and replay boundaries. [Verified in Epic 5](school-verification.md#epic-5).
 
 ## Dev Notes
 

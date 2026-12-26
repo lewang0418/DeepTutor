@@ -1,5 +1,5 @@
 # generated: 2026-12-26T14:20:54+02:00
-# last_updated: 2026-12-26T23:27:55+02:00
+# last_updated: 2026-12-26T23:36:56+02:00
 # project: DeepTutor
 # project_key: NOKEY
 # tracking_system: file-system
@@ -36,7 +36,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-12-26T14:20:54+02:00'
-last_updated: '2026-12-26T23:27:55+02:00'
+last_updated: '2026-12-26T23:36:56+02:00'
 project: DeepTutor
 project_key: NOKEY
 tracking_system: file-system
@@ -101,13 +101,13 @@ development_status:
   epic-4-retrospective: optional
 
   # Epic 5 — Adaptive Teaching and Mistake Recovery
-  epic-5: backlog
-  5-1-ask-for-a-first-hint-without-losing-the-question: backlog
-  5-2-clarify-the-reasoning-behind-an-incorrect-answer: backlog
-  5-3-change-the-explanation-when-words-are-insufficient: backlog
-  5-4-correct-a-mistake-and-explain-what-changed: backlog
-  5-5-try-a-fresh-problem-after-assisted-work: backlog
-  5-6-step-down-after-two-comparable-errors-and-return-after-success: backlog
+  epic-5: done
+  5-1-ask-for-a-first-hint-without-losing-the-question: done
+  5-2-clarify-the-reasoning-behind-an-incorrect-answer: done
+  5-3-change-the-explanation-when-words-are-insufficient: done
+  5-4-correct-a-mistake-and-explain-what-changed: done
+  5-5-try-a-fresh-problem-after-assisted-work: done
+  5-6-step-down-after-two-comparable-errors-and-return-after-success: done
   epic-5-retrospective: optional
 
   # Epic 6 — Knowledge Mastery and Retention

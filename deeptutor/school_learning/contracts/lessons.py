@@ -11,6 +11,7 @@ ProblemKind = Literal[
     "recall", "explain", "familiar", "unfamiliar", "teach_back", "early", "delayed", "error_puzzle"
 ]
 Level = Literal["standard", "simpler"]
+NextStep = Literal["simpler", "return", "fresh"]
 OpaqueId = Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[a-zA-Z0-9_-]+$")]
 Coordinate = Annotated[float, Field(strict=True, ge=0, le=1, allow_inf_nan=False)]
 Stroke = Annotated[list[tuple[Coordinate, Coordinate]], Field(min_length=1, max_length=1024)]
@@ -79,6 +80,8 @@ class LessonOutcome(BaseModel):
     correction_of: str | None
     events: list[str]
     revision: int
+    next_step: NextStep | None = None
+    total: int | None = None
 
 
 class LessonTask(BaseModel):
@@ -94,6 +97,7 @@ class LessonTask(BaseModel):
     translated: bool
     help_available: bool
     generation_available: bool
+    first_attempt_id: str | None = None
 
 
 LessonState = Literal["active", "summary", "completed", "limit"]

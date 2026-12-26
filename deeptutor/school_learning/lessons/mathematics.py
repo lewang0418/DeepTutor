@@ -110,7 +110,8 @@ class Problem(BaseModel):
         if self.template == "number":
             return f"denominator-{self.left}"
         a, b = sorted((self.left, self.right))
-        return f"{self.family}-{self.template}-{a}-{b}"
+        template = "pieces" if self.template == "quantity" and not self.equal else self.template
+        return f"{self.family}-{template}-{a}-{b}"
 
     @property
     def question(self) -> str:
@@ -312,7 +313,83 @@ class Evaluation:
     reasoning: bool | None
 
 
-def assess(problem: Problem, response: LessonAnswer) -> Evaluation:
+_FI = (
+    "",
+    "",
+    "kaksi",
+    "kolme",
+    "neljä",
+    "viisi",
+    "kuusi",
+    "seitsemän",
+    "kahdeksan",
+    "yhdeksän",
+    "kymmenen",
+    "yksitoista",
+    "kaksitoista",
+)
+_EN = (
+    "",
+    "",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+)
+
+
+def _compared_denominators(problem: Problem, response: LessonAnswer) -> bool:
+    """Require the smaller unit fraction and a matching, unambiguous assertion."""
+    if (
+        problem.equal
+        or problem.kind == "recall"
+        or problem.template == "loaves"
+        or response.model
+        or response.strokes
+    ):
+        return False
+    smaller, larger = sorted((problem.left, problem.right))
+    if not quantities_equal(response.answer, f"1/{larger}"):
+        return False
+    reason = _phrase(response.reasoning)
+    fi = {f"1/{larger} on suurempi", f"1/{larger} on suurempi kuin 1/{smaller}"}
+    en = {f"1/{larger} is larger", f"1/{larger} is larger than 1/{smaller}"}
+    if (smaller, larger) == (3, 4):
+        fi.update(("neljäsosa on suurempi", "neljäsosa on suurempi kuin kolmasosa"))
+        en.update(("a quarter is larger", "a quarter is larger than a third"))
+    for conclusion in fi | en:
+        for connector in (", koska ", " koska ", " because "):
+            if reason.startswith(conclusion + connector):
+                reason = reason.removeprefix(conclusion + connector)
+        for connector in (", joten ", ", siksi ", ", so "):
+            if reason.endswith(connector + conclusion):
+                reason = reason.removesuffix(connector + conclusion)
+    reason = re.sub(r"^(?:koska|sillä|because) +", "", reason)
+    if reason.replace(" ", "") == f"{larger}>{smaller}":
+        return True
+    for word in ("suurempi", "isompi"):
+        if reason in (
+            f"{_FI[larger]} on {word} kuin {_FI[smaller]}",
+            f"{larger} on {word} kuin {smaller}",
+        ):
+            return True
+    for word in ("larger", "bigger", "greater"):
+        if reason in (
+            f"{_EN[larger]} is {word} than {_EN[smaller]}",
+            f"{larger} is {word} than {smaller}",
+        ):
+            return True
+    return False
+
+
+def assess(problem: Problem, response: LessonAnswer, *, correction: bool = False) -> Evaluation:
     given = _phrase(response.answer)
     key = _phrase(problem.key)
     if _quantity(key) is not None:
@@ -325,7 +402,9 @@ def assess(problem: Problem, response: LessonAnswer) -> Evaluation:
     else:
         correct = (given == key) if given in map(_phrase, problem.options) else None
 
-    if not problem.reason_required:
+    if correct is False and _compared_denominators(problem, response):
+        return Evaluation(False, False)
+    if not problem.reason_required and not (correction and problem.kind == "familiar"):
         return Evaluation(correct, None)
     key_type = (
         "loaves"

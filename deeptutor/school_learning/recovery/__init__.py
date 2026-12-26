@@ -19,6 +19,7 @@ from .inventory import (
     RecoveryError,
     Report,
     check,
+    columns,
     readonly,
     rebase,
     records,
@@ -70,20 +71,46 @@ def backup(
     return _report(header)
 
 
+def _verify_lesson_backfill(db: sqlite3.Connection) -> None:
+    # Each retained answer, including a correction whose original expired,
+    # must identify the same first submission. Unanswered work stays unlinked.
+    check(
+        not db.execute(
+            """SELECT 1 FROM school_exercises e
+               LEFT JOIN school_lesson_attempts a USING (exercise_id)
+               WHERE e.first_attempt_id IS NOT COALESCE(a.correction_of, a.attempt_id)
+               LIMIT 1"""
+        ).fetchone(),
+        "School migration changed first submission links",
+    )
+    check(
+        not db.execute(
+            "SELECT 1 FROM school_help_turns WHERE delivered IS NOT 0 LIMIT 1"
+        ).fetchone(),
+        "School migration changed help delivery",
+    )
+
+
 def _verify_store(data: Path, report: Report, state: dict, upgrade: bool) -> None:
     with database.offline_copy(data / SCHOOL), closing(sqlite3.connect(data / STORE)) as db:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("PRAGMA secure_delete=ON")
+        previous = db.execute("PRAGMA user_version").fetchone()[0]
         before = records(db)
+        retained = columns(db)
         database.migrate(db, verified_upgrade=upgrade)
-        after = records(db)
-        check(before.items() <= after.items(), "School migration changed retained records")
+        report.version = db.execute("PRAGMA user_version").fetchone()[0]
+        check(
+            records(db, projection=retained) == before,
+            "School migration changed retained records",
+        )
+        if previous < 5 <= report.version and "school_exercises" in retained:
+            _verify_lesson_backfill(db)
         with db:
             db.execute("BEGIN IMMEDIATE")
             policy.reconcile_school(db, state)
         expected = records(db)
-        report.version = db.execute("PRAGMA user_version").fetchone()[0]
         report.students = len(expected["school_students"])
         report.links = len(expected["school_links"])
         report.retained_rows = sum(len(rows) for rows in expected.values())

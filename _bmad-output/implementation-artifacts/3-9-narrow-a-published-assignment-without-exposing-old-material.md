@@ -33,9 +33,9 @@ _References — FR14–15, FR19–20 · NFR08–10, NFR14, NFR18, NFR24 · SC10 
 - [x] Check cancelled edits, stale concurrent updates, blocked source requests, revocation and active views.
 - [x] Verify current permissions and protected data handling in both layouts. Run focused tests before integration.
 
-## Remaining acceptance checks
+## Follow-up verification
 
-- [ ] Repeat the stale-scope test through integrated lesson replay, browser recovery and queued generation or tutoring operations.
+- [x] Narrowing revoked the saved assignment version, stale work and help replay. A late synthetic generation response could not advance the expired exercise. [Verified in Epic 5](school-verification.md#epic-5).
 
 ## Dev Notes
 

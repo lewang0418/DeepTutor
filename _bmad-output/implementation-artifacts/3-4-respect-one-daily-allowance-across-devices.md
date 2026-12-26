@@ -33,9 +33,9 @@ _References — FR17–18 · NFR24, NFR28 · SC12, TS06, DR26 · UX-DR47, 112, 1
 - [x] Verify overlap, timeout, DST, strict limit, flexible opt-in and one capped extension.
 - [x] Verify current permissions and protected data handling in both layouts. Run focused tests before integration.
 
-## Remaining acceptance checks
+## Follow-up verification
 
-- [ ] Repeat SC12 through the integrated lesson and help flows, including Finish and resume.
+- [x] Signed exercise and help tests covered the last second of practice, Finish, resume and all three continuation policies. [Verified in Epic 5](school-verification.md#epic-5).
 
 ## Dev Notes
 

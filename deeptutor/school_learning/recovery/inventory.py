@@ -163,17 +163,45 @@ def rebase(target: Path, mapping: dict[str, str]) -> None:
             check(db.execute("PRAGMA integrity_check").fetchone()[0] == "ok")
 
 
-def records(db: sqlite3.Connection) -> dict[str, list[str]]:
+def _identifier(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
+
+
+def columns(db: sqlite3.Connection) -> dict[str, tuple[str, ...]]:
+    """Remember the exact fields visible in each original table, even when empty."""
+    return {
+        name: tuple(
+            field[0]
+            for field in db.execute("SELECT * FROM " + _identifier(name) + " LIMIT 0").description
+        )
+        for (name,) in db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+        )
+    }
+
+
+def records(
+    db: sqlite3.Connection, *, projection: dict[str, tuple[str, ...]] | None = None
+) -> dict[str, list[str]]:
     """Compare every retained value, including correctly repeated rows."""
     check(db.execute("PRAGMA integrity_check").fetchall()[0][0] == "ok")
     check(not db.execute("PRAGMA foreign_key_check").fetchone())
+    actual = columns(db)
+    if projection is not None:
+        # SQLite can interpret a missing double-quoted identifier as a string.
+        # Check names explicitly before reading the pre-upgrade columns.
+        check(
+            all(
+                name in actual and set(fields).issubset(actual[name])
+                for name, fields in projection.items()
+            ),
+            "School migration removed a retained table or column",
+        )
     result = {}
-    for (name,) in db.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
-    ):
-        table = '"' + name.replace('"', '""') + '"'
+    for name, fields in (actual if projection is None else projection).items():
+        selected = ",".join(_identifier(field) for field in fields)
         result[name] = sorted(
             hashlib.sha256(repr(tuple(row)).encode()).hexdigest()
-            for row in db.execute("SELECT * FROM " + table)
+            for row in db.execute(f"SELECT {selected} FROM {_identifier(name)}")
         )
     return result

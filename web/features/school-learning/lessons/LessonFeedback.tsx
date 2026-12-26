@@ -32,11 +32,22 @@ export function LessonFeedback({
     <section className="space-y-2 rounded-xl bg-muted p-4" aria-live="polite">
       <h3 ref={ref} tabIndex={-1} className="flex items-center gap-2 text-lg font-semibold">
         <Icon aria-hidden size={22} />
-        {lessonText(result.correct === null ? 'unclear' : result.correct ? 'answerOK' : 'tryAgain')}
+        {lessonText(success ? 'answerOK' : result.correct === false ? 'tryAgain' : 'unclear')}
       </h3>
-      {result.reasoning && <p>{lessonText('reasoningOK')}</p>}
+      {success && result.reasoning && <p>{lessonText('reasoningOK')}</p>}
       <p>{result.feedback}</p>
       {result.assisted && <p className="text-sm">{lessonText('assisted')}</p>}
+      {result.next_step && (
+        <p className="font-medium">
+          {lessonText(
+            result.next_step === 'simpler'
+              ? 'nextSimple'
+              : result.next_step === 'return'
+                ? 'nextStandard'
+                : 'nextFresh'
+          )}
+        </p>
+      )}
     </section>
   )
 }

@@ -7588,6 +7588,22 @@
             "title": "Feedback",
             "type": "string"
           },
+          "next_step": {
+            "anyOf": [
+              {
+                "enum": [
+                  "simpler",
+                  "return",
+                  "fresh"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Step"
+          },
           "reasoning": {
             "anyOf": [
               {
@@ -7602,6 +7618,17 @@
           "revision": {
             "title": "Revision",
             "type": "integer"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
           },
           "translated": {
             "title": "Translated",
@@ -7774,6 +7801,17 @@
           "exercise_id": {
             "title": "Exercise Id",
             "type": "string"
+          },
+          "first_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Attempt Id"
           },
           "generation_available": {
             "title": "Generation Available",

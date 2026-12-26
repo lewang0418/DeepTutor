@@ -16392,10 +16392,14 @@ export interface components {
       readonly exercise_id: string;
       /** Feedback */
       readonly feedback: string;
+      /** Next Step */
+      readonly next_step?: ("simpler" | "return" | "fresh") | null;
       /** Reasoning */
       readonly reasoning: boolean | null;
       /** Revision */
       readonly revision: number;
+      /** Total */
+      readonly total?: number | null;
       /** Translated */
       readonly translated: boolean;
     };
@@ -16448,6 +16452,8 @@ export interface components {
       readonly english: string | null;
       /** Exercise Id */
       readonly exercise_id: string;
+      /** First Attempt Id */
+      readonly first_attempt_id?: string | null;
       /** Generation Available */
       readonly generation_available: boolean;
       /** Help Available */

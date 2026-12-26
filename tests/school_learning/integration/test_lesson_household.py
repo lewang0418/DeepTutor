@@ -214,3 +214,115 @@ def test_reading_work_and_retrying_old_acks_after_finish_never_restart_the_clock
     assert learner.post(url, json=submission).json()["attempt_id"] == answer["attempt_id"]
     now[0] += timedelta(seconds=60)
     assert learner.get(session).json()["balance"]["used_seconds"] == 5
+
+
+def test_real_lesson_recovers_through_fresh_simpler_and_original_work(family, monkeypatch):
+    """Signed school commands, verified crop, real turn service and the actual lesson store."""
+    import asyncio
+    from uuid import uuid4
+
+    from deeptutor.app.service import TurnApplicationService, school_identity
+    from deeptutor.modules import catalog
+    from deeptutor.runtime.coordination import MemoryCoordinator
+    from deeptutor.school_learning.application import lessons
+
+    now = [datetime(2027, 1, 1, 12, tzinfo=UTC)]
+    monkeypatch.setattr(database, "now", lambda: now[0])
+    path, _, _ = publish_lesson(family, monkeypatch)
+    learner = family.as_user("emma")
+    item = learner.post(path + "/sessions", json={}).json()
+    session = "/sessions/" + item["session_id"]
+    student = family.ids["emma"]
+
+    def key():
+        with database.transaction(write=False) as db:
+            return lessons.activity(
+                db, student, item["exercise"]["exercise_id"], active=False
+            ).problem
+
+    def send(text, reason="", correcting=None):
+        data = {
+            "submission_id": uuid4().hex,
+            "revision": item["draft"]["revision"],
+            "correction_of": correcting,
+            "response": {"answer": text, "reasoning": reason},
+        }
+        url = "/exercises/" + item["exercise"]["exercise_id"] + "/attempts"
+        response = learner.post(url, json=data)
+        assert response.is_success, response.text
+        result = response.json()
+        again = learner.post(url, json=data)
+        assert again.is_success and again.json()["attempt_id"] == result["attempt_id"]
+        assert again.json()["events"] == []
+        return result
+
+    def advance():
+        next_item = learner.post(
+            session + "/advance", json={"exercise_id": item["exercise"]["exercise_id"]}
+        )
+        assert next_item.is_success, next_item.text
+        next_view = next_item.json()
+        assert next_view["objective_id"] == item["objective_id"]
+        assert next_view["exercise"]["exercise_id"] != item["exercise"]["exercise_id"]
+        assert not next_view["help_turn"] and not next_view["last_result"]
+        assert next_view == learner.get(session).json()
+        return next_view
+
+    async def hint():
+        service = TurnApplicationService(None, None, MemoryCoordinator())
+        token = school_identity.set(lambda: student)
+        try:
+            _, turn = await service.start_turn(
+                {
+                    "content": "",
+                    "capability": "deep_question",
+                    "session_id": item["session_id"],
+                    "config": {
+                        "school_exercise": item["exercise"]["exercise_id"],
+                        "action": "hint",
+                    },
+                    "client_submission_id": uuid4().hex,
+                }
+            )
+            events = [event async for event in service.subscribe_turn(turn["id"])]
+            assert events[-1]["metadata"]["status"] == "completed"
+            assert "Vertaa yhtä palaa" in events[1]["content"]
+        finally:
+            school_identity.reset(token)
+
+    monkeypatch.setattr(catalog, "module_enabled", lambda *a: True)
+    reason = "Kun sama kokonainen jaetaan useampaan yhtä suureen osaan, palat pienenevät."
+    for _ in range(2):
+        assert send(key().key)["correct"]
+        item = advance()
+    assert item["exercise"]["printed_page"] == 42
+    first = send("¼", "Neljä on suurempi kuin kolme.")
+    assert first["correct"] is False and first["reasoning"] is False
+    item = learner.get(session).json()
+    asyncio.run(hint())
+    revised = send("⅓", reason, first["attempt_id"])
+    assert revised["assisted"] and revised["next_step"] == "fresh"
+    assert revised["correction_of"] == first["attempt_id"]
+    item = advance()
+    pair = key()
+    assert not item["exercise"]["simpler"] and pair.problem_id != "unit_comparison-pieces-3-4"
+    assert send(f"1/{max(pair.left, pair.right)}")["next_step"] == "simpler"
+    item = advance()
+    assert item["exercise"]["simpler"]
+    asyncio.run(hint())
+    supported = send(key().key)
+    assert supported["next_step"] == "simpler" and supported["assisted"]
+    item = advance()
+    assert item["exercise"]["simpler"]
+    assert learner.post("/exercises/" + item["exercise"]["exercise_id"] + "/translation").is_success
+    recovered = send(key().key)
+    assert (
+        not recovered["assisted"] and recovered["translated"] and recovered["next_step"] == "return"
+    )
+    item = advance()
+    assert not item["exercise"]["simpler"]
+    assert item["completed"] == 6
+    with database.transaction(write=False) as db:
+        records = db.execute("SELECT outcome FROM school_lesson_attempts").fetchall()
+        assert len(records) == 7
+        assert not db.execute("PRAGMA foreign_key_check").fetchall()

@@ -3,7 +3,16 @@ import { buildStartTurn } from '@/contracts/parse/turn-command'
 import { TurnRuntimeClient } from '@/features/chat/transport/TurnRuntimeClient'
 import { randomUuid } from '@/lib/random-uuid'
 
-type Action = 'hint' | 'explain' | 'generate'
+type Action = 'hint' | 'explain' | 'generate' | 'steps' | 'example' | 'diagram'
+type Portion = { text: string; english?: string; diagram?: [number, number] }
+function validDiagram(value: unknown): value is [number, number] {
+  return (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    value[0] !== value[1] &&
+    value.every(n => Number.isInteger(n) && n >= 2 && n <= 12)
+  )
+}
 type Command = { action: Action; submission: string } | { turnId: string }
 
 export function useLessonTurn(
@@ -13,7 +22,8 @@ export function useLessonTurn(
   refresh: () => void
 ) {
   const [request, setRequest] = useState<Command | null>(() => (turnId ? { turnId } : null))
-  const [parts, setParts] = useState<string[]>([])
+  const [parts, setParts] = useState<Portion[]>([])
+  const [helped, setHelped] = useState(false)
   const [error, setError] = useState<Action | null>(null)
   const [recovering, setRecovering] = useState(false)
   const [open, setOpen] = useState(Boolean(turnId))
@@ -41,8 +51,21 @@ export function useLessonTurn(
         )
           return
         if (event.type === 'content' && event.content) {
-          const text = event.content
-          setParts(current => (current.includes(text) ? current : [...current, text]))
+          const english = event.metadata?.english
+          const diagram = event.metadata?.diagram
+          if (diagram !== undefined && !validDiagram(diagram)) {
+            close(true)
+            return
+          }
+          const part: Portion = {
+            text: event.content,
+            english: typeof english === 'string' ? english : undefined,
+            diagram,
+          }
+          setHelped(true)
+          setParts(current =>
+            current.some(c => c.text === part.text) ? current : [...current, part]
+          )
         }
         if (event.type === 'result' && event.metadata?.action === 'generate') action = 'generate'
         if (event.type === 'done') close(event.metadata?.status !== 'completed')
@@ -80,12 +103,16 @@ export function useLessonTurn(
 
   function run(action: Action) {
     if (request) return
-    setOpen(true)
+    if (action !== 'generate') {
+      setOpen(true)
+      setParts([])
+    }
     setError(null)
     setRequest({ action, submission: randomUuid() })
   }
   return {
     run,
+    helped,
     busy: Boolean(request),
     error,
     parts,

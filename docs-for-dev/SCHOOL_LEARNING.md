@@ -82,6 +82,15 @@ The learner can inspect **Omat tehtävät** (My assignments), choose **Avaa teht
 
 The core practice uses checked Grade 4 fraction problems and works without an external provider. With separate parental approval, the configured model can select a checked variant or explanation using a short verified excerpt and permitted mathematical cues. The learner’s name, answer, drawings and history stay out of those requests.
 
+## Work through a mistake
+
+1. Choose **Vihje** (Hint) for a first clue. Try **Näytä kuva** (Show a diagram), **Pienin askelin** (Small steps) or **Arjen esimerkki** (Everyday example) to change how the idea is explained. **Katso kirjan kohtaa** (See the textbook passage) opens the assigned source.
+2. Choose **Korjaa vastausta** (Correct my answer) after an error. Explain what changed. If the answer is unclear, the app asks for clarification. Check the revised answer, then look back at the original and the correction in **Aiemmat vastaukset** (Previous answers).
+3. After successful help, try a fresh problem without a hint. The first delivered mathematical hint marks work as assisted. Asking for an explanation that never arrives does not change how an answer counts.
+4. Two independent first errors on different problems for the same goal and difficulty lead to simpler practice. A correct answer with help keeps that level. Solving a fresh simpler problem independently brings back the original difficulty. The exercise count can grow to include these extra steps.
+
+The local hint and diagram work without provider access. **Selitä lisää** (Explain more) requires separate approval for tutoring. Closing a hint keeps the current answer. A learner can finish for now if there is no new checked problem available.
+
 ## Storage and recovery
 
 The dedicated store is `$DEEPTUTOR_HOME/data/system/school-learning/school_learning.sqlite3`. Assets are in the adjacent `assets` directory under the learner's opaque ID. Keep `data/system` out of public file routes, agent mounts and shared folders. The existing account, grant and guardian stores remain authoritative for local identity. The school database contains links and permissions, rules for retaining school data, versioned schema state and opaque audit records.
