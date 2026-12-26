@@ -1,8 +1,10 @@
 """Common gates for school requests, including binary previews and failed requests."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable, Coroutine
+from contextlib import nullcontext
 from ipaddress import ip_address
 import sqlite3
+from typing import Any
 
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -12,6 +14,7 @@ from starlette.requests import HTTPConnection
 from deeptutor.api.routers.auth import require_auth
 from deeptutor.modules import catalog
 from deeptutor.school_learning.errors import SchoolError
+from deeptutor.school_learning.operations import Event, Timing, count, timed
 from deeptutor.school_learning.security import require_authority, require_student
 from deeptutor.school_learning.storage.database import transaction
 from deeptutor.services import auth
@@ -45,7 +48,7 @@ def secure_transport(request: HTTPConnection) -> bool:
 
 
 class SchoolRoute(APIRoute):
-    def get_route_handler(self) -> Callable[[Request], Awaitable[Response]]:
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
         handle = super().get_route_handler()
 
         async def secured(request: Request) -> Response:
@@ -70,7 +73,32 @@ class SchoolRoute(APIRoute):
             response.headers.update(PRIVATE)
             return response
 
-        return secured
+        answer = self.name == "check_lesson_answer"
+        saving = answer or self.name == "save_lesson_draft"
+
+        async def measured(request: Request) -> Response:
+            # Include dependency checks, lock waits and the final transaction commit.
+            with timed(Timing.API), timed(Timing.FEEDBACK) if answer else nullcontext():
+                try:
+                    return await secured(request)
+                except HTTPException as error:
+                    detail: object = error.detail
+                    code = detail.get("error_code") if isinstance(detail, dict) else None
+                    if error.status_code == 401 or (
+                        error.status_code == 403
+                        and code
+                        in (None, "ACCESS_DENIED", "PROCESSING_DENIED", "SECURE_TRANSPORT_REQUIRED")
+                    ):
+                        count(Event.ACCESS_DENIED)
+                    if saving and error.status_code >= 500:
+                        count(Event.SAVE_FAILED)
+                    raise
+                except Exception:
+                    if saving:
+                        count(Event.SAVE_FAILED)
+                    raise
+
+        return measured
 
 
 def school_user(

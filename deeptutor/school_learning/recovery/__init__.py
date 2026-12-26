@@ -1,6 +1,7 @@
 """Offline backup and verification into a new isolated root only."""
 
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 import sqlite3
@@ -10,6 +11,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from deeptutor.multi_user import paths
 from deeptutor.school_learning.errors import SchoolError
+from deeptutor.school_learning.operations import Event, count
 from deeptutor.school_learning.storage import database
 
 from . import archive, policy
@@ -39,6 +41,18 @@ def _report(header: dict) -> Report:
     )
 
 
+@contextmanager
+def _record_result(success: Event, failure: Event) -> Iterator[None]:
+    try:
+        yield
+    except Exception:
+        count(failure)
+        raise
+    else:
+        count(success)
+
+
+@_record_result(Event.BACKUP_OK, Event.BACKUP_FAILED)
 def backup(
     data: Path,
     output: Path,
@@ -140,6 +154,7 @@ def _quarantine(target: Path) -> Path:
     return marker
 
 
+@_record_result(Event.RESTORE_OK, Event.RESTORE_FAILED)
 def restore(
     source: Path,
     target: Path,

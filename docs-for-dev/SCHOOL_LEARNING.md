@@ -167,6 +167,16 @@ To rehearse rollback, use the matching previous build, the verified pre-upgrade 
 
 Daily archives default to seven days. Weekly archives (`--kind weekly`) default to 28 days. Setting `--days N` replaces that default with a shorter or longer interval. The shortest applicable parental retention limit always caps the lifetime. Keep the verified upgrade copy through acceptance within that limit. The verifier rejects expired archives. Configure the vault’s retention policy to dispose of expired copies and replace the independent index securely. The recovery command does not create scheduled backups or purge the vault.
 
+### Monitor an isolated installation
+
+As the household administrator, open `/api/school/admin/diagnostics` on the same signed-in origin. The endpoint returns aggregates for troubleshooting. Avoid sharing the response outside the installation.
+
+- The latency buckets cover school HTTP requests, answer feedback including authorisation and commit, provider calls and the wait to begin a database transaction. Each count covers one interval through the corresponding upper bound in milliseconds. The final bucket has no upper bound.
+- Counters include authorisation denials, busy or locked storage, failed draft and answer requests, duplicate answer and help submissions, and imports that fail or need manual reconciliation. Invalid answers, ordinary time stops and validation errors do not count as storage failures.
+- Job counts and disk space are read when requested. An unavailable gauge is `null`. Check pending imports, expired leases, help turns and unfinished maintenance. Reconcile an uncertain external delivery before deciding whether to try again.
+
+Counters and timing buckets reset when the process restarts. Offline backup and restore run in separate processes. **Use each recovery command's exit status and verification report** for those operations. A zero in the server's counters says nothing about a separate recovery process. Keep the latest receipt and the private verification report with the household operator.
+
 ## Verification
 
 Run the following checks from the repository root with a disposable `DEEPTUTOR_HOME`. Stop any running DeepTutor instance sharing the Python environment before lifecycle tests.

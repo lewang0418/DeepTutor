@@ -17,6 +17,7 @@ from deeptutor.school_learning.contracts.family import (
     SchoolLinkChange,
     SchoolPortal,
 )
+from deeptutor.school_learning.operations import snapshot
 from deeptutor.school_learning.security import child, children
 from deeptutor.school_learning.storage.database import transaction
 from deeptutor.services.auth import TokenPayload
@@ -24,6 +25,12 @@ from deeptutor.services.auth import TokenPayload
 from .dependencies import SchoolRoute, admin_id, parent_id, school_user
 
 router = APIRouter(route_class=SchoolRoute)
+
+
+@router.get("/admin/diagnostics")
+def school_diagnostics(_: str = Depends(admin_id)) -> dict:
+    """Process counters and read-only gauges, with no learner or request labels."""
+    return snapshot(diagnostics=True)
 
 
 @router.get("/admin/accounts")

@@ -11,7 +11,7 @@ from pydantic import ValidationError
 import pytest
 
 from deeptutor.runtime.isolated_worker import run_in_isolated_process_sync
-from deeptutor.school_learning import security
+from deeptutor.school_learning import operations, security
 from deeptutor.school_learning.application import textbook_service as books
 from deeptutor.school_learning.contracts.textbooks import (
     SchoolBookInput,
@@ -243,9 +243,11 @@ def test_external_recognition_minimised_and_not_retried_after_unknown_effect(she
     assert recorder[0]["image_data"] and recorder[0]["allow_image_fallback"] is False
     assert "emma" not in recorder[0]["prompt"] and book.title not in recorder[0]["prompt"]
     second = capture(book, batch="other", content=photograph("yellow"))
+    before = operations.snapshot()["counters"]["import_failed"]
     imports.run_import(second.import_id)
     imports.run_import(second.import_id)
     assert books.status(shelf, "alex", second.import_id).status == "reconcile"
+    assert operations.snapshot()["counters"]["import_failed"] == before + 1
     assert len(recorder) == 2
     assert len(books.review(shelf, "alex", book.book_id).pages) == 2
 
@@ -395,7 +397,10 @@ def test_reclaim_expired_dispatch_reconciles_locally_without_resending(shelf, mo
     first = imports.claim(job.import_id)
     assert leases.renew(shelf, job.import_id, first.token, dispatch=True)
     clock += timedelta(hours=1)
+    before = operations.snapshot()["counters"]["import_failed"]
     assert not imports.claim(job.import_id)
+    assert not imports.claim(job.import_id)
+    assert operations.snapshot()["counters"]["import_failed"] == before + 1
     assert books.status(shelf, "alex", job.import_id).status == "reconcile"
     assert books.reconcile(shelf, "alex", job.import_id).status == "queued"
     monkeypatch.setattr(

@@ -57611,6 +57611,74 @@
         ]
       }
     },
+    "/api/school/admin/diagnostics": {
+      "get": {
+        "description": "Process counters and read-only gauges, with no learner or request labels.",
+        "operationId": "school_diagnostics_api_school_admin_diagnostics_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response School Diagnostics Api School Admin Diagnostics Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "School Diagnostics",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
     "/api/school/admin/links": {
       "get": {
         "operationId": "school_links_api_school_admin_links_get",

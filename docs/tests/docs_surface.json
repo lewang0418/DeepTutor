@@ -531,6 +531,7 @@
     "/api/reading/workspaces/{workspace_id}/sessions/{session_id}/links",
     "/api/reading/workspaces/{workspace_id}/sessions/{session_id}/links/{target_session_id}",
     "/api/school/admin/accounts",
+    "/api/school/admin/diagnostics",
     "/api/school/admin/links",
     "/api/school/admin/links/{parent}/{student}",
     "/api/school/admin/parents/{user_id}",

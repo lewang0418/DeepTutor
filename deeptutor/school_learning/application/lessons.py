@@ -26,6 +26,7 @@ from ..domain import learning_time
 from ..errors import SchoolError
 from ..lessons import clear_progress, coaching, retire
 from ..lessons.mathematics import Problem, assess, candidates
+from ..operations import Event, count
 from ..security import privacy
 from ..security.providers import authorized_config
 from ..storage import database, tutoring
@@ -534,6 +535,7 @@ def submit(
     digest = hashlib.sha256(request.model_dump_json().encode()).hexdigest()
     prior = repo.repeated(db, exercise_id, request.submission_id, digest)
     if prior:
+        count(Event.DUPLICATE)
         return prior
     item = activity(db, student_id, exercise_id)
     if request.correction_of != _editable(db, item):

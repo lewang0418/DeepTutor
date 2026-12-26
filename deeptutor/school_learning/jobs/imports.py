@@ -14,6 +14,7 @@ from deeptutor.school_learning.contracts.textbooks import SchoolPageIssue
 from deeptutor.school_learning.errors import SchoolError
 from deeptutor.school_learning.ingestion import recognition
 from deeptutor.school_learning.ingestion.documents import FULL, RenderedPage
+from deeptutor.school_learning.operations import Event, Timing, count, timed
 from deeptutor.school_learning.security import providers
 from deeptutor.school_learning.storage import database
 from deeptutor.school_learning.storage import imports as leases
@@ -43,17 +44,24 @@ def claim(import_id: str) -> Lease | None:
                 pass
             return None
         token = database.new_id()
-        if not leases.acquire(db, job, token):
-            return None
-        return Lease(
-            import_id,
-            token,
-            job["student_id"],
-            job["file_type"],
-            job["checksum"],
-            job["replace_id"] is not None,
-            bool(job["local_only"]),
+        if leases.acquire(db, job, token):
+            return Lease(
+                import_id,
+                token,
+                job["student_id"],
+                job["file_type"],
+                job["checksum"],
+                job["replace_id"] is not None,
+                bool(job["local_only"]),
+            )
+        # A lost lease after a provider call is committed for manual review.
+        interrupted = job["status"] == "working" and store.get_job(db, import_id)["status"] in (
+            "reconcile",
+            "failed",
         )
+    if interrupted:
+        count(Event.IMPORT_FAILED)
+    return None
 
 
 def renew(lease: Lease) -> bool:
@@ -76,7 +84,8 @@ async def _vision(lease: Lease, page: RenderedPage, directory: Path) -> tuple[Re
             raise SchoolError("SUBMISSION_CONFLICT", 409)
     try:
         async with asyncio.timeout(60):
-            content = await recognition.transcribe(config, image_data)
+            with timed(Timing.PROVIDER):
+                content = await recognition.transcribe(config, image_data)
     except ValidationError:
         page.content.issues.append(SchoolPageIssue(code="uncertain", box=FULL))
         return page, False
@@ -108,6 +117,8 @@ def _commit(lease: Lease, pages: list[RenderedPage], staging: Path, uncertain: b
         for page in pages:
             store.save_render(db, job, page)
             (staging / page.image_key).replace(store.asset(root, page.image_key))
+    if uncertain:
+        count(Event.IMPORT_FAILED)
 
 
 def _failure(lease: Lease, code: str, *, permanent: bool = False) -> None:
@@ -119,10 +130,13 @@ def _failure(lease: Lease, code: str, *, permanent: bool = False) -> None:
             state = "failed"
         else:
             state = "retry"
-        if leases.finish(db, lease.import_id, lease.token, state, code) and state == "failed":
+        recorded = leases.finish(db, lease.import_id, lease.token, state, code)
+        if recorded and state == "failed":
             store.asset(store.material_dir(lease.student_id), lease.import_id).unlink(
                 missing_ok=True
             )
+    if recorded and state in ("failed", "reconcile"):
+        count(Event.IMPORT_FAILED)
 
 
 def _process(lease: Lease) -> None:

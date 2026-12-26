@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from deeptutor.multi_user import paths
 from deeptutor.school_learning.errors import SchoolError
+from deeptutor.school_learning.operations import Event, Timing, count, timed
 
 _restoring: ContextVar[Path | None] = ContextVar("school_recovery_root", default=None)
 
@@ -117,13 +118,20 @@ def transaction(*, write: bool = True) -> Iterator[sqlite3.Connection]:
         file.touch(mode=0o600, exist_ok=True)
     with closing(sqlite3.connect(file, timeout=3.0, isolation_level=None)) as db:
         db.row_factory = sqlite3.Row
-        db.execute("PRAGMA foreign_keys=ON")
-        db.execute("PRAGMA secure_delete=ON")
-        if db.execute("PRAGMA journal_mode").fetchone()[0] != "delete":
-            raise SchoolError("UNSUPPORTED_JOURNAL", 503)
-        migrate(db)
-        if not write:
-            db.execute("PRAGMA query_only=ON")
-        with db:
-            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
-            yield db
+        try:
+            db.execute("PRAGMA foreign_keys=ON")
+            db.execute("PRAGMA secure_delete=ON")
+            if db.execute("PRAGMA journal_mode").fetchone()[0] != "delete":
+                raise SchoolError("UNSUPPORTED_JOURNAL", 503)
+            migrate(db)
+            if not write:
+                db.execute("PRAGMA query_only=ON")
+            with db:
+                with timed(Timing.DB_WAIT):
+                    db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                yield db
+        except sqlite3.OperationalError as error:
+            code = getattr(error, "sqlite_errorcode", 0) & 0xFF
+            if code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                count(Event.DB_BUSY)
+            raise

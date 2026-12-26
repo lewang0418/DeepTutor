@@ -1,5 +1,5 @@
 {
-  "fingerprint": "1fd1c0f6bac34c7d334178f2edd7e1782566a96748c1e83178260b7ced1e5e13",
+  "fingerprint": "ecd87fc4339b7102e7718a35363b32be40ef50c718d79a835e1accb4799bfdfc",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3535,6 +3535,14 @@
       }
     ],
     "deeptutor.api.routers.school_learning:router": [
+      {
+        "path": "/admin/diagnostics",
+        "name": "school_diagnostics",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
       {
         "path": "/admin/accounts",
         "name": "school_accounts",

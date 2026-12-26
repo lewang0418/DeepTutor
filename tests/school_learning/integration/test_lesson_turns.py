@@ -93,9 +93,13 @@ async def _events(scenario, turn_id, after=0):
 
 @pytest.mark.asyncio
 async def test_hint_classification_private_journal_and_replay(scenario):
+    from deeptutor.school_learning import operations
+
+    before = operations.snapshot()["counters"]["duplicate"]
     turn_id = await _start(scenario)
     assert turn_id.startswith("school-turn-")
     assert await _start(scenario) == turn_id
+    assert operations.snapshot()["counters"]["duplicate"] == before + 1
     events = await _events(scenario, turn_id)
     assert [event["type"] for event in events] == ["stage_start", "content", "result", "done"]
     assert events[1]["content"] and "nimittäjä" not in repr(events)
