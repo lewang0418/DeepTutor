@@ -6,6 +6,7 @@ from pathlib import Path
 from sqlite3 import Connection
 
 from deeptutor.school_learning.domain import learning_time
+from deeptutor.school_learning.storage import database, textbooks
 
 from .inventory import check
 
@@ -61,6 +62,33 @@ def usage(db: Connection) -> dict[str, tuple[str, int, bool]]:
     return learning_time.current_usage(db)
 
 
+def _verify_textbooks(db: Connection) -> None:
+    """Compare retained material with its original receipt, without rendering it."""
+    check(database.in_offline_copy())
+    # Completed imports are viewed through their page images. Only a job that
+    # can still render pages needs its raw upload, including a local retry after
+    # reconciling an interrupted provider request.
+    rows = db.execute(
+        """SELECT b.student_id,p.image_key,p.checksum
+             FROM school_pages p JOIN school_books b USING(book_id)
+            WHERE NOT p.discarded
+            UNION ALL
+           SELECT b.student_id,i.import_id,i.checksum
+             FROM school_imports i JOIN school_books b USING(book_id)
+            WHERE i.status='queued' OR (
+                  i.status='reconcile' AND i.attempts<3
+                  AND NOT EXISTS(SELECT 1 FROM school_pages p WHERE p.import_id=i.import_id))"""
+    )
+    for student_id, key, expected in rows:
+        path = textbooks.asset(textbooks.material_dir(student_id), key)
+        check(path.is_file() and path.stat().st_size, "Required textbook material is missing")
+        with path.open("rb") as stream:
+            check(
+                hashlib.file_digest(stream, "sha256").hexdigest() == expected,
+                "Restored textbook material does not match the stored checksum",
+            )
+
+
 def verify(db: Connection, state: dict) -> None:
     check(
         set(access(db)).issubset(state["access"]),
@@ -73,6 +101,7 @@ def verify(db: Connection, state: dict) -> None:
         db.execute("""UPDATE school_imports SET local_only=1,owner=NULL,lease_until=NULL,
           status=CASE WHEN dispatching OR attempts>=3 THEN 'reconcile' ELSE 'queued' END
           WHERE status IN ('queued','retry','working')""")
+        _verify_textbooks(db)
     if "school_activity_days" not in names:
         return
     db.execute("DELETE FROM school_activity_devices")

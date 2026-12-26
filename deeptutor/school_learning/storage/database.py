@@ -28,6 +28,11 @@ def offline_copy(directory: Path) -> Iterator[None]:
         _restoring.reset(token)
 
 
+def in_offline_copy() -> bool:
+    """Only the isolated, quarantined recovery destination has no active writers."""
+    return _restoring.get() is not None
+
+
 def now() -> datetime:
     return datetime.now(timezone.utc)
 

@@ -22,6 +22,17 @@ def check(ok: object, message: str = "Recovery verification failed") -> None:
         raise RecoveryError(message)
 
 
+def require_isolated(target: Path, source: Path) -> None:
+    """Reject nested destinations, including aliases on case-insensitive volumes."""
+    target, source = target.resolve(), source.resolve()
+    message = "Use an isolated destination outside the runtime and registered workspaces"
+    check(not target.is_relative_to(source) and not source.is_relative_to(target), message)
+    if source.is_dir():
+        for parent in target.parents:
+            if parent.is_dir():
+                check(not parent.samefile(source), message)
+
+
 @dataclass
 class Report:
     files: int

@@ -17,14 +17,15 @@ def retire(db: sqlite3.Connection, student_id: str, before: datetime) -> None:
     for key in expired:
         store.asset(root, key).unlink(missing_ok=True)
 
-    # A worker may have died between writing the private image and committing the
-    # row. Restrict recovery to generated names and leave active staging alone.
+    # A live worker can have uncommitted output. Restored files have fresh
+    # timestamps and no worker can own staging in the quarantined destination.
+    offline = database.in_offline_copy()
     protected = store.protected_keys(db, student_id)
     for entry in root.iterdir():
         if entry.is_symlink() or entry.name in protected:
             continue
         try:
-            if entry.stat().st_mtime > before.timestamp():
+            if not offline and entry.stat().st_mtime > before.timestamp():
                 continue
             if re.fullmatch(r"[a-f0-9]{32}", entry.name) and entry.is_file():
                 entry.unlink(missing_ok=True)

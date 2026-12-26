@@ -8,6 +8,7 @@ from zipfile import BadZipFile
 
 from cryptography.fernet import Fernet, InvalidToken
 
+from deeptutor.multi_user import paths
 from deeptutor.school_learning.errors import SchoolError
 from deeptutor.school_learning.storage import database
 
@@ -21,6 +22,7 @@ from .inventory import (
     readonly,
     rebase,
     records,
+    require_isolated,
     root_map,
 )
 from .policy import capture as capture
@@ -91,6 +93,26 @@ def _verify_store(data: Path, report: Report, state: dict, upgrade: bool) -> Non
             check(records(restarted) == expected, "Retained records changed across restart")
 
 
+_RESTORE_ERRORS = (
+    OSError,
+    ValueError,
+    TypeError,
+    KeyError,
+    InvalidToken,
+    SchoolError,
+    BadZipFile,
+    sqlite3.Error,
+)
+
+
+def _quarantine(target: Path) -> Path:
+    target.mkdir(mode=0o700)
+    marker = target / "data" / SCHOOL / "quarantine"
+    marker.parent.mkdir(parents=True, mode=0o700)
+    marker.touch(mode=0o600)
+    return marker
+
+
 def restore(
     source: Path,
     target: Path,
@@ -101,16 +123,21 @@ def restore(
     upgrade: bool = False,
 ) -> Report:
     """Never overwrite the live runtime. A failed candidate stays in quarantine."""
+    check(not target.is_symlink() and not target.exists(), "Use a new empty destination")
     target = target.resolve()
-    check(not target.exists(), "Use a new empty destination")
-    target.mkdir(mode=0o700)
+    require_isolated(target, paths.SYSTEM_ROOT.parent)
     data = target / "data"
-    marker = data / SCHOOL / "quarantine"
-    marker.parent.mkdir(parents=True, mode=0o700)
-    marker.touch(mode=0o600)
     try:
-        cipher = Fernet(key)
-        header = archive.read(source, cipher)
+        try:
+            cipher = Fernet(key)
+            header = archive.read(source, cipher)
+        except _RESTORE_ERRORS:
+            # Keep the existing failure marker for an unreadable snapshot.
+            _quarantine(target)
+            raise
+        for root in header["roots"].values():
+            require_isolated(target, Path(root))
+        marker = _quarantine(target)
         report = _report(header)
         check(
             not report.expires or datetime.fromisoformat(report.expires) > database.now(),
@@ -124,16 +151,7 @@ def restore(
         _verify_store(data, report, state, upgrade)
     except RecoveryError:
         raise
-    except (
-        OSError,
-        ValueError,
-        TypeError,
-        KeyError,
-        InvalidToken,
-        SchoolError,
-        BadZipFile,
-        sqlite3.Error,
-    ):
+    except _RESTORE_ERRORS:
         raise RecoveryError("Recovery failed. The new copy remains offline.") from None
     marker.unlink()
     return report

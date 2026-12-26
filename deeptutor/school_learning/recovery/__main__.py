@@ -14,6 +14,7 @@ from deeptutor.runtime.home import get_runtime_data_root
 
 from . import RecoveryError, backup, capture, restore
 from .archive import private_output
+from .inventory import require_isolated
 
 
 def main() -> None:
@@ -51,6 +52,8 @@ def main() -> None:
     ):
         parser.error("Use a private key file outside the protected folders")
     try:
+        if args.action == "restore":
+            require_isolated(args.destination, data)
         if args.action == "keygen":
             with private_output(key) as output:
                 output.write(Fernet.generate_key())
