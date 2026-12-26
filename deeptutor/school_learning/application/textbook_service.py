@@ -141,7 +141,12 @@ def _current(db: sqlite3.Connection, parent: str, page_id: str, revision: int) -
     require_book(db, parent, row["book_id"])
     if row["revision"] != revision:
         raise SchoolError("ASSIGNMENT_SCOPE_CHANGED", 409)
-    return next(page for page in store.pages(db, row["book_id"]) if page.page_id == page_id)
+    current = next(
+        (page for page in store.pages(db, row["book_id"]) if page.page_id == page_id), None
+    )
+    if not current:
+        raise SchoolError("RESOURCE_NOT_FOUND", 404)
+    return current
 
 
 def first_pass(db: sqlite3.Connection, parent: str, page_id: str) -> SchoolPageContent:
@@ -165,7 +170,7 @@ def discard(db: sqlite3.Connection, parent: str, page_id: str, revision: int) ->
     store.update_page(db, page_id, revision, page.content, discarded=True)
 
 
-def _complete(content: SchoolPageContent) -> bool:
+def valid_for_learning(content: SchoolPageContent) -> bool:
     if (
         content.printed is None
         or content.issues
@@ -186,7 +191,7 @@ def _complete(content: SchoolPageContent) -> bool:
 
 def verify(db: sqlite3.Connection, parent: str, page_id: str, revision: int) -> SchoolPage:
     page = _current(db, parent, page_id, revision)
-    if page.conflicts or not _complete(page.content):
+    if page.conflicts or not valid_for_learning(page.content):
         raise SchoolError("INVALID_PAGE_SELECTION", 422)
     # Verify the original still exists and matches the stored integrity record.
     source(db, parent, page_id, revision)

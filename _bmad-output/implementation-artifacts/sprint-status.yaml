@@ -1,5 +1,5 @@
 # generated: 2026-12-26T14:20:54+02:00
-# last_updated: 2026-12-26T22:40:18+02:00
+# last_updated: 2026-12-26T22:55:09+02:00
 # project: DeepTutor
 # project_key: NOKEY
 # tracking_system: file-system
@@ -36,7 +36,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-12-26T14:20:54+02:00'
-last_updated: '2026-12-26T22:40:18+02:00'
+last_updated: '2026-12-26T22:55:09+02:00'
 project: DeepTutor
 project_key: NOKEY
 tracking_system: file-system
@@ -73,16 +73,16 @@ development_status:
   epic-2-retrospective: optional
 
   # Epic 3 — Parent-Controlled Learning Assignments
-  epic-3: backlog
-  3-1-start-a-private-assignment-from-verified-material: backlog
-  3-2-set-the-learning-objective-target-and-deadline: backlog
-  3-3-choose-a-daily-allowance-and-continuation-rule: backlog
-  3-4-respect-one-daily-allowance-across-devices: backlog
-  3-5-keep-every-school-request-within-the-selected-material: backlog
-  3-6-preview-and-publish-an-assignment-once: backlog
-  3-7-find-the-right-assignment-and-understand-its-goal: backlog
-  3-8-inspect-the-assigned-original-source-safely: backlog
-  3-9-narrow-a-published-assignment-without-exposing-old-material: backlog
+  epic-3: done
+  3-1-start-a-private-assignment-from-verified-material: done
+  3-2-set-the-learning-objective-target-and-deadline: done
+  3-3-choose-a-daily-allowance-and-continuation-rule: done
+  3-4-respect-one-daily-allowance-across-devices: done
+  3-5-keep-every-school-request-within-the-selected-material: done
+  3-6-preview-and-publish-an-assignment-once: done
+  3-7-find-the-right-assignment-and-understand-its-goal: done
+  3-8-inspect-the-assigned-original-source-safely: done
+  3-9-narrow-a-published-assignment-without-exposing-old-material: done
   epic-3-retrospective: optional
 
   # Epic 4 — Independent Interactive Learning

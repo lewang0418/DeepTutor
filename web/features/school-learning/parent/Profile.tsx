@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft, BookOpen } from 'lucide-react'
+import { ArrowLeft, BookOpen, ClipboardList } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type {
   SchemaSchoolChild,
@@ -44,6 +44,16 @@ export function Profile({ studentId }: { studentId: string }) {
                   >
                     <BookOpen size={18} aria-hidden />
                     {label('textbooks')}
+                  </Link>
+                  <Link
+                    href={
+                      '/school/parent/assignments?student=' + encodeURIComponent(student.student_id)
+                    }
+                    prefetch={false}
+                    className="school-action"
+                  >
+                    <ClipboardList size={18} aria-hidden />
+                    {label('assignments')}
                   </Link>
                 </nav>
               )}

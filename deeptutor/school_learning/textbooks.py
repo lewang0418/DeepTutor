@@ -24,7 +24,7 @@ def retire(db: sqlite3.Connection, student_id: str, before: datetime) -> None:
         if entry.is_symlink() or entry.name in protected:
             continue
         try:
-            if entry.stat().st_mtime >= before.timestamp():
+            if entry.stat().st_mtime > before.timestamp():
                 continue
             if re.fullmatch(r"[a-f0-9]{32}", entry.name) and entry.is_file():
                 entry.unlink(missing_ok=True)

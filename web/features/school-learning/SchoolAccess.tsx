@@ -12,7 +12,6 @@ import {
 import { requestJson } from '@/shared/api/client'
 import { flushSync } from 'react-dom'
 import type { SchemaSchoolPortal, SchemaSchoolToday } from '@/contracts/generated/api'
-import { schoolGet } from './api'
 import { loadToday, mayLoadToday } from './access'
 
 type Session =
@@ -20,6 +19,7 @@ type Session =
       status: 'ready'
       portal: 'learner' | 'parent' | 'admin'
       key: string
+      actor: string
       concealed?: boolean
       today?: SchemaSchoolToday
     }
@@ -53,19 +53,21 @@ export function SchoolAccess({ children }: { children: ReactNode }) {
       if (signal.aborted || !auth?.enabled || !auth.authenticated || !auth.user_id) return denied
       if (mayLoadToday(auth, inventory)) {
         const today = await loadToday(signal, auth.user_id)
-        return today ? { status: 'ready', portal: 'learner', key: auth.user_id, today } : denied
+        return today
+          ? { status: 'ready', portal: 'learner', key: auth.user_id, actor: auth.user_id, today }
+          : denied
       }
       if (
         !inventory.some(m => m.id === 'school-learning' && m.installed && m.enabled) ||
         (auth.role !== 'admin' && auth.preset !== 'standard')
       )
         return denied
-      const { portal, user_id, revision } = await schoolGet<SchemaSchoolPortal>(
-        '/me/access',
-        signal
+      const { portal, user_id, revision } = await requestJson<SchemaSchoolPortal>(
+        '/api/school/me/access',
+        { signal, cache: 'no-store', headers: { 'X-School-Principal': auth.user_id } }
       )
       if (auth.user_id !== user_id || (portal !== 'admin' && portal !== 'parent')) return denied
-      return { status: 'ready', portal, key: `${user_id}-${portal}-${revision}` }
+      return { status: 'ready', portal, key: `${user_id}-${portal}-${revision}`, actor: user_id }
     }
     function refresh() {
       clearTimeout(refreshTimer)

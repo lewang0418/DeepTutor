@@ -1,9 +1,10 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { I18nextProvider, useTranslation } from 'react-i18next'
 import { useSchoolSession } from './SchoolAccess'
+import { bindSchoolPrincipal } from './api'
 
 export function SchoolWorkspace({ children }: { children: ReactNode }) {
   const session = useSchoolSession()
@@ -18,6 +19,8 @@ export function SchoolWorkspace({ children }: { children: ReactNode }) {
     lng: portal === 'learner' ? 'fi' : undefined,
   })
   const permitted = session.status === 'ready' && session.portal === portal && path !== '/school'
+  const actor = permitted ? session.actor : undefined
+  useLayoutEffect(() => bindSchoolPrincipal(actor), [actor])
   const target =
     session.status === 'ready' && !permitted
       ? '/school/' + (session.portal === 'learner' ? 'today' : session.portal)

@@ -1,9 +1,1 @@
-"""Learner-facing School Learning contracts."""
-
-from pydantic import BaseModel
-
-
-class SchoolToday(BaseModel):
-    """The first release of Today has no published assignments."""
-
-    assignments: list[str]
+"""Protected Grade 4 learning within DeepTutor's existing web workspace."""

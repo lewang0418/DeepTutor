@@ -136,3 +136,41 @@ def test_real_learner_and_sibling_never_receive_an_unassigned_source(family, mon
     )
     assert h.as_user("alex").get(page).status_code == 404
     assert h.as_user("alex").get(f"imports/{upload.json()['import_id']}").status_code == 404
+
+
+def test_expired_pending_page_not_readable_or_verifiable_before_maintenance(book_api, monkeypatch):
+    from datetime import timedelta
+
+    from deeptutor.school_learning.security import privacy
+
+    client, _ = book_api
+    now = [database.now()]
+    monkeypatch.setattr(database, "now", lambda: now[0])
+    metadata = {"title": "Laskutaito", "student_id": "emma", "grade": 4, "subject": "mathematics"}
+    book = client.post("textbooks", json=metadata).json()["book_id"]
+    upload = client.post(
+        f"textbooks/{book}/imports",
+        data={"batch_id": "batch", "item_id": "p1", "position": 0},
+        files={"file": ("a.png", photograph(), "image/png")},
+    )
+    assert upload.status_code == 202
+    path = f"textbooks/{book}/pages"
+    current = client.get(path).json()["pages"][0]
+    page = f"pages/{current['page_id']}"
+    with database.transaction(write=False) as db:
+        retention = privacy.settings(db, "emma").retention_days
+    now[0] += timedelta(days=retention)
+    with database.transaction(write=False) as db:
+        # Keep the transaction independent of maintenance. The row still exists on disk.
+        assert db.execute("SELECT COUNT(*) FROM school_pages").fetchone()[0] == 1
+    assert client.get(path).json()["pages"] == []
+    assert client.get("textbooks?student_id=emma").json()[0]["page_count"] == 0
+    for request in (
+        client.get(f"imports/{upload.json()['import_id']}"),
+        client.get(page + "/source?revision=1"),
+        client.get(page + "/first-pass"),
+        client.patch(page, json={"revision": 1, "content": current["content"]}),
+        client.post(page + "/verify", json={"revision": 1}),
+    ):
+        assert request.status_code == 404
+        assert request.headers.get("content-type", "").startswith("application/json")

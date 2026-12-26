@@ -19,6 +19,5 @@ export async function loadToday(signal: AbortSignal, principal: string) {
     headers: { 'X-School-Principal': principal },
     signal,
   })
-  // This slice only supports an explicitly confirmed empty day.
-  return Array.isArray(today?.assignments) && today.assignments.length === 0 ? today : null
+  return Array.isArray(today?.assignments) ? today : null
 }

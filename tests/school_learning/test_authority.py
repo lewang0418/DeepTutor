@@ -63,3 +63,15 @@ def test_today_checks_the_browser_principal_in_addition_to_the_cookie(household)
     assert stale.status_code == 403 and h.ids["lee"] not in stale.text
     assert "no-store" in stale.headers["cache-control"]
     assert learner.get("/me/today", headers={"X-School-Principal": h.ids["emma"]}).is_success
+
+
+def test_stale_parent_tab_cannot_act_as_another_signed_in_parent(family):
+    h = family
+    parent = h.as_user("alex")
+    response = parent.put(
+        f"/students/{h.ids['emma']}/controls",
+        headers={"X-School-Principal": h.ids["kim"]},
+        json={"progress": False, "reasoning": False, "suggestions": False, "retention_days": 1},
+    )
+    assert response.status_code == 403
+    assert parent.get(f"/students/{h.ids['emma']}/controls").json()["progress"] is True

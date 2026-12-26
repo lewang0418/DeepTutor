@@ -19,13 +19,22 @@ from deeptutor.school_learning.contracts.textbooks import (
 )
 from deeptutor.school_learning.errors import SchoolError
 from deeptutor.school_learning.ingestion.documents import RenderedPage
+from deeptutor.school_learning.security import privacy
 from deeptutor.school_learning.storage import database
 
 _BOOKS = """
     SELECT b.book_id, b.student_id, b.title, b.edition, b.grade, b.subject,
            count(p.page_id) AS page_count, coalesce(sum(p.verified),0) AS verified_count
     FROM school_books b LEFT JOIN school_pages p ON p.book_id=b.book_id AND NOT p.discarded
+      AND (p.verified OR p.updated_at>?)
 """
+
+
+def _book_cutoff(db: sqlite3.Connection, book_id: str) -> str:
+    row = db.execute("SELECT student_id FROM school_books WHERE book_id=?", (book_id,)).fetchone()
+    if not row:
+        raise SchoolError("RESOURCE_NOT_FOUND", 404)
+    return privacy.cutoff(db, row[0]).isoformat()
 
 
 def create_book(db: sqlite3.Connection, payload: SchoolBookInput) -> SchoolBook:
@@ -47,13 +56,15 @@ def list_books(
         _BOOKS
         + """ WHERE b.student_id=? AND (? IS NULL OR b.grade=?)
                      AND (? IS NULL OR b.subject=?) GROUP BY b.book_id ORDER BY b.created_at""",
-        (student_id, grade, grade, subject, subject),
+        (privacy.cutoff(db, student_id).isoformat(), student_id, grade, grade, subject, subject),
     )
     return [SchoolBook(**dict(row)) for row in rows]
 
 
 def get_book(db: sqlite3.Connection, book_id: str) -> SchoolBook:
-    row = db.execute(_BOOKS + " WHERE b.book_id=? GROUP BY b.book_id", (book_id,)).fetchone()
+    row = db.execute(
+        _BOOKS + " WHERE b.book_id=? GROUP BY b.book_id", (_book_cutoff(db, book_id), book_id)
+    ).fetchone()
     if not row:
         raise SchoolError("RESOURCE_NOT_FOUND", 404)
     return SchoolBook(**dict(row))
@@ -77,8 +88,9 @@ def read_image(db: sqlite3.Connection, student_id: str, page_id: str, revision: 
     row = db.execute(
         """SELECT p.image_key,p.checksum FROM school_pages p
            JOIN school_books b USING(book_id)
-           WHERE b.student_id=? AND p.page_id=? AND p.revision=? AND NOT p.discarded""",
-        (student_id, page_id, revision),
+           WHERE b.student_id=? AND p.page_id=? AND p.revision=? AND NOT p.discarded
+             AND (p.verified OR p.updated_at>?)""",
+        (student_id, page_id, revision, privacy.cutoff(db, student_id).isoformat()),
     ).fetchone()
     if not row:
         raise SchoolError("RESOURCE_NOT_FOUND", 404)
@@ -97,8 +109,13 @@ def get_job(db: sqlite3.Connection, import_id: str) -> sqlite3.Row:
            WHERE i.import_id=?""",
         (import_id,),
     ).fetchone()
-    if not row:
+    if not row or row["created_at"] <= privacy.cutoff(db, row["student_id"]).isoformat():
         raise SchoolError("RESOURCE_NOT_FOUND", 404)
+    if row["replace_id"] and row["status"] in {"queued", "working", "retry"}:
+        # The target can expire or change while a retake is queued or rendering.
+        target = get_page(db, row["replace_id"])
+        if target["book_id"] != row["book_id"] or target["revision"] != row["replace_revision"]:
+            raise SchoolError("RESOURCE_NOT_FOUND", 404)
     return row
 
 
@@ -117,6 +134,7 @@ def insert_job(
         (book_id, item.batch_id, item.item_id, item.position),
     ).fetchone()
     if existing:
+        existing = get_job(db, existing["import_id"])
         if (
             existing["checksum"] != checksum
             or existing["parent_id"] != parent
@@ -161,17 +179,28 @@ def get_page(db: sqlite3.Connection, page_id: str) -> sqlite3.Row:
            JOIN school_imports i USING(import_id) WHERE page_id=? AND NOT discarded""",
         (page_id,),
     ).fetchone()
-    if not row:
+    if not row or (
+        not row["verified"]
+        and row["updated_at"] <= privacy.cutoff(db, row["student_id"]).isoformat()
+    ):
         raise SchoolError("RESOURCE_NOT_FOUND", 404)
     return row
 
 
-def pages(db: sqlite3.Connection, book_id: str, *, approved_only: bool = False) -> list[SchoolPage]:
+def pages(
+    db: sqlite3.Connection,
+    book_id: str,
+    *,
+    approved_only: bool = False,
+    allowed_ids: set[str] | None = None,
+) -> list[SchoolPage]:
+    ids = json.dumps(sorted(allowed_ids)) if allowed_ids is not None else None
     rows = db.execute(
         """SELECT p.*,i.file_type FROM school_pages p JOIN school_imports i USING(import_id)
-           WHERE p.book_id=? AND NOT discarded AND (?=0 OR verified)
+           WHERE p.book_id=? AND NOT discarded AND (verified OR (?=0 AND updated_at>?))
+           AND (? IS NULL OR p.page_id IN (SELECT value FROM json_each(?)))
            ORDER BY p.batch_order,p.position,p.locator""",
-        (book_id, approved_only),
+        (book_id, approved_only, _book_cutoff(db, book_id), ids, ids),
     ).fetchall()
     contents = [SchoolPageContent.model_validate_json(row["content"]) for row in rows]
     images = Counter(row["checksum"] for row in rows)
@@ -254,8 +283,9 @@ def save_render(db: sqlite3.Connection, job: sqlite3.Row, page: RenderedPage) ->
 
 def book_review(db: sqlite3.Connection, book: SchoolBook) -> SchoolBookReview:
     rows = db.execute(
-        "SELECT * FROM school_imports WHERE book_id=? ORDER BY batch_order,position",
-        (book.book_id,),
+        """SELECT * FROM school_imports WHERE book_id=? AND created_at>?
+             ORDER BY batch_order,position""",
+        (book.book_id, privacy.cutoff(db, book.student_id).isoformat()),
     )
     jobs = [SchoolImport.model_validate(dict(row)) for row in rows]
     expected = json.loads(
@@ -298,9 +328,10 @@ def update_page(
     verified: bool = False,
     discarded: bool = False,
 ) -> None:
+    current = get_page(db, page_id)
     changed = db.execute(
         """UPDATE school_pages SET content=?,revision=revision+1,verified=?,discarded=?,updated_at=?
-           WHERE page_id=? AND revision=? AND NOT discarded""",
+           WHERE page_id=? AND revision=? AND NOT discarded AND (verified OR updated_at>?)""",
         (
             content.model_dump_json(),
             verified,
@@ -308,6 +339,7 @@ def update_page(
             database.now().isoformat(),
             page_id,
             revision,
+            privacy.cutoff(db, current["student_id"]).isoformat(),
         ),
     )
     if changed.rowcount != 1:
@@ -317,24 +349,24 @@ def update_page(
 def expire(db: sqlite3.Connection, student_id: str, cutoff: str) -> set[str]:
     stale = db.execute(
         """SELECT p.image_key FROM school_pages p JOIN school_books b USING(book_id)
-           WHERE b.student_id=? AND p.updated_at<? AND NOT p.verified""",
+           WHERE b.student_id=? AND p.updated_at<=? AND NOT p.verified""",
         (student_id, cutoff),
     )
     expired = {row[0] for row in stale}
     expired.update(
         row[0]
         for row in db.execute(
-            """DELETE FROM school_superseded_images WHERE student_id=? AND replaced_at<? RETURNING image_key""",
+            """DELETE FROM school_superseded_images WHERE student_id=? AND replaced_at<=? RETURNING image_key""",
             (student_id, cutoff),
         )
     )
     db.execute(
-        """DELETE FROM school_pages WHERE updated_at<? AND NOT verified
+        """DELETE FROM school_pages WHERE updated_at<=? AND NOT verified
            AND book_id IN (SELECT book_id FROM school_books WHERE student_id=?)""",
         (cutoff, student_id),
     )
     jobs = db.execute(
-        """DELETE FROM school_imports WHERE created_at<?
+        """DELETE FROM school_imports WHERE created_at<=?
            AND book_id IN (SELECT book_id FROM school_books WHERE student_id=?)
            AND NOT EXISTS (SELECT 1 FROM school_pages WHERE import_id=school_imports.import_id)
            RETURNING import_id""",

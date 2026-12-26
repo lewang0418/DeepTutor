@@ -1,5 +1,5 @@
 {
-  "fingerprint": "e4fef65e0e8018fa65a0449a311a88f5d9562b096fbc70af5cdfa5fb0dcf528f",
+  "fingerprint": "8079a698c34180fca1e20559b8e71941e6279fd508b881c04328ed1552eb3aa0",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3832,11 +3832,107 @@
         ]
       },
       {
+        "path": "/students/{student_id}/assignments",
+        "name": "assignment_library",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/assignments",
+        "name": "create_assignment",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}",
+        "name": "parent_assignment",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}",
+        "name": "save_assignment",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}/preview",
+        "name": "preview_assignment",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}/publish",
+        "name": "publish_assignment",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}/narrow",
+        "name": "narrow_assignment",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "path": "/me/today",
         "name": "school_today",
         "kind": "http",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "path": "/me/assignments/{assignment_id}",
+        "name": "learner_assignment",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}/pages/{page_id}/source",
+        "name": "assigned_source",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}/time",
+        "name": "learning_balance",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}/heartbeat",
+        "name": "record_activity",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}/continue",
+        "name": "continue_assignment",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       }
     ],

@@ -45,3 +45,20 @@ The `feat/school-library` branch starts at `11d9ea10d`. It adds a child-specific
 ### Review and limits
 
 The retake path used to overwrite the first extraction. The new failing test reproduced this with an unreadable initial photograph and a successful second recognition. The fix preserves the initial result through retakes while updating the image, clearing verification and keeping the page in order. The physical phone, matched real pages, signed teaching review and target-device benchmarks remain [open](school-pilot-checks.md).
+
+## Epic 3
+
+Starting at `634321366`, `feat/school-assignments` adds assignments, approved page and section boundaries, guardian and clock checks, and recovery of privacy decisions. The separate maintenance fix is `bf8cf3723`.
+
+### Checks and evidence
+
+- The full Python suite passed 16,828 tests and 31 subtests, with 136 skips and 67 warnings.
+- `npm --prefix web run check:fast` passed 1,538 Node and 1,946 Vitest tests with 59 existing lint warnings. All 23 school Chromium cases passed.
+- Scoped Ruff, mypy with imported packages skipped, ESLint, TypeScript, locale checks, architecture and import boundaries, generated requirements, OpenAPI and TypeScript contracts and documentation checks passed.
+- The latest focused suite passed 153 tests, including the additional expiry and maintenance tests. The early lifecycle check hit the test server’s active lease. With the server stopped the same check passed. A first pass of the 18 upstream learning audits timed out while polling chapter progress in the sequential book reader. All 18 passed on repeat, with no change to the reader. The schema for `SchoolToday` now contains structured assignments. All pre-existing path contracts remain in place.
+- A signed parent created a private draft from the two previously verified pages, selected the Finnish comparison goal, target level three, a local Friday date, 15 minutes and a five-minute extension. Before publication the learner saw an empty Today. After publication the learner opened the source from Today and returned with Escape. A different signed account received a 404 for the same assignment. Parent review was automated and cannot establish the human timing criterion.
+- Controlled-clock tests covered strict stopping, optional uncapped continuation, limited extension, concurrent devices and Helsinki calendar boundaries. Separate tests exercised duplicate selections, a missing neighbour, restricted page images, direct access, authority changes, concurrent edits and narrowing. The upgrade from schema 2 to 3 retained both verified pages. The new isolated restore verified 116 files, 12 workspaces, three synthetic school identities and two links. The third identity came from the negative access test.
+
+### Review and limits
+
+An older snapshot could reintroduce a previously cleared category after a later opt-in or restore a broader assignment. Privacy markers and a separately held version 2 receipt now enforce cleared categories and expiry, preserve the current day’s consumed time, reject changed access or material, and prevent external dispatch of interrupted imports. Partner workspace catalogues are included. A separate change isolates maintenance failures so one learner cannot block another’s cleanup. The browser also binds protected API calls to the current signed account. Keep subsequent lesson, mastery and [pilot checks](school-pilot-checks.md) separate.

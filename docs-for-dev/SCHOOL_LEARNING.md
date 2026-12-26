@@ -53,6 +53,24 @@ On a shared tablet, sign out before handing it over. Keep passwords out of share
 
 Readable PDF text is extracted locally. Scans and photographs need either manual transcription or a vision-capable provider approved for recognition for this child. Even an approved model cannot verify a page. Compare visual relationships yourself before confirming any extraction.
 
+## Set up an assignment
+
+1. Choose **Assignments** on the child’s profile, then **New assignment**. Check the learner and textbook before choosing material.
+2. In **Pages**, enter printed references such as `42–43, 48`. In **Sections**, select the specific parts of a page needed for practice. A whole book or chapter is also available. Overlapping selections count once. Review any missing, unverified or changed material in **Textbooks**.
+3. Choose a Finnish goal for the verified skill, a mastery target from 1 to 5, a due date and the first recall interval. Decide whether this task may include English support. The learner’s profile can disable English across assignments.
+4. With time permission, choose the daily allowance and a rule below. The profile preference supplies a starting value. An assignment has its own daily limit across devices. Active time on two devices counts once, and the day rolls over at midnight in Helsinki.
+5. **Save draft** keeps the plan private. Choose **Review assignment** and check the child, distinct pages, goal, deadline, time rule and language. **Publish assignment** makes it available on the learner’s **Tänään** page. An overdue date leaves practice available within the same time limit.
+
+| Time rule | At the daily limit |
+|---|---|
+| Strict | Finish for today. |
+| Flexible | Finish or choose to continue without another time limit. |
+| Limited extension | Finish or use the one extra allowance the parent configured. |
+
+Open the published assignment to remove material. Preview and confirm the narrower selection. Older links will require the current version. Later textbook additions never broaden a published task. Create a separate assignment for extra material.
+
+The learner can inspect **Omat tehtävät** (My assignments), choose **Avaa tehtävä** (Open assignment) and select a printed page. Only the assigned regions are visible. Close the preview to return to the same task.
+
 ## Storage and recovery
 
 The dedicated store is `$DEEPTUTOR_HOME/data/system/school-learning/school_learning.sqlite3`. Assets are in the adjacent `assets` directory under the learner's opaque ID. Keep `data/system` out of public file routes, agent mounts and shared folders. The existing account, grant and guardian stores remain authoritative for local identity. The school database contains links and permissions, rules for retaining school data, versioned schema state and opaque audit records.
@@ -70,9 +88,9 @@ school_recovery backup "$VAULT/before-upgrade.dtb" --kind upgrade
 school_recovery policy "$VAULT/current.policy"
 ```
 
-If a workspace lives outside `data`, append `--workspace "/absolute/registered/path"` to the backup command for **each** external registration. The program fails closed on missing registrations, symlinks, overlapping roots or an unresolved grant. The archive uses [Fernet authenticated encryption](https://cryptography.io/en/latest/fernet/) for the inventory and bounded file chunks. Keep the key separately. Losing it prevents recovery.
+If a workspace lives outside `data`, append `--workspace "/absolute/registered/path"` to the backup command for **each** external registration, including private partner workspaces. The program fails closed on missing registrations, symlinks, overlapping roots or an unresolved grant. The archive uses [Fernet authenticated encryption](https://cryptography.io/en/latest/fernet/) for the inventory and bounded file chunks. Keep the key separately. Losing it prevents recovery.
 
-Keep the latest policy file and the receipt printed by `policy` independently of the snapshot. Refresh them from the authoritative installation with all writers stopped after privacy or access changes and just before a restore. The receipt is the operator's proof of which current file to use. An older archive and an old matching receipt cannot tell you about decisions made since then. **If the latest decisions cannot be established, leave the copy offline.** Never use a receipt found inside an old snapshot as proof of currency.
+Keep the latest policy file and the receipt printed by `policy` independently of the snapshot. Refresh them from the authoritative installation with all writers stopped after privacy or access changes and just before a restore. The current recovery command reads the previous schema without upgrading the source. Use it to issue a fresh version 2 policy even for an older archive. It includes opaque markers for cleared data, source and assignment revisions, current-day usage and host permissions. An older archive and an old matching receipt cannot tell you about decisions made since then. **If the latest decisions cannot be established, leave the copy offline.** Never use a receipt found inside an old snapshot as proof of currency.
 
 Set `CURRENT_RECEIPT` to the latest independently recorded value and `CANDIDATE` to a new path on private storage. Run the following from the candidate build.
 
@@ -83,7 +101,11 @@ school_recovery restore "$VAULT/before-upgrade.dtb" "$CANDIDATE" \
 
 The verifier checks file digests, registration IDs and owners, rebases restored workspace paths beneath the isolated destination, verifies database integrity and compares all prior school rows through migration. It then applies current deletions, guardian restrictions, collection rules and expiry. It clears external approvals and reopens the store twice to verify retained rows. Reapprove each provider explicitly after review. Changed identities or account credentials require an up-to-date backup. A failure leaves a quarantine marker in the new copy. Do not remove the marker to bypass a failed verification.
 
-To rehearse rollback, use the matching previous build, the verified pre-upgrade archive, a **new** destination and the latest policy receipt. Run the restore command without `--upgrade`. Check the reported file, workspace, learner and relationship counts. Confirm both children and their expected permissions in isolation before using the restored home. The command never replaces the running installation. Keep the restored external directories together with their rebased runtime home.
+If source revisions, assigned material, profile settings, credentials or grants have since changed, an older snapshot can be unsuitable. The verifier leaves it offline. Use a current household backup. A category cleared before a later opt-in stays cleared. Restored imports can run locally only. An interrupted provider call needs review before further processing.
+
+The verifier rebases registered paths and gives each custom workspace catalogue a private creation directory. Before starting the candidate, review `DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS` and any deployment path overrides. Remove references to the original installation from the candidate environment. If non-admin users need external directories, allow only the specific restored paths that the administrator has approved for shared use. Never allow the entire backup or runtime directory. Test each registration under its actual owner.
+
+To rehearse rollback, use the matching previous build, the verified pre-upgrade archive, a **new** destination and the latest policy receipt. Run the restore command without `--upgrade`. The previous recovery tool must understand the current policy format. If it cannot, keep the restored copy offline. Never replace the current receipt with an older one. Check the reported file, workspace, learner and relationship counts. Confirm both children and their expected permissions in isolation before using the restored home. The command never replaces the running installation. Keep the restored external directories together with their rebased runtime home.
 
 Daily archives expire after seven days by default. Weekly archives (`--kind weekly`) expire after 28 days. Use `--days N` to set a shorter interval. The shortest applicable parental retention limit caps the lifetime. Keep the verified upgrade copy through acceptance within that limit. The verifier rejects expired archives. Configure the vault's retention policy to dispose of expired copies and replace the independent index securely. The recovery command does not create scheduled backups or purge the vault.
 

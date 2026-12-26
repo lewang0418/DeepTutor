@@ -12,7 +12,7 @@ import type {
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { apiUrl, requestVoid } from '@/shared/api/client'
 import { isApiError } from '@/shared/api/errors'
-import { schoolSend, schoolGet } from '../api'
+import { schoolSend, schoolGet, schoolHeaders } from '../api'
 import { field } from './NewBook'
 
 type Props = { page: Page; onDone: () => void; onClose: () => void; onReplace: () => void }
@@ -186,7 +186,7 @@ export function PageEditor({ page, onDone, onClose, onReplace }: Props) {
       if (action === 'discard') {
         await requestVoid('/api/school' + path + '/discard', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...schoolHeaders() },
           body: JSON.stringify({ revision }),
         })
         onClose()

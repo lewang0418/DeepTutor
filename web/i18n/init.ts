@@ -2,6 +2,7 @@ import i18n, { type Resource } from "i18next";
 import { initReactI18next } from "react-i18next";
 
 import * as textbooks from "@/features/school-learning/textbooks/messages";
+import * as assignments from "@/features/school-learning/assignments/messages";
 import * as family from "@/features/school-learning/parent/messages";
 import enApp from "@/locales/en/app.json";
 import { normalizeLanguage, type AppLanguage } from "./languages";
@@ -18,6 +19,7 @@ export function initI18n(language?: unknown) {
     en: {
       app: enApp,
       "school-family": family.en,
+      "school-assignments": assignments.en,
       "school-textbooks": textbooks.en,
       school: {
         title: "School Learning",
@@ -30,6 +32,7 @@ export function initI18n(language?: unknown) {
     },
     fi: {
       "school-family": family.fi,
+      "school-assignments": assignments.fi,
       "school-textbooks": textbooks.fi,
       school: {
         title: "Koulutehtävät",

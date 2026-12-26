@@ -5,7 +5,7 @@ from sqlite3 import Connection
 from deeptutor.school_learning.contracts.family import CollectionPolicy, SchoolPreferences
 from deeptutor.school_learning.errors import SchoolError
 from deeptutor.school_learning.security import audit, privacy, require_parent
-from deeptutor.school_learning.storage.database import transaction
+from deeptutor.school_learning.storage.database import new_id, transaction
 
 
 def save_preferences(actor: str, student_id: str, body: SchoolPreferences) -> SchoolPreferences:
@@ -29,21 +29,46 @@ def save_controls(actor: str, student_id: str, body: CollectionPolicy) -> Collec
     return body
 
 
-def apply_controls(db: Connection, student_id: str, body: CollectionPolicy) -> None:
-    db.execute(
-        "UPDATE school_students SET controls=?,revision=revision+1 WHERE student_id=?",
-        (body.model_dump_json(), student_id),
-    )
-    for category, enabled in (
-        ("diagram", body.suggestions),
-        ("progress", body.progress),
-        ("reasoning", body.reasoning),
+def apply_controls(
+    db: Connection,
+    student_id: str,
+    body: CollectionPolicy,
+    *,
+    history: dict[str, str] | None = None,
+) -> None:
+    previous = privacy.controls(db, student_id)
+    old = privacy.limits(db, student_id)
+    markers = dict(old)
+    if history is not None:
+        # A category cleared since this snapshot stays cleared after re-enabling.
+        markers.update(history)
+    elif body.retention_days > previous.retention_days:
+        markers["expiry"] = privacy.cutoff(db, student_id).isoformat()
+    if previous != body:
+        db.execute(
+            "UPDATE school_students SET controls=?,revision=revision+1 WHERE student_id=?",
+            (body.model_dump_json(), student_id),
+        )
+    cleared: set[str] = set()
+    for category, enabled, was_enabled in (
+        ("diagram", body.suggestions, previous.suggestions),
+        ("progress", body.progress, previous.progress),
+        ("reasoning", body.reasoning, previous.reasoning),
     ):
-        if not enabled:
+        if history is None and not enabled and was_enabled:
+            markers[category] = new_id()
+        if not enabled or old.get(category) != markers.get(category):
+            cleared.add(category)
             db.execute(
                 "DELETE FROM school_events WHERE student_id=? AND category=?",
                 (student_id, category),
             )
+    if markers != old:
+        db.executemany(
+            """INSERT INTO school_privacy_limits(student_id,category,marker) VALUES (?,?,?)
+               ON CONFLICT(student_id,category) DO UPDATE SET marker=excluded.marker""",
+            [(student_id, category, value) for category, value in markers.items()],
+        )
     privacy.cleanup(db, student_id)
 
 

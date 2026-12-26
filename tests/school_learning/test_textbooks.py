@@ -552,3 +552,101 @@ def test_equivalent_page_and_photo_in_separate_books_keep_first_pass_data_separa
         assert books.first_pass(shelf, "alex", page.page_id) == first
         assert books.source(shelf, "alex", page.page_id, checked.revision).startswith(b"\x89PNG")
         assert books.verified(shelf, "alex", page.book_id) == [checked]
+
+
+def test_expired_imports_and_unverified_pages_fail_closed_at_the_cutoff(shelf, monkeypatch):
+    from deeptutor.school_learning.storage import textbooks as store
+    from deeptutor.school_learning.textbooks import retire
+
+    start = database.now()
+    now = [start]
+    monkeypatch.setattr(database, "now", lambda: now[0])
+    shelf.execute(
+        "UPDATE school_students SET controls=? WHERE student_id='emma'", ('{"retention_days":1}',)
+    )
+    book = new_book(shelf)
+    draft = capture(book)
+    imports.run_import(draft.import_id)
+    page = books.review(shelf, "alex", book.book_id).pages[0]
+    page = edit(shelf, page, candidate(42))
+    chosen = capture(book, batch="verified", content=photograph("lightgreen"))
+    imports.run_import(chosen.import_id)
+    second = books.review(shelf, "alex", book.book_id).pages[1]
+    approved = verify(shelf, edit(shelf, second, candidate(43)))
+    waiting = capture(book, batch="pending", content=photograph("yellow"))
+    sibling = new_book(shelf, "ella")
+    imports.run_import(capture(sibling).import_id)
+    now[0] += timedelta(days=1, microseconds=-1)
+    assert books.source(shelf, "alex", page.page_id, page.revision)
+    assert books.status(shelf, "alex", waiting.import_id).status == "queued"
+    now[0] += timedelta(microseconds=1)
+    review = books.review(shelf, "alex", book.book_id)
+    assert review.pages == [approved] and not review.imports
+    assert review.book.page_count == review.book.verified_count == 1
+    assert books.list_books(shelf, "alex", "emma")[0] == review.book
+    assert len(books.review(shelf, "alex", sibling.book_id).pages) == 1
+    assert books.source(shelf, "alex", approved.page_id, approved.revision)
+    for perform in (
+        lambda: edit(shelf, page, candidate(44)),
+        lambda: verify(shelf, page),
+        lambda: books.discard(shelf, "alex", page.page_id, page.revision),
+        lambda: books.first_pass(shelf, "alex", page.page_id),
+        lambda: books.source(shelf, "alex", page.page_id, page.revision),
+        lambda: store.read_image(shelf, "emma", page.page_id, page.revision),
+        lambda: books.status(shelf, "alex", waiting.import_id),
+        lambda: books.reconcile(shelf, "alex", waiting.import_id),
+        lambda: capture(book),
+        lambda: capture(book, batch="retake", replace=page),
+    ):
+        with pytest.raises(SchoolError) as error:
+            perform()
+        assert error.value.status == 404
+    monkeypatch.setattr(imports, "_process", lambda *args: pytest.fail("Expired import ran"))
+    imports.run_import(waiting.import_id)
+    retire(shelf, "emma", start)
+    assert not shelf.execute(
+        "SELECT 1 FROM school_pages WHERE page_id=?", (page.page_id,)
+    ).fetchone()
+    assert not shelf.execute(
+        "SELECT 1 FROM school_imports WHERE import_id=?", (waiting.import_id,)
+    ).fetchone()
+    assert books.review(shelf, "alex", book.book_id).pages == [approved]
+
+
+def test_shortened_retention_blocks_queued_retake_of_expired_target(shelf, monkeypatch):
+    from deeptutor.school_learning.security import privacy
+
+    start = database.now()
+    now = [start]
+    monkeypatch.setattr(database, "now", lambda: now[0])
+    book = new_book(shelf)
+    imports.run_import(capture(book).import_id)
+    old = books.review(shelf, "alex", book.book_id).pages[0]
+    now[0] += timedelta(hours=1)
+    job = capture(book, batch="retake", replace=old)
+    monkeypatch.setattr(privacy, "limits", lambda db, student_id: {"expiry": start.isoformat()})
+    monkeypatch.setattr(imports, "_process", lambda *args: pytest.fail("Expired retake ran"))
+    imports.run_import(job.import_id)
+    assert not books.review(shelf, "alex", book.book_id).pages
+    with pytest.raises(SchoolError):
+        books.first_pass(shelf, "alex", old.page_id)
+
+
+def test_in_flight_render_cannot_publish_or_dispatch_after_expiry(shelf, monkeypatch):
+    stamp = [database.now()]
+    monkeypatch.setattr(database, "now", lambda: stamp[0])
+    book = new_book(shelf)
+    job = capture(book)
+
+    def delayed_render(_, *args, **kwargs):
+        rendered = documents.render(*args)
+        stamp[0] += timedelta(days=90)
+        return rendered
+
+    monkeypatch.setattr(imports, "run_in_isolated_process_sync", delayed_render)
+    monkeypatch.setattr(
+        providers, "authorized_config", lambda *args: pytest.fail("Expired upload dispatch")
+    )
+    imports.run_import(job.import_id)
+    assert books.review(shelf, "alex", book.book_id).pages == []
+    assert not shelf.execute("SELECT 1 FROM school_pages").fetchone()

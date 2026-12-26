@@ -66,6 +66,7 @@ async function parent(page: Page, layout: string, theme: string) {
         { student_id: 'leo', name: 'Leo', permissions: ['assign_materials'] },
       ])
     if (path === '/api/school/textbooks') {
+      expect(request.headers()['x-school-principal']).toBe('parent')
       if (request.method() === 'POST') {
         expect(request.postDataJSON()).toMatchObject({
           title: 'Matematiikka 4',
@@ -79,6 +80,7 @@ async function parent(page: Page, layout: string, theme: string) {
       return json(created && searchParams.get('student_id') === 'emma' ? [book] : [])
     }
     if (path === '/api/school/textbooks/b/imports') {
+      expect(request.headers()['x-school-principal']).toBe('parent')
       const file =
         request
           .postDataBuffer()

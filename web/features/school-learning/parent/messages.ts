@@ -1,4 +1,6 @@
 export const en = {
+  assignments: 'Assignments',
+
   textbooks: 'Textbooks',
 
   inspect: 'Stored school data',
@@ -118,6 +120,8 @@ export const en = {
   error: 'Could not save your changes. Try again.',
 }
 export const fi: Record<keyof typeof en, string> = {
+  assignments: 'Tehtävät',
+
   textbooks: 'Oppikirjat',
 
   inspect: 'Tallennetut koulutiedot',

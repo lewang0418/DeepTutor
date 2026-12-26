@@ -14,6 +14,7 @@ from deeptutor.school_learning.contracts.family import CollectionPolicy
 from deeptutor.school_learning.security import privacy
 from deeptutor.school_learning.storage import database
 
+from . import authority
 from .archive import private_output
 from .inventory import SCHOOL, STORE, check, readonly
 
@@ -51,7 +52,11 @@ def current(data: Path) -> dict:
         not (data / SCHOOL / "quarantine").exists(), "An unverified restore cannot issue a receipt"
     )
     result: dict = {
-        "format": "school-policy-1",
+        "format": "school-policy-2",
+        "host_controls": authority.host_controls(data),
+        "limits": {},
+        "access": [],
+        "usage": {},
         "accounts": identities(data),
         "guardians": {
             r["id"]: [r["guardian_user_id"], r["learner_user_id"], r["permissions"]]
@@ -92,6 +97,9 @@ def current(data: Path) -> dict:
                 r["student_id"]: r["deleted_at"]
                 for r in db.execute("SELECT * FROM school_deletions")
             }
+            result["limits"] = {uid: privacy.limits(db, uid) for uid in result["controls"]}
+            result["access"] = authority.access(db)
+            result["usage"] = authority.usage(db)
     return result
 
 
@@ -113,7 +121,7 @@ def verified(path: Path, receipt: str | None, cipher: Fernet, header: dict) -> d
     raw = path.read_bytes()
     check(hashlib.sha256(raw).hexdigest() == receipt, "Receipt does not match the current index")
     state = json.loads(cipher.decrypt(raw))
-    check(state["format"] == "school-policy-1")
+    check(state["format"] == "school-policy-2", "Capture a fresh policy using this recovery build")
     check(
         datetime.fromisoformat(header["at"])
         <= datetime.fromisoformat(state["at"])
@@ -128,6 +136,10 @@ def verified(path: Path, receipt: str | None, cipher: Fernet, header: dict) -> d
 
 
 def reconcile_accounts(data: Path, state: dict) -> None:
+    check(
+        authority.host_controls(data) == state["host_controls"],
+        "Host authentication or grants changed. Use a current household backup.",
+    )
     check(
         identities(data).items() <= state["accounts"].items(),
         "Account changes require a current household backup",
@@ -183,7 +195,5 @@ def reconcile_school(db: sqlite3.Connection, state: dict) -> None:
             student_data.erase_records(db, student, marker)
         check(not student_data.finish(db, student).pending, "Files are still quarantined")
         policy = CollectionPolicy.model_validate(state["controls"][student])
-        if policy != privacy.controls(db, student):
-            preferences.apply_controls(db, student, policy)
-        else:
-            privacy.cleanup(db, student)
+        preferences.apply_controls(db, student, policy, history=state["limits"][student])
+    authority.verify(db, state)

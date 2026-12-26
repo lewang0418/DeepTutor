@@ -51,6 +51,8 @@ def registrations(data: Path) -> Iterator[tuple[Path, list[dict]]]:
         "user/.runtime/workspaces.sqlite3",
         "users/*/user/.runtime/workspaces.sqlite3",
         "partners/*/user/.runtime/workspaces.sqlite3",
+        "partners/*/workspace/user/.runtime/workspaces.sqlite3",
+        "partners/*/users/*/workspace/user/.runtime/workspaces.sqlite3",
     ):
         for catalog in sorted(data.glob(pattern)):
             with closing(readonly(catalog)) as db:
@@ -143,7 +145,10 @@ def rebase(target: Path, mapping: dict[str, str]) -> None:
             if db.execute("SELECT 1 FROM metadata WHERE key='root'").fetchone():
                 private_root = path.parent / "restored-workspaces"
                 private_root.mkdir(mode=0o700, exist_ok=True)
-                db.execute("UPDATE metadata SET value=? WHERE key='root'", (str(private_root),))
+                db.execute(
+                    "UPDATE metadata SET value=? WHERE key='root'",
+                    (json.dumps(str(private_root)),),
+                )
             check(db.execute("PRAGMA integrity_check").fetchone()[0] == "ok")
 
 

@@ -63,6 +63,32 @@
         "title": "ActiveModelUpdate",
         "type": "object"
       },
+      "Activity": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "device_id": {
+            "pattern": "^[a-zA-Z0-9_-]{1,128}$",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "scope_version": {
+            "minimum": 1.0,
+            "title": "Scope Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scope_version",
+          "device_id",
+          "active"
+        ],
+        "title": "Activity",
+        "type": "object"
+      },
       "AddChapterRequest": {
         "properties": {
           "content_type": {
@@ -722,6 +748,460 @@
           }
         },
         "title": "AssetSpec",
+        "type": "object"
+      },
+      "AssignmentDetails": {
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "book_id": {
+            "title": "Book Id",
+            "type": "string"
+          },
+          "book_title": {
+            "title": "Book Title",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/AssignmentPlan"
+          },
+          "preview_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Id"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "scope_version": {
+            "title": "Scope Version",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "student_id",
+          "book_id",
+          "book_title",
+          "version",
+          "scope_version",
+          "status",
+          "plan",
+          "references",
+          "issues",
+          "overdue"
+        ],
+        "title": "AssignmentDetails",
+        "type": "object"
+      },
+      "AssignmentGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "concept": {
+            "enum": [
+              "unit_comparison",
+              "equivalence"
+            ],
+            "title": "Concept",
+            "type": "string"
+          },
+          "goal": {
+            "maxLength": 180,
+            "minLength": 1,
+            "title": "Goal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "concept",
+          "goal"
+        ],
+        "title": "AssignmentGoal",
+        "type": "object"
+      },
+      "AssignmentIssue": {
+        "properties": {
+          "code": {
+            "enum": [
+              "empty",
+              "missing",
+              "pending",
+              "source_changed",
+              "invalid_goal",
+              "not_covered",
+              "required",
+              "english_disabled",
+              "same_scope",
+              "wider_scope",
+              "access_changed"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "selection",
+              "goals",
+              "deadline",
+              "target",
+              "policy",
+              "english"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "printed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed"
+          }
+        },
+        "required": [
+          "field",
+          "code"
+        ],
+        "title": "AssignmentIssue",
+        "type": "object"
+      },
+      "AssignmentLibrary": {
+        "properties": {
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentDetails"
+            },
+            "title": "Assignments",
+            "type": "array"
+          },
+          "daily_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Minutes"
+          },
+          "english": {
+            "title": "English",
+            "type": "boolean"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentGoal"
+            },
+            "title": "Goals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "daily_minutes",
+          "english",
+          "goals",
+          "assignments"
+        ],
+        "title": "AssignmentLibrary",
+        "type": "object"
+      },
+      "AssignmentObjective": {
+        "properties": {
+          "concept": {
+            "enum": [
+              "unit_comparison",
+              "equivalence"
+            ],
+            "title": "Concept",
+            "type": "string"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "recall_days": {
+            "enum": [
+              2,
+              3
+            ],
+            "title": "Recall Days",
+            "type": "integer"
+          },
+          "target": {
+            "title": "Target",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "objective_id",
+          "goal",
+          "concept",
+          "target",
+          "recall_days"
+        ],
+        "title": "AssignmentObjective",
+        "type": "object"
+      },
+      "AssignmentPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "deadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "english": {
+            "default": false,
+            "title": "English",
+            "type": "boolean"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentGoal"
+            },
+            "maxItems": 2,
+            "title": "Goals",
+            "type": "array"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimePolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recall_days": {
+            "default": 2,
+            "enum": [
+              2,
+              3
+            ],
+            "title": "Recall Days",
+            "type": "integer"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/AssignmentSelection"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "selection"
+        ],
+        "title": "AssignmentPlan",
+        "type": "object"
+      },
+      "AssignmentReference": {
+        "properties": {
+          "page_id": {
+            "title": "Page Id",
+            "type": "string"
+          },
+          "printed": {
+            "title": "Printed",
+            "type": "integer"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "page_id",
+          "revision",
+          "printed",
+          "sections"
+        ],
+        "title": "AssignmentReference",
+        "type": "object"
+      },
+      "AssignmentSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "chapters": {
+            "items": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Chapters",
+            "type": "array"
+          },
+          "pages": {
+            "items": {
+              "maximum": 9999.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "title": "Pages",
+            "type": "array"
+          },
+          "ranges": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedRange"
+            },
+            "maxItems": 100,
+            "title": "Ranges",
+            "type": "array"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RegionRef"
+            },
+            "maxItems": 5000,
+            "title": "Regions",
+            "type": "array"
+          },
+          "whole": {
+            "default": false,
+            "title": "Whole",
+            "type": "boolean"
+          }
+        },
+        "title": "AssignmentSelection",
+        "type": "object"
+      },
+      "AssignmentSummary": {
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/TimeBalance"
+          },
+          "book_title": {
+            "title": "Book Title",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "english": {
+            "title": "English",
+            "type": "boolean"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentObjective"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "scope_version": {
+            "title": "Scope Version",
+            "type": "integer"
+          },
+          "subject": {
+            "const": "mathematics",
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "scope_version",
+          "book_title",
+          "subject",
+          "deadline",
+          "overdue",
+          "english",
+          "objectives",
+          "references",
+          "balance"
+        ],
+        "title": "AssignmentSummary",
         "type": "object"
       },
       "AuditRequest": {
@@ -2939,6 +3419,27 @@
         "title": "ComposerControls",
         "type": "object"
       },
+      "ConfirmAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "preview_id": {
+            "pattern": "^[a-zA-Z0-9_-]{1,128}$",
+            "title": "Preview Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "preview_id"
+        ],
+        "title": "ConfirmAssignment",
+        "type": "object"
+      },
       "ConfirmPartnerDraftRequest": {
         "description": "Editable fields accepted by the explicit draft-confirmation step.",
         "properties": {
@@ -4795,6 +5296,25 @@
           }
         },
         "title": "DuplicateReviewStrategyRequest",
+        "type": "object"
+      },
+      "EditAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/AssignmentPlan"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "plan"
+        ],
+        "title": "EditAssignment",
         "type": "object"
       },
       "EditRequest": {
@@ -8719,6 +9239,31 @@
         "title": "NetworkSettingsUpdate",
         "type": "object"
       },
+      "NewAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "book_id": {
+            "pattern": "^[a-zA-Z0-9_-]{1,128}$",
+            "title": "Book Id",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/AssignmentPlan"
+          },
+          "request_id": {
+            "pattern": "^[a-zA-Z0-9_-]{1,128}$",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "book_id",
+          "plan"
+        ],
+        "title": "NewAssignment",
+        "type": "object"
+      },
       "NewSchoolChild": {
         "additionalProperties": false,
         "properties": {
@@ -10019,6 +10564,29 @@
         "title": "PracticeSummary",
         "type": "object"
       },
+      "PrintedRange": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "maximum": 9999.0,
+            "minimum": 1.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "maximum": 9999.0,
+            "minimum": 1.0,
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "PrintedRange",
+        "type": "object"
+      },
       "ProbeFolderRequest": {
         "properties": {
           "folder_path": {
@@ -11107,6 +11675,34 @@
         "title": "RegenerateBlockRequest",
         "type": "object"
       },
+      "RegionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "maximum": 11.0,
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "page_id": {
+            "pattern": "^[a-zA-Z0-9_-]{1,128}$",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page_id",
+          "revision",
+          "index"
+        ],
+        "title": "RegionRef",
+        "type": "object"
+      },
       "RegisterRequest": {
         "description": "Payload for the POST /register endpoint.",
         "properties": {
@@ -11427,6 +12023,31 @@
           "book_id"
         ],
         "title": "ResumeBookRequest",
+        "type": "object"
+      },
+      "ReviewAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssignmentSelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "ReviewAssignment",
         "type": "object"
       },
       "ReviewCardRequest": {
@@ -12617,11 +13238,10 @@
         "type": "object"
       },
       "SchoolToday": {
-        "description": "The first release of Today has no published assignments.",
         "properties": {
           "assignments": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/AssignmentSummary"
             },
             "title": "Assignments",
             "type": "array"
@@ -12631,6 +13251,21 @@
           "assignments"
         ],
         "title": "SchoolToday",
+        "type": "object"
+      },
+      "ScopeVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "scope_version": {
+            "minimum": 1.0,
+            "title": "Scope Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scope_version"
+        ],
+        "title": "ScopeVersion",
         "type": "object"
       },
       "ServerPayload": {
@@ -14098,6 +14733,96 @@
           }
         },
         "title": "TikaRemoteTest",
+        "type": "object"
+      },
+      "TimeBalance": {
+        "properties": {
+          "allowance_seconds": {
+            "title": "Allowance Seconds",
+            "type": "integer"
+          },
+          "can_continue": {
+            "title": "Can Continue",
+            "type": "boolean"
+          },
+          "extension_seconds": {
+            "title": "Extension Seconds",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "strict",
+              "flexible",
+              "limited"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "remaining_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Seconds"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          },
+          "used_seconds": {
+            "title": "Used Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "remaining_seconds",
+          "used_seconds",
+          "allowance_seconds",
+          "can_continue",
+          "stopped",
+          "extension_seconds"
+        ],
+        "title": "TimeBalance",
+        "type": "object"
+      },
+      "TimePolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "allowance_seconds": {
+            "maximum": 14400.0,
+            "minimum": 60.0,
+            "multipleOf": 60.0,
+            "title": "Allowance Seconds",
+            "type": "integer"
+          },
+          "extension_seconds": {
+            "default": 0,
+            "maximum": 14400.0,
+            "minimum": 0.0,
+            "multipleOf": 60.0,
+            "title": "Extension Seconds",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "strict",
+              "flexible",
+              "limited"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "allowance_seconds"
+        ],
+        "title": "TimePolicy",
         "type": "object"
       },
       "TimedMediaViewport": {
@@ -55726,6 +56451,755 @@
         ]
       }
     },
+    "/api/school/assignments/{assignment_id}": {
+      "get": {
+        "operationId": "parent_assignment_api_school_assignments__assignment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentDetails"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Parent Assignment",
+        "tags": [
+          "school-learning"
+        ]
+      },
+      "put": {
+        "operationId": "save_assignment_api_school_assignments__assignment_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditAssignment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentDetails"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Assignment",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/assignments/{assignment_id}/continue": {
+      "post": {
+        "operationId": "continue_assignment_api_school_assignments__assignment_id__continue_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopeVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeBalance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Continue Assignment",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/assignments/{assignment_id}/heartbeat": {
+      "post": {
+        "operationId": "record_activity_api_school_assignments__assignment_id__heartbeat_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Activity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeBalance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Activity",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/assignments/{assignment_id}/narrow": {
+      "post": {
+        "operationId": "narrow_assignment_api_school_assignments__assignment_id__narrow_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmAssignment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentDetails"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Narrow Assignment",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/assignments/{assignment_id}/pages/{page_id}/source": {
+      "get": {
+        "operationId": "assigned_source_api_school_assignments__assignment_id__pages__page_id__source_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope_version",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Scope Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assigned Source",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/assignments/{assignment_id}/preview": {
+      "post": {
+        "operationId": "preview_assignment_api_school_assignments__assignment_id__preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAssignment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentDetails"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Assignment",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/assignments/{assignment_id}/publish": {
+      "post": {
+        "operationId": "publish_assignment_api_school_assignments__assignment_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmAssignment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentDetails"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Assignment",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/assignments/{assignment_id}/time": {
+      "get": {
+        "operationId": "learning_balance_api_school_assignments__assignment_id__time_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope_version",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Scope Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeBalance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Balance",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
     "/api/school/imports/{import_id}": {
       "get": {
         "operationId": "import_status_api_school_imports__import_id__get",
@@ -56008,6 +57482,80 @@
           }
         },
         "summary": "Adult Portal",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/me/assignments/{assignment_id}": {
+      "get": {
+        "operationId": "learner_assignment_api_school_me_assignments__assignment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learner Assignment",
         "tags": [
           "school-learning"
         ]
@@ -56828,6 +58376,162 @@
           }
         },
         "summary": "School Child",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/students/{student_id}/assignments": {
+      "get": {
+        "operationId": "assignment_library_api_school_students__student_id__assignments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentLibrary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assignment Library",
+        "tags": [
+          "school-learning"
+        ]
+      },
+      "post": {
+        "operationId": "create_assignment_api_school_students__student_id__assignments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAssignment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentDetails"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Assignment",
         "tags": [
           "school-learning"
         ]

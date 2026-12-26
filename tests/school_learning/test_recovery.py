@@ -288,3 +288,165 @@ def test_restore_never_reactivates_a_withdrawn_approval_or_partial_setup(
     restore(tmp_path / "backup", new, key, state, proof)
     with sqlite3.connect(new / "data/system/school-learning/school_learning.sqlite3") as db:
         assert not db.execute("SELECT * FROM school_consents").fetchall()
+
+
+@pytest.mark.parametrize("restriction", ["progress", "reasoning", "suggestions", "retention_days"])
+def test_opt_in_again_does_not_restore_erased_records(offline, tmp_path, monkeypatch, restriction):
+    from datetime import timedelta
+
+    h, root, external, key = offline
+    child = h.ids["emma"]
+    path = f"/students/{child}/controls"
+    with database.transaction() as db:
+        record_event(db, child, "b", "reasoning", "explanation")
+        record_event(db, child, "c", "diagram", "proposal")
+    backup(root, tmp_path / "backup", key, [external])
+    before = h.as_user("alex").get(path).json()
+    later = database.now() + timedelta(days=2)
+    monkeypatch.setattr(database, "now", lambda: later)
+    restricted = {**before, restriction: 1 if restriction == "retention_days" else False}
+    assert h.as_user("alex").put(path, json=restricted).is_success
+    assert h.as_user("alex").put(path, json=before).is_success
+    with database.transaction(write=False) as db:
+        expected = [
+            tuple(row)
+            for row in db.execute("SELECT category,value FROM school_events ORDER BY value")
+        ]
+    assert len(expected) == (1 if restriction == "retention_days" else 3)
+    proof = capture(root, tmp_path / "latest", key)
+    copy = tmp_path / "restored"
+    restore(tmp_path / "backup", copy, key, tmp_path / "latest", proof)
+    with sqlite3.connect(copy / "data/system/school-learning/school_learning.sqlite3") as db:
+        assert (
+            db.execute("SELECT category,value FROM school_events ORDER BY value").fetchall()
+            == expected
+        )
+
+
+@pytest.mark.parametrize(
+    "relative", ["system/auth/auth_secret", "system/grants/emma.json", "user/settings/auth.json"]
+)
+def test_recovery_refuses_to_undo_current_authentication_policy(offline, tmp_path, relative):
+    _, root, external, key = offline
+    auth_file = root / relative
+    auth_file.parent.mkdir(exist_ok=True, parents=True)
+    auth_file.write_text(json.dumps({"synthetic": 1}))
+    backup(root, tmp_path / "archive", key, [external])
+    auth_file.write_text(json.dumps({"synthetic": 2}))
+    receipt = capture(root, tmp_path / "current", key)
+    with pytest.raises(RecoveryError):
+        restore(tmp_path / "archive", tmp_path / "restored", key, tmp_path / "current", receipt)
+    assert (tmp_path / "restored/data/system/school-learning/quarantine").is_file()
+
+
+@pytest.mark.parametrize("scope", ["partners/alex/workspace", "partners/alex/users/lee/workspace"])
+def test_partner_catalogues_include_external_data_and_rebase_on_restore(offline, tmp_path, scope):
+    h, root, external, key = offline
+    path = root / scope / "user/.runtime/workspaces.sqlite3"
+    path.parent.mkdir(parents=True)
+    other = tmp_path / "partner"
+    other.mkdir()
+    (other / ".private").write_text("private workspace")
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE workspaces(id TEXT PRIMARY KEY,payload TEXT NOT NULL)")
+        db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+        db.execute(
+            "INSERT INTO workspaces VALUES('other',?)",
+            (json.dumps({"owner_id": h.ids["alex"], "workspace_id": "other", "path": str(other)}),),
+        )
+    with pytest.raises(RecoveryError):
+        backup(root, tmp_path / "incomplete", key, [external])
+    receipt_file = tmp_path / "current"
+    backup(root, tmp_path / "correct", key, [external, other])
+    receipt = capture(root, receipt_file, key)
+    dest = tmp_path / "restored"
+    assert restore(tmp_path / "correct", dest, key, receipt_file, receipt).workspaces == 3
+    with sqlite3.connect(dest / "data" / path.relative_to(root)) as db:
+        record = json.loads(
+            db.execute("SELECT payload FROM workspaces WHERE id='other'").fetchone()[0]
+        )
+        copy = Path(record["path"])
+        assert copy.is_relative_to(dest)
+        assert (copy / ".private").read_text() == "private workspace"
+
+
+@pytest.mark.parametrize("change", ["narrow", "recheck", "cancel", "disable_english"])
+def test_stale_assignment_authority_remains_offline(offline, tmp_path, monkeypatch, change):
+    from deeptutor.school_learning.application import textbook_service as books
+    from deeptutor.school_learning.contracts.textbooks import SchoolBatchItem, SchoolPageEdit
+    from tests.school_learning.assignment_fixtures import material, plan, two_sections
+    from tests.school_learning.integration.test_assignment_routes import confirm, preview, published
+
+    h, root, external, key = offline
+    book = material(h, monkeypatch, end=44)
+    assigned = published(h, book, plan(42, 44))
+    actor = h.ids["alex"]
+    job = books.upload(
+        actor,
+        book.book.book_id,
+        SchoolBatchItem(batch_id="addition", item_id="new", position=0),
+        two_sections(45),
+    )
+    archive = tmp_path / "archive"
+    backup(root, archive, key, [external])
+    if change == "narrow":
+        projected = preview(h, assigned, plan()["selection"]).json()
+        assert confirm(h, projected, action="narrow").is_success
+    elif change == "recheck":
+        page = book.pages[0]
+        with database.transaction() as db:
+            books.edit(
+                db,
+                actor,
+                page.page_id,
+                SchoolPageEdit(content=page.content, revision=page.revision),
+            )
+    elif change == "disable_english":
+        path = f"/students/{h.ids['emma']}/preferences"
+        before = h.as_user("alex").get(path).json()
+        assert h.as_user("alex").put(path, json={**before, "english": False}).is_success
+    else:
+        with database.transaction() as db:
+            books.cancel(db, actor, job.import_id)
+    receipt = capture(root, tmp_path / "latest", key)
+    with pytest.raises(RecoveryError, match="current household backup"):
+        restore(archive, tmp_path / "copy", key, tmp_path / "latest", receipt)
+    assert (tmp_path / "copy/data/system/school-learning/quarantine").is_file()
+
+
+def test_restore_preserves_usage_since_snapshot_and_disallows_queued_dispatch(
+    offline, tmp_path, monkeypatch
+):
+    from datetime import datetime, timedelta, timezone
+
+    from deeptutor.school_learning.application import textbook_service as books
+    from deeptutor.school_learning.contracts.textbooks import SchoolBatchItem
+    from deeptutor.school_learning.domain import learning_time
+    from tests.school_learning.assignment_fixtures import material, two_sections
+    from tests.school_learning.integration.test_assignment_routes import published
+
+    h, root, external, key = offline
+    when = datetime(2026, 12, 10, 10, tzinfo=timezone.utc)
+    monkeypatch.setattr(database, "now", lambda: when)
+    book = material(h, monkeypatch, end=43)
+    assignment = published(h, book)["assignment_id"]
+    job = books.upload(
+        h.ids["alex"],
+        book.book.book_id,
+        SchoolBatchItem(batch_id="extra", item_id="page", position=0),
+        two_sections(44),
+    )
+    backup(root, tmp_path / "archive", key, [external])
+    with database.transaction() as db:
+        learning_time.heartbeat(db, h.ids["emma"], assignment, "device", True)
+    when += timedelta(seconds=30)
+    receipt = capture(root, tmp_path / "latest", key)
+    restore(tmp_path / "archive", tmp_path / "copy", key, tmp_path / "latest", receipt)
+    with sqlite3.connect(
+        tmp_path / "copy/data/system/school-learning/school_learning.sqlite3"
+    ) as db:
+        assert db.execute(
+            "SELECT local_only FROM school_imports WHERE import_id=?", (job.import_id,)
+        ).fetchone() == (1,)
+        assert learning_time.balance(db, h.ids["emma"], assignment).used_seconds == 30
+        assert not db.execute("SELECT * FROM school_activity_devices").fetchall()

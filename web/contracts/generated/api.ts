@@ -8211,6 +8211,143 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/school/assignments/{assignment_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Parent Assignment */
+    readonly get: operations["parent_assignment_api_school_assignments__assignment_id__get"];
+    /** Save Assignment */
+    readonly put: operations["save_assignment_api_school_assignments__assignment_id__put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/assignments/{assignment_id}/continue": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Continue Assignment */
+    readonly post: operations["continue_assignment_api_school_assignments__assignment_id__continue_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/assignments/{assignment_id}/heartbeat": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Record Activity */
+    readonly post: operations["record_activity_api_school_assignments__assignment_id__heartbeat_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/assignments/{assignment_id}/narrow": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Narrow Assignment */
+    readonly post: operations["narrow_assignment_api_school_assignments__assignment_id__narrow_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/assignments/{assignment_id}/pages/{page_id}/source": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Assigned Source */
+    readonly get: operations["assigned_source_api_school_assignments__assignment_id__pages__page_id__source_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/assignments/{assignment_id}/preview": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Preview Assignment */
+    readonly post: operations["preview_assignment_api_school_assignments__assignment_id__preview_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/assignments/{assignment_id}/publish": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Publish Assignment */
+    readonly post: operations["publish_assignment_api_school_assignments__assignment_id__publish_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/assignments/{assignment_id}/time": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Learning Balance */
+    readonly get: operations["learning_balance_api_school_assignments__assignment_id__time_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/school/imports/{import_id}": {
     readonly parameters: {
       readonly query?: never;
@@ -8271,6 +8408,23 @@ export interface paths {
     };
     /** Adult Portal */
     readonly get: operations["adult_portal_api_school_me_access_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/me/assignments/{assignment_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Learner Assignment */
+    readonly get: operations["learner_assignment_api_school_me_assignments__assignment_id__get"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -8444,6 +8598,24 @@ export interface paths {
     readonly get: operations["school_child_api_school_students__student_id__get"];
     readonly put?: never;
     readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/students/{student_id}/assignments": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Assignment Library */
+    readonly get: operations["assignment_library_api_school_students__student_id__assignments_get"];
+    readonly put?: never;
+    /** Create Assignment */
+    readonly post: operations["create_assignment_api_school_students__student_id__assignments_post"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
@@ -12756,6 +12928,15 @@ export interface components {
       /** Profile Id */
       readonly profile_id: string;
     };
+    /** Activity */
+    readonly Activity: {
+      /** Active */
+      readonly active: boolean;
+      /** Device Id */
+      readonly device_id: string;
+      /** Scope Version */
+      readonly scope_version: number;
+    };
     /** AddChapterRequest */
     readonly AddChapterRequest: {
       /**
@@ -13117,6 +13298,179 @@ export interface components {
       readonly notebooks?: readonly string[];
       /** Skills */
       readonly skills?: readonly string[];
+    };
+    /** AssignmentDetails */
+    readonly AssignmentDetails: {
+      /** Assignment Id */
+      readonly assignment_id: string;
+      /** Book Id */
+      readonly book_id: string;
+      /** Book Title */
+      readonly book_title: string;
+      /** Issues */
+      readonly issues: readonly components["schemas"]["AssignmentIssue"][];
+      /** Overdue */
+      readonly overdue: boolean;
+      readonly plan: components["schemas"]["AssignmentPlan"];
+      /** Preview Id */
+      readonly preview_id?: string | null;
+      /** References */
+      readonly references: readonly components["schemas"]["AssignmentReference"][];
+      /** Scope Version */
+      readonly scope_version: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      readonly status: "draft" | "published";
+      /** Student Id */
+      readonly student_id: string;
+      /** Version */
+      readonly version: number;
+    };
+    /** AssignmentGoal */
+    readonly AssignmentGoal: {
+      /**
+       * Concept
+       * @enum {string}
+       */
+      readonly concept: "unit_comparison" | "equivalence";
+      /** Goal */
+      readonly goal: string;
+    };
+    /** AssignmentIssue */
+    readonly AssignmentIssue: {
+      /**
+       * Code
+       * @enum {string}
+       */
+      readonly code:
+        | "empty"
+        | "missing"
+        | "pending"
+        | "source_changed"
+        | "invalid_goal"
+        | "not_covered"
+        | "required"
+        | "english_disabled"
+        | "same_scope"
+        | "wider_scope"
+        | "access_changed";
+      /**
+       * Field
+       * @enum {string}
+       */
+      readonly field:
+        "selection" | "goals" | "deadline" | "target" | "policy" | "english";
+      /** Printed */
+      readonly printed?: number | null;
+    };
+    /** AssignmentLibrary */
+    readonly AssignmentLibrary: {
+      /** Assignments */
+      readonly assignments: readonly components["schemas"]["AssignmentDetails"][];
+      /** Daily Minutes */
+      readonly daily_minutes: number | null;
+      /** English */
+      readonly english: boolean;
+      /** Goals */
+      readonly goals: readonly components["schemas"]["AssignmentGoal"][];
+    };
+    /** AssignmentObjective */
+    readonly AssignmentObjective: {
+      /**
+       * Concept
+       * @enum {string}
+       */
+      readonly concept: "unit_comparison" | "equivalence";
+      /** Goal */
+      readonly goal: string;
+      /** Objective Id */
+      readonly objective_id: string;
+      /**
+       * Recall Days
+       * @enum {integer}
+       */
+      readonly recall_days: 2 | 3;
+      /** Target */
+      readonly target: number;
+    };
+    /** AssignmentPlan */
+    readonly AssignmentPlan: {
+      /** Deadline */
+      readonly deadline?: string | null;
+      /**
+       * English
+       * @default false
+       */
+      readonly english: boolean;
+      /** Goals */
+      readonly goals?: readonly components["schemas"]["AssignmentGoal"][];
+      readonly policy?: components["schemas"]["TimePolicy"] | null;
+      /**
+       * Recall Days
+       * @default 2
+       * @enum {integer}
+       */
+      readonly recall_days: 2 | 3;
+      readonly selection: components["schemas"]["AssignmentSelection"];
+      /** Target */
+      readonly target?: number | null;
+    };
+    /** AssignmentReference */
+    readonly AssignmentReference: {
+      /** Page Id */
+      readonly page_id: string;
+      /** Printed */
+      readonly printed: number;
+      /** Revision */
+      readonly revision: number;
+      /** Sections */
+      readonly sections: readonly string[];
+    };
+    /** AssignmentSelection */
+    readonly AssignmentSelection: {
+      /** Chapters */
+      readonly chapters?: readonly string[];
+      /** Pages */
+      readonly pages?: readonly number[];
+      /** Ranges */
+      readonly ranges?: readonly components["schemas"]["PrintedRange"][];
+      /** Regions */
+      readonly regions?: readonly components["schemas"]["RegionRef"][];
+      /**
+       * Whole
+       * @default false
+       */
+      readonly whole: boolean;
+    };
+    /** AssignmentSummary */
+    readonly AssignmentSummary: {
+      /** Assignment Id */
+      readonly assignment_id: string;
+      readonly balance: components["schemas"]["TimeBalance"];
+      /** Book Title */
+      readonly book_title: string;
+      /**
+       * Deadline
+       * Format: date
+       */
+      readonly deadline: string;
+      /** English */
+      readonly english: boolean;
+      /** Objectives */
+      readonly objectives: readonly components["schemas"]["AssignmentObjective"][];
+      /** Overdue */
+      readonly overdue: boolean;
+      /** References */
+      readonly references: readonly components["schemas"]["AssignmentReference"][];
+      /** Scope Version */
+      readonly scope_version: number;
+      /**
+       * Subject
+       * @constant
+       */
+      readonly subject: "mathematics";
     };
     /** AuditRequest */
     readonly AuditRequest: {
@@ -14126,6 +14480,13 @@ export interface components {
        */
       readonly voice: boolean;
     };
+    /** ConfirmAssignment */
+    readonly ConfirmAssignment: {
+      /** Preview Id */
+      readonly preview_id: string;
+      /** Version */
+      readonly version: number;
+    };
     /**
      * ConfirmPartnerDraftRequest
      * @description Editable fields accepted by the explicit draft-confirmation step.
@@ -14989,6 +15350,12 @@ export interface components {
        * @default
        */
       readonly name: string;
+    };
+    /** EditAssignment */
+    readonly EditAssignment: {
+      readonly plan: components["schemas"]["AssignmentPlan"];
+      /** Version */
+      readonly version: number;
     };
     /** EditRequest */
     readonly EditRequest: {
@@ -16708,6 +17075,14 @@ export interface components {
       /** Ssrf Protection Enabled */
       readonly ssrf_protection_enabled?: boolean | null;
     };
+    /** NewAssignment */
+    readonly NewAssignment: {
+      /** Book Id */
+      readonly book_id: string;
+      readonly plan: components["schemas"]["AssignmentPlan"];
+      /** Request Id */
+      readonly request_id: string;
+    };
     /** NewSchoolChild */
     readonly NewSchoolChild: {
       /** Password */
@@ -17309,6 +17684,13 @@ export interface components {
       /** Total */
       readonly total: number;
     };
+    /** PrintedRange */
+    readonly PrintedRange: {
+      /** End */
+      readonly end: number;
+      /** Start */
+      readonly start: number;
+    };
     /** ProbeFolderRequest */
     readonly ProbeFolderRequest: {
       /** Folder Path */
@@ -17831,6 +18213,15 @@ export interface components {
         readonly [key: string]: unknown;
       } | null;
     };
+    /** RegionRef */
+    readonly RegionRef: {
+      /** Index */
+      readonly index: number;
+      /** Page Id */
+      readonly page_id: string;
+      /** Revision */
+      readonly revision: number;
+    };
     /**
      * RegisterRequest
      * @description Payload for the POST /register endpoint.
@@ -17959,6 +18350,12 @@ export interface components {
       readonly book_id: string;
       /** Expected Revision */
       readonly expected_revision?: number | null;
+    };
+    /** ReviewAssignment */
+    readonly ReviewAssignment: {
+      readonly selection?: components["schemas"]["AssignmentSelection"] | null;
+      /** Version */
+      readonly version: number;
     };
     /** ReviewCardRequest */
     readonly ReviewCardRequest: {
@@ -18413,13 +18810,15 @@ export interface components {
       /** Previous */
       readonly previous: string | null;
     };
-    /**
-     * SchoolToday
-     * @description The first release of Today has no published assignments.
-     */
+    /** SchoolToday */
     readonly SchoolToday: {
       /** Assignments */
-      readonly assignments: readonly string[];
+      readonly assignments: readonly components["schemas"]["AssignmentSummary"][];
+    };
+    /** ScopeVersion */
+    readonly ScopeVersion: {
+      /** Scope Version */
+      readonly scope_version: number;
     };
     /**
      * ServerPayload
@@ -19009,10 +19408,45 @@ export interface components {
        */
       readonly server_url: string;
     };
+    /** TimeBalance */
+    readonly TimeBalance: {
+      /** Allowance Seconds */
+      readonly allowance_seconds: number;
+      /** Can Continue */
+      readonly can_continue: boolean;
+      /** Extension Seconds */
+      readonly extension_seconds: number;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      readonly mode: "strict" | "flexible" | "limited";
+      /** Remaining Seconds */
+      readonly remaining_seconds: number | null;
+      /** Stopped */
+      readonly stopped: boolean;
+      /** Used Seconds */
+      readonly used_seconds: number;
+    };
     /** TimedMediaViewport */
     readonly TimedMediaViewport: {
       /** Time Seconds */
       readonly time_seconds: number;
+    };
+    /** TimePolicy */
+    readonly TimePolicy: {
+      /** Allowance Seconds */
+      readonly allowance_seconds: number;
+      /**
+       * Extension Seconds
+       * @default 0
+       */
+      readonly extension_seconds: number;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      readonly mode: "strict" | "flexible" | "limited";
     };
     /** ToolAliasPayload */
     readonly ToolAliasPayload: {
@@ -20374,6 +20808,7 @@ export interface components {
 export type SchemaActionPayload = components["schemas"]["ActionPayload"];
 export type SchemaActiveModelUpdate =
   components["schemas"]["ActiveModelUpdate"];
+export type SchemaActivity = components["schemas"]["Activity"];
 export type SchemaAddChapterRequest =
   components["schemas"]["AddChapterRequest"];
 export type SchemaAddGitHubSourceRequest =
@@ -20404,6 +20839,21 @@ export type SchemaApproveCreationRequest =
   components["schemas"]["ApproveCreationRequest"];
 export type SchemaAssetAddRequest = components["schemas"]["AssetAddRequest"];
 export type SchemaAssetSpec = components["schemas"]["AssetSpec"];
+export type SchemaAssignmentDetails =
+  components["schemas"]["AssignmentDetails"];
+export type SchemaAssignmentGoal = components["schemas"]["AssignmentGoal"];
+export type SchemaAssignmentIssue = components["schemas"]["AssignmentIssue"];
+export type SchemaAssignmentLibrary =
+  components["schemas"]["AssignmentLibrary"];
+export type SchemaAssignmentObjective =
+  components["schemas"]["AssignmentObjective"];
+export type SchemaAssignmentPlan = components["schemas"]["AssignmentPlan"];
+export type SchemaAssignmentReference =
+  components["schemas"]["AssignmentReference"];
+export type SchemaAssignmentSelection =
+  components["schemas"]["AssignmentSelection"];
+export type SchemaAssignmentSummary =
+  components["schemas"]["AssignmentSummary"];
 export type SchemaAuditRequest = components["schemas"]["AuditRequest"];
 export type SchemaAuthStatusResponse =
   components["schemas"]["AuthStatusResponse"];
@@ -20508,6 +20958,8 @@ export type SchemaCommitRequest = components["schemas"]["CommitRequest"];
 export type SchemaCompilePageRequest =
   components["schemas"]["CompilePageRequest"];
 export type SchemaComposerControls = components["schemas"]["ComposerControls"];
+export type SchemaConfirmAssignment =
+  components["schemas"]["ConfirmAssignment"];
 export type SchemaConfirmPartnerDraftRequest =
   components["schemas"]["ConfirmPartnerDraftRequest"];
 export type SchemaConfirmProposalRequest =
@@ -20603,6 +21055,7 @@ export type SchemaDuplicateFileQuery =
   components["schemas"]["DuplicateFileQuery"];
 export type SchemaDuplicateReviewStrategyRequest =
   components["schemas"]["DuplicateReviewStrategyRequest"];
+export type SchemaEditAssignment = components["schemas"]["EditAssignment"];
 export type SchemaEditRequest = components["schemas"]["EditRequest"];
 export type SchemaEditResponse = components["schemas"]["EditResponse"];
 export type SchemaEditTopicMapRequest =
@@ -20754,6 +21207,7 @@ export type SchemaNavigationSession =
   components["schemas"]["NavigationSession"];
 export type SchemaNetworkSettingsUpdate =
   components["schemas"]["NetworkSettingsUpdate"];
+export type SchemaNewAssignment = components["schemas"]["NewAssignment"];
 export type SchemaNewSchoolChild = components["schemas"]["NewSchoolChild"];
 export type SchemaNotebookCaptureRequest =
   components["schemas"]["NotebookCaptureRequest"];
@@ -20803,6 +21257,7 @@ export type SchemaPracticeQuestion = components["schemas"]["PracticeQuestion"];
 export type SchemaPracticeSourceCounts =
   components["schemas"]["PracticeSourceCounts"];
 export type SchemaPracticeSummary = components["schemas"]["PracticeSummary"];
+export type SchemaPrintedRange = components["schemas"]["PrintedRange"];
 export type SchemaProbeFolderRequest =
   components["schemas"]["ProbeFolderRequest"];
 export type SchemaProbeImaRequest = components["schemas"]["ProbeImaRequest"];
@@ -20853,6 +21308,7 @@ export type SchemaRebuildBookRequest =
   components["schemas"]["RebuildBookRequest"];
 export type SchemaRegenerateBlockRequest =
   components["schemas"]["RegenerateBlockRequest"];
+export type SchemaRegionRef = components["schemas"]["RegionRef"];
 export type SchemaRegisterRequest = components["schemas"]["RegisterRequest"];
 export type SchemaRegistryEditPayload =
   components["schemas"]["RegistryEditPayload"];
@@ -20867,6 +21323,7 @@ export type SchemaResolveRequest = components["schemas"]["ResolveRequest"];
 export type SchemaRestoreBody = components["schemas"]["RestoreBody"];
 export type SchemaResumeBookRequest =
   components["schemas"]["ResumeBookRequest"];
+export type SchemaReviewAssignment = components["schemas"]["ReviewAssignment"];
 export type SchemaReviewCardRequest =
   components["schemas"]["ReviewCardRequest"];
 export type SchemaReviewDay = components["schemas"]["ReviewDay"];
@@ -20909,6 +21366,7 @@ export type SchemaSchoolPreferences =
 export type SchemaSchoolRegion = components["schemas"]["SchoolRegion"];
 export type SchemaSchoolRemoval = components["schemas"]["SchoolRemoval"];
 export type SchemaSchoolToday = components["schemas"]["SchoolToday"];
+export type SchemaScopeVersion = components["schemas"]["ScopeVersion"];
 export type SchemaServerPayload = components["schemas"]["ServerPayload"];
 export type SchemaServicePreviewPayload =
   components["schemas"]["ServicePreviewPayload"];
@@ -20983,8 +21441,10 @@ export type SchemaTextQuoteSelectorPayload =
   components["schemas"]["TextQuoteSelectorPayload"];
 export type SchemaThemeUpdate = components["schemas"]["ThemeUpdate"];
 export type SchemaTikaRemoteTest = components["schemas"]["TikaRemoteTest"];
+export type SchemaTimeBalance = components["schemas"]["TimeBalance"];
 export type SchemaTimedMediaViewport =
   components["schemas"]["TimedMediaViewport"];
+export type SchemaTimePolicy = components["schemas"]["TimePolicy"];
 export type SchemaToolAliasPayload = components["schemas"]["ToolAliasPayload"];
 export type SchemaToolHintsPayload = components["schemas"]["ToolHintsPayload"];
 export type SchemaToolParameterPayload =
@@ -39481,6 +39941,350 @@ export interface operations {
       };
     };
   };
+  readonly parent_assignment_api_school_assignments__assignment_id__get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AssignmentDetails"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly save_assignment_api_school_assignments__assignment_id__put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["EditAssignment"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AssignmentDetails"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly continue_assignment_api_school_assignments__assignment_id__continue_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ScopeVersion"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TimeBalance"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly record_activity_api_school_assignments__assignment_id__heartbeat_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["Activity"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TimeBalance"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly narrow_assignment_api_school_assignments__assignment_id__narrow_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ConfirmAssignment"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AssignmentDetails"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly assigned_source_api_school_assignments__assignment_id__pages__page_id__source_get: {
+    readonly parameters: {
+      readonly query: {
+        readonly scope_version: number;
+      };
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+        readonly page_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "image/png": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly preview_assignment_api_school_assignments__assignment_id__preview_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ReviewAssignment"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AssignmentDetails"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly publish_assignment_api_school_assignments__assignment_id__publish_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ConfirmAssignment"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AssignmentDetails"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly learning_balance_api_school_assignments__assignment_id__time_get: {
+    readonly parameters: {
+      readonly query: {
+        readonly scope_version: number;
+      };
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TimeBalance"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   readonly import_status_api_school_imports__import_id__get: {
     readonly parameters: {
       readonly query?: never;
@@ -39606,6 +40410,41 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["SchoolPortal"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly learner_assignment_api_school_me_assignments__assignment_id__get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AssignmentSummary"];
         };
       };
       /** @description Validation Error */
@@ -39998,6 +40837,80 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["SchoolChild"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly assignment_library_api_school_students__student_id__assignments_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AssignmentLibrary"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly create_assignment_api_school_students__student_id__assignments_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["NewAssignment"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AssignmentDetails"];
         };
       };
       /** @description Validation Error */

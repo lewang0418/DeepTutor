@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
 import type { SchemaSchoolPage, SchemaSchoolImport } from '@/contracts/generated/api'
 import { requestJson } from '@/shared/api/client'
+import { schoolHeaders } from '../api'
 import { isApiError } from '@/shared/api/errors'
 
 type Pending = {
@@ -186,6 +187,7 @@ export function TextbookImporter({ bookId, replace, onDone, onCancel }: Props) {
           '/api/school/textbooks/' + encodeURIComponent(bookId) + '/imports',
           {
             method: 'POST',
+            headers: schoolHeaders(),
             cache: 'no-store',
             body: data,
             signal: controller.signal,

@@ -1,11 +1,15 @@
 'use client'
 
 import { PrivacyNotice } from './student/PrivacyNotice'
+import { useSchoolSession } from './SchoolAccess'
+import { TodayAssignments } from './assignments/TodayAssignments'
 import { BookOpenCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export function Today() {
+  const session = useSchoolSession()
+  const assignments = session.status === 'ready' ? session.today?.assignments : undefined
   const [language, setLanguage] = useState<'fi' | 'en'>('fi')
   const { t: schoolText } = useTranslation('school', { lng: language })
   const english = language === 'en'
@@ -23,12 +27,16 @@ export function Today() {
             {schoolText('language')}
           </button>
         </header>
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card px-5 py-12 text-center text-card-foreground">
-          <span className="rounded-full bg-muted p-4">
-            <BookOpenCheck size={32} aria-hidden />
-          </span>
-          <p className="text-xl font-medium">{schoolText('empty')}</p>
-        </div>
+        {assignments?.length ? (
+          <TodayAssignments assignments={assignments} />
+        ) : (
+          <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card px-5 py-12 text-center text-card-foreground">
+            <span className="rounded-full bg-muted p-4">
+              <BookOpenCheck size={32} aria-hidden />
+            </span>
+            <p className="text-xl font-medium">{schoolText('empty')}</p>
+          </div>
+        )}
         <PrivacyNotice language={language} />
       </div>
     </section>

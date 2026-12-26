@@ -1,6 +1,6 @@
 """Parental controls for academic records, independent of host account preferences."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 import json
 from sqlite3 import Connection
 from typing import Any
@@ -45,14 +45,30 @@ def controls(db: Connection, student_id: str) -> CollectionPolicy:
     )
 
 
-def _cutoff(db: Connection, student_id: str):
-    return database.now() - timedelta(days=settings(db, student_id).retention_days)
+def limits(db: Connection, student_id: str) -> dict[str, str]:
+    # Offline recovery can also read a pre-v3 installation before migrating it.
+    if not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='school_privacy_limits'"
+    ).fetchone():
+        return {}
+    return dict(
+        db.execute(
+            "SELECT category,marker FROM school_privacy_limits WHERE student_id=?", (student_id,)
+        )
+    )
+
+
+def cutoff(db: Connection, student_id: str) -> datetime:
+    before = database.now() - timedelta(days=settings(db, student_id).retention_days)
+    floor = limits(db, student_id).get("expiry")
+    return max(before, datetime.fromisoformat(floor)) if floor else before
 
 
 def cleanup(db: Connection, student_id: str) -> None:
-    from deeptutor.school_learning import textbooks
+    from deeptutor.school_learning import assignments, textbooks
 
-    before = _cutoff(db, student_id)
+    before = cutoff(db, student_id)
+    assignments.retire(db, student_id, before)
     textbooks.retire(db, student_id, before)
     db.execute(
         "DELETE FROM school_events WHERE student_id=? AND occurred_at<=?",
@@ -82,7 +98,7 @@ def recent_events(db: Connection, student_id: str) -> list[dict[str, Any]]:
     rows = db.execute(
         """SELECT event_id,category,value,occurred_at FROM school_events
         WHERE student_id=? AND occurred_at>? ORDER BY occurred_at DESC""",
-        (student_id, _cutoff(db, student_id).isoformat()),
+        (student_id, cutoff(db, student_id).isoformat()),
     )
     return [dict(row) for row in rows]
 
@@ -93,7 +109,7 @@ def suggest_diagram(db: Connection, student_id: str) -> None:
         db.execute(
             """DELETE FROM school_events WHERE student_id=? AND event_id='diagram'
                        AND occurred_at<=?""",
-            (student_id, _cutoff(db, student_id).isoformat()),
+            (student_id, cutoff(db, student_id).isoformat()),
         )
         record_event(db, student_id, "diagram", "diagram", "pending")
 
@@ -103,6 +119,6 @@ def pending_diagram(db: Connection, student_id: str) -> bool:
         db.execute(
             """SELECT 1 FROM school_events WHERE student_id=? AND event_id='diagram'
                               AND category='diagram' AND occurred_at>?""",
-            (student_id, _cutoff(db, student_id).isoformat()),
+            (student_id, cutoff(db, student_id).isoformat()),
         ).fetchone()
     )
