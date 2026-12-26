@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlite3 import Connection, Row
 
 from deeptutor.school_learning import security
-from deeptutor.school_learning.application import assignment_service
+from deeptutor.school_learning.application import assignment_service, rewards
 from deeptutor.school_learning.contracts.assignments import AssignmentObjective, AssignmentScope
 from deeptutor.school_learning.contracts.mastery import (
     ObservationAssignment,
@@ -143,6 +143,15 @@ def match(db: Connection, parent_id: str, student_id: str, report: SchoolTeachin
             reconciled = reconcile(item.teaching, report.teaching)
             if reconciled != item.teaching:
                 evidence.record_teaching(db, student_id, report.attempt_id, reconciled)
+                rewards.reconcile(
+                    db,
+                    [
+                        row.model_copy(update={"teaching": reconciled})
+                        if row.attempt_id == item.attempt_id
+                        else row
+                        for row in events
+                    ],
+                )
             return
     raise SchoolError("RESOURCE_NOT_FOUND", 404)
 
@@ -171,7 +180,8 @@ def record_evidence(
 ) -> list[str]:
     """Record a validated outcome once, before the lesson transaction commits."""
     scope = assignment_service.resolve_scope(db, student_id, assignment_id, scope_version)
-    if not any(o.objective_id == objective_id for o in scope.objectives):
+    goal = next((o for o in scope.objectives if o.objective_id == objective_id), None)
+    if goal is None or family not in (goal.concept, "fractions"):
         raise SchoolError("ASSIGNMENT_SCOPE_CHANGED", 409)
     settings = security.settings(db, student_id)
     if not settings.progress:
@@ -184,6 +194,7 @@ def record_evidence(
             and row.correction_of is None
             and row.problem_id == problem_id
             and row.session_id == session_id
+            and row.kind == kind
             for row in history
         ):
             # A parent may have cleared progress between an answer and its correction.
@@ -198,7 +209,7 @@ def record_evidence(
             scope_version=scope_version,
             session_id=session_id,
             problem_id=problem_id,
-            family=family,
+            family=goal.concept,
             kind=kind,
             difficulty=difficulty,
             assessed_at=database.now(),
@@ -212,8 +223,10 @@ def record_evidence(
             correction_of=correction_of,
         )
     )
-    evidence.append(db, fact)
-    return []
+    if not evidence.append(db, fact):
+        return []
+    history = permitted_history(db, student_id, [scope])[objective_id]
+    return rewards.reconcile(db, history, submitted=fact, recall_days=goal.recall_days)
 
 
 def review_is_current(

@@ -422,6 +422,7 @@ it('closes historical work when a fresh policy withholds saved reasoning', async
   const user = userEvent.setup()
   let reasoning = true
   mock.get.mockImplementation(async path => {
+    if (path === '/me/achievements') return { recording: true, total_xp: 0, awards: [] }
     if (path.endsWith('/work'))
       return {
         outcome,

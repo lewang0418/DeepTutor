@@ -1,5 +1,5 @@
 {
-  "fingerprint": "ecd87fc4339b7102e7718a35363b32be40ef50c718d79a835e1accb4799bfdfc",
+  "fingerprint": "ee0a98b20d3a12a3a8302ff339d86124e941dba560e508f099cf666ac73c3400",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -4082,6 +4082,14 @@
       {
         "path": "/students/{student_id}/insights",
         "name": "insights",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/achievements",
+        "name": "achievements",
         "kind": "http",
         "methods": [
           "GET"

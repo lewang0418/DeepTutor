@@ -35,7 +35,7 @@ Use an isolated DeepTutor home and the project's existing dependencies. The less
 
 ### Release checks still open
 
-- Run WA15–19 using the PRD device and workload matrix. Record 20 observations per workload, the 19th sorted result, failures and any reruns. Stubbed calls establish no real-provider timings.
+- Repeat the [isolated WA15–19 workloads](school-workload-verification.md) on the PRD device and provider matrix. Record 20 observations per workload, the 19th sorted result, failures and any reruns. Stubbed calls establish no real-provider timings.
 - Complete the bilingual textbook and suitability review, including the second reviewer for disputed items. Check real scans, photo crops and printed references.
 - Check keyboard, touch, stylus, screen readers, contrast and enlargement across the supported browser and physical tablet matrix. Automated Chromium coverage alone cannot establish WCAG conformance.
-- Recheck the integrated academic and award consumers for exactly-once effects. Run the separate authorised family pilot before making learning outcome claims.
+- Run the [authorised family pilot](school-pilot-checks.md) before making learning outcome claims. [Epic 8](school-verification.md#epic-8) verified that replay applies academic and award effects once in the integrated build.

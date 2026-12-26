@@ -112,6 +112,13 @@ def _resolve(
         scope_version is not None and row["scope_version"] != scope_version
     ) or not publisher_active(db, row):
         raise SchoolError("ASSIGNMENT_SCOPE_CHANGED", 409)
+    return validated_material(db, row)
+
+
+def validated_material(db: Connection, row: Row) -> tuple[AssignmentScope, Material]:
+    """Validate an authorised assignment against its frozen source revisions."""
+    assignment_id = row["assignment_id"]
+    student_id = row["student_id"]
     try:
         material = frozen_material(db, row)
         plan = AssignmentPlan.model_validate_json(row["plan"])

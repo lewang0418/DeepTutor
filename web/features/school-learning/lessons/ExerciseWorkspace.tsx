@@ -8,6 +8,7 @@ import { schoolGet, schoolSend } from '../api'
 import { isApiError } from '@/shared/api/errors'
 import { useLearningTime } from '../assignments/useLearningTime'
 import { useSchoolSession } from '../SchoolAccess'
+import { AwardSummary } from '../rewards/Achievements'
 import { ExerciseForm } from './ExerciseForm'
 import { PreviousWork } from './LessonFeedback'
 import { inaccessible, panel, primary, secondary, useWords, type Time, type View } from './common'
@@ -266,6 +267,7 @@ function Lesson({ view, refresh, invalidate, replace, reload, discard }: LessonP
               </Link>
             )}
           </div>
+          {view.save_progress && <AwardSummary objectiveId={view.objective_id} />}
           {!stopped && (
             <PreviousWork
               key={String(view.save_reasoning) + '-' + String(view.save_progress)}

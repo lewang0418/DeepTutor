@@ -11,6 +11,7 @@ from cryptography.fernet import Fernet
 
 from deeptutor.school_learning.application import preferences, student_data
 from deeptutor.school_learning.contracts.family import CollectionPolicy
+from deeptutor.school_learning.errors import SchoolError
 from deeptutor.school_learning.security import privacy
 from deeptutor.school_learning.storage import database
 
@@ -197,3 +198,40 @@ def reconcile_school(db: sqlite3.Connection, state: dict) -> None:
         policy = CollectionPolicy.model_validate(state["controls"][student])
         preferences.apply_controls(db, student, policy, history=state["limits"][student])
     authority.verify(db, state)
+
+
+def upgrade_awards(db: sqlite3.Connection, state: dict) -> None:
+    """Settle retained proofs before the first read, without live host lookups or feedback."""
+    from deeptutor.school_learning.application import mastery, rewards, scoped_sources
+
+    check(database.in_offline_copy(), "Award upgrade requires an isolated copy")
+    # reconcile_school already removed stale links, erased data and expired facts.
+    # Use the verified guardian receipt because live accounts belong to the source home.
+    for (student,) in db.execute("SELECT DISTINCT student_id FROM school_evidence").fetchall():
+        rows = db.execute(
+            """SELECT a.*,l.permissions FROM school_assignments a
+               JOIN school_links l ON l.relationship_id=a.relationship_id
+                 AND l.parent_id=a.publisher_id AND l.student_id=a.student_id
+               WHERE a.student_id=? AND a.status='published'
+                 AND NOT EXISTS (SELECT 1 FROM school_grant_sync s
+                                 WHERE s.relationship_id=l.relationship_id)""",
+            (student,),
+        )
+        scopes = []
+        for row in rows:
+            guardian = state["guardians"].get(row["relationship_id"])
+            if (
+                not guardian
+                or "assign_materials" not in guardian[2]
+                or "assign_materials" not in json.loads(row["permissions"])
+            ):
+                continue
+            try:
+                scope, _ = scoped_sources.validated_material(db, row)
+            except SchoolError as exc:
+                if exc.code not in {"ASSIGNMENT_SCOPE_CHANGED", "RESOURCE_NOT_FOUND"}:
+                    raise
+                continue
+            scopes.append(scope)
+        for history in mastery.permitted_history(db, student, scopes).values():
+            rewards.reconcile(db, history)

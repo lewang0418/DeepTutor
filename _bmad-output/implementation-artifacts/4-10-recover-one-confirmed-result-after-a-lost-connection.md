@@ -91,9 +91,9 @@ Scoped submission identifiers and content digests settle a confirmed answer once
 
 Implementation and independent review completed. See the integration results below.
 
-## Remaining acceptance checks
+## Follow-up verification
 
-- [ ] Recheck academic and reward idempotency with the later epic consumers installed.
+- [x] The signed lesson replay retained one response, one academic result and one eligible award. Restart, account switching and repeated delivery preserved the balances. [Verified in Epic 8](school-verification.md#epic-8).
 
 ## Change Log
 

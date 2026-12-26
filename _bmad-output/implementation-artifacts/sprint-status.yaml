@@ -1,5 +1,5 @@
 # generated: 2026-12-26T14:20:54+02:00
-# last_updated: 2026-12-27T00:31:14+02:00
+# last_updated: 2026-12-27T01:03:01+02:00
 # project: DeepTutor
 # project_key: NOKEY
 # tracking_system: file-system
@@ -36,7 +36,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-12-26T14:20:54+02:00'
-last_updated: '2026-12-27T00:31:14+02:00'
+last_updated: '2026-12-27T01:03:01+02:00'
 project: DeepTutor
 project_key: NOKEY
 tracking_system: file-system
@@ -131,9 +131,9 @@ development_status:
   epic-7-retrospective: optional
 
   # Epic 8 — Motivation and Meaningful Achievements
-  epic-8: backlog
-  8-1-earn-xp-once-for-a-demonstrated-improvement: backlog
-  8-2-see-why-a-badge-was-earned: backlog
-  8-3-celebrate-learning-without-interrupting-practice: backlog
-  8-4-keep-rewards-separate-from-mastery-and-attendance: backlog
+  epic-8: done
+  8-1-earn-xp-once-for-a-demonstrated-improvement: done
+  8-2-see-why-a-badge-was-earned: done
+  8-3-celebrate-learning-without-interrupting-practice: done
+  8-4-keep-rewards-separate-from-mastery-and-attendance: done
   epic-8-retrospective: optional

@@ -23,7 +23,7 @@ So that I can see what I remember after a break.
 **Given** an expired allowance, revoked source or duplicate scheduler run
 **When** the queue refreshes
 **Then** there is no duplicate or unauthorised activity and a time-blocked review waits for a permitted session
-**And** the early check cannot substitute for the Level 5 seven-day check. Record SC06 separately in the [family pilot](prd.md#pilot-verification-checklist).
+**And** the early check cannot substitute for the Level 5 seven-day check. Record SC06 separately in the [family pilot](../planning-artifacts/prd.md#pilot-verification-checklist).
 
 _References — FR37–38 · ML5 · SC06 · NFR21–24 · UX-DR9, 44, 78, 93, 101, 209, 216_
 

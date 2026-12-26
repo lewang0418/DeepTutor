@@ -44,7 +44,7 @@ Keep domain decisions in `deeptutor/school_learning/`, adapters in `deeptutor/ap
 
 ### References
 
-- [Story and source requirements](../planning-artifacts/epics.md#story-19-inspect,-correct-and-delete-school-information) and [privacy controls](../planning-artifacts/prd.md#privacy-and-parental-control)
+- [Story and source requirements](../planning-artifacts/epics.md#story-19-inspect-correct-and-delete-school-information) and [privacy controls](../planning-artifacts/prd.md#privacy-and-parental-control)
 - [Architecture and decisions AV01–16](../planning-artifacts/architecture.md#validation-issues-addressed), [workspace UX](../planning-artifacts/ux-design-specification.md), [project conventions](../project-context.md)
 - [SQLite journaling](https://sqlite.org/wal.html), [FastAPI dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/), [Next authentication](https://nextjs.org/docs/app/guides/authentication)
 

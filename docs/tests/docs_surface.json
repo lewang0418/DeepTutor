@@ -552,6 +552,7 @@
     "/api/school/imports/{import_id}/cancel",
     "/api/school/imports/{import_id}/reconcile",
     "/api/school/me/access",
+    "/api/school/me/achievements",
     "/api/school/me/assignments/{assignment_id}",
     "/api/school/me/preferences",
     "/api/school/me/privacy",

@@ -28,6 +28,7 @@ def database_file(tmp_path):
     """)
     migrations = Path(__file__).parents[3] / "deeptutor/school_learning/storage/migrations"
     db.executescript((migrations / "006_mastery.sql").read_text())
+    db.executescript((migrations / "008_rewards.sql").read_text())
     db.close()
     return path
 
@@ -197,7 +198,7 @@ def study_group(household, clock, monkeypatch):
         CREATE TABLE school_assignments(assignment_id TEXT PRIMARY KEY);
         CREATE TABLE school_assignment_objectives(objective_id TEXT PRIMARY KEY);
     """
-    schema = tuple((n, scripts[n]) for n in (1, 3, 6))
+    schema = tuple((n, scripts[n]) for n in (1, 3, 6, 8))
     monkeypatch.setattr(database, "migrations", lambda: schema)
     monkeypatch.setattr(database, "now", lambda: clock[0])
     h = household

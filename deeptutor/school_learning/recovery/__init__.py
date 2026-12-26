@@ -124,6 +124,8 @@ def _verify_store(data: Path, report: Report, state: dict, upgrade: bool) -> Non
         with db:
             db.execute("BEGIN IMMEDIATE")
             policy.reconcile_school(db, state)
+            if previous < 8 <= report.version:
+                policy.upgrade_awards(db, state)
         expected = records(db)
         report.students = len(expected["school_students"])
         report.links = len(expected["school_links"])

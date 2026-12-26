@@ -115,6 +115,16 @@ A parent with permission to view reports and manage student data can open the ch
 
 For each first answer, mark the reference and whether an adult taught the maths beforehand. Setup, encouragement and help after submission do not count as earlier teaching. Match the references in the same view. Select **Unsure** when needed. Missing or conflicting observations cannot establish independence. Keep names, answers and notes off the local sheet and discard it after matching.
 
+## Find your achievements
+
+On **Tänään** (Today), open **Saavutukseni** (My achievements). Each card names the skill, explains what you did and shows the date. Each published assignment has its own goals. Two assignments can use the same wording for a goal, so you might see that wording on two cards.
+
+- **Ratkaisin itse** (I solved it independently) gives 10 XP once for each assignment goal. After a successful answer with maths help, solve a different, comparable problem correctly on your first try without a maths hint. Give a reason when the problem asks for one. You can still translate the instructions.
+- **Perustelin korjaukseni** (I explained my correction) is a badge for correcting the marked mistake in an error puzzle and explaining why. Use words or the fraction drawing. The badge adds no XP.
+- A successful recall check tells you how many days have passed. It gives no extra points.
+
+Finishing a lesson, trying again or returning after a break never costs points. Your mastery level depends on the work you show. Achievements follow the same evidence and retention controls as your progress. If a parent turns off history, your achievements are cleared. If the screen is unavailable, you can still practise from Today.
+
 ## Review progress together
 
 Open **School Learning** as a parent. Under **Learning progress**, each child whose reports you can view has a separate card. Find the book and due date, then open **See the evidence**. Expand **How was this checked?** to see how independent work, maths support, explanations and later reviews affected the result. A missing check means the skill is still untested. If you also manage assignments, **Open original page** takes you to the source.
@@ -167,6 +177,10 @@ To rehearse rollback, use the matching previous build, the verified pre-upgrade 
 
 Daily archives default to seven days. Weekly archives (`--kind weekly`) default to 28 days. Setting `--days N` replaces that default with a shorter or longer interval. The shortest applicable parental retention limit always caps the lifetime. Keep the verified upgrade copy through acceptance within that limit. The verifier rejects expired archives. Configure the vault’s retention policy to dispose of expired copies and replace the independent index securely. The recovery command does not create scheduled backups or purge the vault.
 
+### Upgrade from an earlier school installation
+
+Schema 8 adds recognition. The family reports in Epic 7 use the existing schema 6. Use the offline upgrade procedure above for an existing store. On the first verified upgrade, DeepTutor checks the current policy and the approved assignments before it credits any qualifying earlier work. A restored achievement shows the original date. It does not play a new celebration. Verify both the balance and the access rules in the isolated copy before choosing whether to switch installations.
+
 ### Monitor an isolated installation
 
 As the household administrator, open `/api/school/admin/diagnostics` on the same signed-in origin. The endpoint returns aggregates for troubleshooting. Avoid sharing the response outside the installation.
@@ -183,6 +197,7 @@ Run the following checks from the repository root with a disposable `DEEPTUTOR_H
 
 ```sh
 uv run --no-sync python -m pytest -q tests/school_learning tests/modules/test_school_learning.py
+uv run --no-sync python -m mypy --follow-imports=silent deeptutor/school_learning deeptutor/api/routers/school_learning
 uv run --no-sync python scripts/check_architecture.py
 uv run --no-sync python scripts/export_frontend_contracts.py --check
 npm --prefix web run check:fast
@@ -194,4 +209,4 @@ For the UI audit, start the web app locally, set `WEB_BASE_URL` to the loopback 
 npx --no-install playwright test 'tests/e2e/school-[^/]*\.audit\.ts' --project ui-audit --workers=2
 ```
 
-Use synthetic accounts and provider stubs. Keep real devices, independently reviewed textbook pairs, provider timings and family observation results separate from automated evidence. The [measurement procedure](../_bmad-output/planning-artifacts/prd.md#performance) explains what qualifies for the pilot.
+Use synthetic accounts and provider stubs. The [engineering record](../_bmad-output/implementation-artifacts/school-verification.md) maps all seven journeys to their tests. Record results on real devices, reviewed photo and PDF pairs, provider timings and family observations separately using the [open pilot checklist](../_bmad-output/implementation-artifacts/school-pilot-checks.md) and [measurement procedure](../_bmad-output/planning-artifacts/prd.md#performance).

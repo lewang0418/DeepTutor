@@ -23,7 +23,7 @@ So that I know what I completed and where to return.
 **Given** a synthetic session with two completed exercises and one remaining, including a Finnish prompt viewed in English
 **When** Emma finishes and reopens the summary after reconnecting
 **Then** the summary still shows two completed and one remaining with the correct next permitted action
-**And** the translation adds no attempts or mathematical help. The [family pilot release check](prd.md#pilot-verification-checklist) remains pending.
+**And** the translation adds no attempts or mathematical help. The [family pilot release check](../planning-artifacts/prd.md#pilot-verification-checklist) remains pending.
 
 _References — FR21–23, FR26–28, FR46 · NFR24–26, NFR28 · SC12 · UX-DR43, 46–47, 66, 92, 100, 110, 112, 119, 134–135, 141–142, 150–154, 165–176, 206, 209, 223–250, 251, 254–257, 259_
 

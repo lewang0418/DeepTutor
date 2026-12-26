@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from . import assignments, controls, family, insights, lessons, mastery, textbooks
+from . import assignments, controls, family, insights, lessons, mastery, rewards, textbooks
 from .dependencies import SchoolRoute
 
 router = APIRouter(route_class=SchoolRoute)
@@ -14,3 +14,4 @@ router.routes.extend(assignments.router.routes)
 router.routes.extend(lessons.router.routes)
 router.routes.extend(mastery.router.routes)
 router.routes.extend(insights.router.routes)
+router.routes.extend(rewards.router.routes)

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight, BookOpenCheck } from 'lucide-react'
+import { ArrowRight, Award, BookOpenCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { SchemaSchoolReviewQueue } from '@/contracts/generated/api'
@@ -10,14 +10,24 @@ import { usePrivateReport } from './usePrivateReport'
 
 export function ProgressLinks() {
   const { t: schoolText } = useTranslation('school-mastery', { lng: 'fi' })
+  const { t: rewardText } = useTranslation('school-rewards', { lng: 'fi' })
   return (
-    <nav lang="fi" className="flex flex-wrap gap-3">
+    <nav lang="fi" className="flex flex-wrap gap-3 [overflow-wrap:anywhere]">
       <Link
         href="/school/practice"
         className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 font-medium hover:bg-muted"
       >
         <BookOpenCheck size={18} aria-hidden />
         {schoolText('practice')}
+        <ArrowRight size={16} aria-hidden />
+      </Link>
+      <Link
+        prefetch={false}
+        href="/school/achievements"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 font-medium hover:bg-muted"
+      >
+        <Award size={18} aria-hidden />
+        {rewardText('heading')}
         <ArrowRight size={16} aria-hidden />
       </Link>
     </nav>

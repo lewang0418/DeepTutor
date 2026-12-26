@@ -26,6 +26,7 @@ import {
   type Task,
   type View,
 } from './common'
+import { Recognition } from '../rewards/Recognition'
 import { LessonFeedback, PreviousWork, Review } from './LessonFeedback'
 import { LessonHelp } from './LessonHelp'
 import { useLessonDraft } from './useLessonDraft'
@@ -406,6 +407,7 @@ export function ExerciseForm({
           ) : (
             <>
               <LessonFeedback result={result} reasonRequired={task.reason_required} />
+              <Recognition events={submitted?.events ?? []} objective={view.objective} />
               {result.correction_of && <p className="font-medium">{lessonText('revised')}</p>}
               <Review key={result.attempt_id} result={result} onInvalid={onInvalid} />
               {turn.generating && <p role="status">{lessonText('preparing')}</p>}

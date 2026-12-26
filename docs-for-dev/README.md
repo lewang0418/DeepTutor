@@ -14,7 +14,7 @@ from the repository root unless a page says otherwise.
 | Fix an existing installation | [Setup troubleshooting](AGENT_SETUP.md#6-troubleshooting) → the relevant topic below | Original failing action works in the same instance and workspace |
 | Develop a change | [Development](DEVELOPMENT.md) → [Architecture](ARCHITECTURE.md) → [Testing](TESTING.md) | Focused regression and applicable project checks |
 | Maintain this fork | [Branches and upstream updates](FORK_WORKFLOW.md) | Tested changes on the fork's `dev` branch |
-| Set up the family pilot | [School Learning](SCHOOL_LEARNING.md) | Local household roles, a learner's Today view and a verified recovery copy |
+| Set up the family pilot | [School Learning](SCHOOL_LEARNING.md) | Family controls, textbooks, scoped practice, mastery, reports, achievements and recovery |
 | Set up BMAD for a checkout or another project | [BMAD setup and dashboard](BMAD.md) | Project-local Codex skills, separate artifacts and loopback dashboard |
 | Add or complete a UI language | [Languages](I18N.md) → [Testing](TESTING.md) | Catalog parity, typecheck, locale and surface tests |
 | Add a tool or capability | [Tool and capability contracts](TOOLS_AND_CAPABILITIES.md) → [Modules](MODULES.md) | Registration, availability, execution and terminal-result tests |

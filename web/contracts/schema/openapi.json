@@ -13163,6 +13163,70 @@
         "title": "SchoolAccount",
         "type": "object"
       },
+      "SchoolAchievement": {
+        "properties": {
+          "earned_at": {
+            "format": "date-time",
+            "title": "Earned At",
+            "type": "string"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "improvement",
+              "correction"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "objective_id",
+          "goal",
+          "kind",
+          "xp",
+          "earned_at"
+        ],
+        "title": "SchoolAchievement",
+        "type": "object"
+      },
+      "SchoolAchievements": {
+        "properties": {
+          "awards": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolAchievement"
+            },
+            "title": "Awards",
+            "type": "array"
+          },
+          "recording": {
+            "title": "Recording",
+            "type": "boolean"
+          },
+          "total_xp": {
+            "title": "Total Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recording",
+          "total_xp",
+          "awards"
+        ],
+        "title": "SchoolAchievements",
+        "type": "object"
+      },
       "SchoolAssignmentProgress": {
         "properties": {
           "assessed": {
@@ -59427,6 +59491,71 @@
           }
         },
         "summary": "Adult Portal",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/me/achievements": {
+      "get": {
+        "operationId": "achievements_api_school_me_achievements_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolAchievements"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Achievements",
         "tags": [
           "school-learning"
         ]

@@ -8522,6 +8522,23 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/school/me/achievements": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Achievements */
+    readonly get: operations["achievements_api_school_me_achievements_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/school/me/assignments/{assignment_id}": {
     readonly parameters: {
       readonly query?: never;
@@ -19046,6 +19063,34 @@ export interface components {
       /** User Id */
       readonly user_id: string;
     };
+    /** SchoolAchievement */
+    readonly SchoolAchievement: {
+      /**
+       * Earned At
+       * Format: date-time
+       */
+      readonly earned_at: string;
+      /** Goal */
+      readonly goal: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      readonly kind: "improvement" | "correction";
+      /** Objective Id */
+      readonly objective_id: string;
+      /** Xp */
+      readonly xp: number;
+    };
+    /** SchoolAchievements */
+    readonly SchoolAchievements: {
+      /** Awards */
+      readonly awards: readonly components["schemas"]["SchoolAchievement"][];
+      /** Recording */
+      readonly recording: boolean;
+      /** Total Xp */
+      readonly total_xp: number;
+    };
     /** SchoolAssignmentProgress */
     readonly SchoolAssignmentProgress: {
       /** Assessed */
@@ -22109,6 +22154,10 @@ export type SchemaRoundSummaryRequest =
 export type SchemaRunStartRequest = components["schemas"]["RunStartRequest"];
 export type SchemaRuntimeStatus = components["schemas"]["RuntimeStatus"];
 export type SchemaSchoolAccount = components["schemas"]["SchoolAccount"];
+export type SchemaSchoolAchievement =
+  components["schemas"]["SchoolAchievement"];
+export type SchemaSchoolAchievements =
+  components["schemas"]["SchoolAchievements"];
 export type SchemaSchoolAssignmentProgress =
   components["schemas"]["SchoolAssignmentProgress"];
 export type SchemaSchoolAttemptResult =
@@ -41457,6 +41506,39 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["SchoolPortal"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly achievements_api_school_me_achievements_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolAchievements"];
         };
       };
       /** @description Validation Error */

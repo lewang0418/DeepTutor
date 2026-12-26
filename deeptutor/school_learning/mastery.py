@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from sqlite3 import Connection
 
 from deeptutor.school_learning import security
+from deeptutor.school_learning.application import rewards
 from deeptutor.school_learning.storage import evidence
 
 
@@ -22,6 +23,7 @@ def retire(db: Connection, student_id: str, before: datetime) -> None:
     if not policy.progress:
         clear_progress(db, student_id)
         return
+    rewards.retain(db, student_id, before)
     evidence.retire(db, student_id, before)
     if not policy.reasoning:
         clear_reasoning(db, student_id)

@@ -4,6 +4,20 @@
 
 These records distinguish implementation checks from observed pilot results. Tests use disposable homes, opaque local identities, generated materials and provider doubles. No learner work, passwords, tokens or access keys belong in this log.
 
+## Engineering coverage for SC01 and SC02
+
+The [seven journeys](../planning-artifacts/prd.md#user-journeys) cover the 14 MVP capabilities. Each row points to examples of automated coverage. Use the [open checklist](school-pilot-checks.md) for the corresponding device, content and family evidence.
+
+| Journey | Capabilities | Evidence and browser checks |
+|---|---|---|
+| UJ01 · Family setup | MVP01, MVP14 | [Access, permissions and privacy](#epic-1) · [Family workspace](../../web/tests/e2e/school-learning.audit.ts) |
+| UJ02 · Textbook import | MVP02, MVP03 | [Photographs, PDF and page review](#epic-2) · [Library](../../web/tests/e2e/school-textbooks.audit.ts) |
+| UJ03 · Assignment setup | MVP04, MVP12, MVP13 | [Scope, target and time limits](#epic-3) · [Assignments](../../web/tests/e2e/school-assignments.audit.ts) |
+| UJ04 · Independent learning | MVP05–07, MVP10 | [Finnish and English exercises](#epic-4) · [Lesson](../../web/tests/e2e/school-learning-lesson.audit.ts) · [Achievements](#epic-8) |
+| UJ05 · Mistake recovery | MVP07, MVP08, MVP10 | [Feedback and adaptation](#epic-5) · [Corrections and replay](../../web/tests/e2e/school-rewards.audit.ts) |
+| UJ06 · Delayed recall | MVP09 | [Evidence and retention](#epic-6) · [Mastery](../../web/tests/e2e/school-mastery.audit.ts) |
+| UJ07 · Parent review | MVP11 | [Family results and recommendations](#epic-7) · [Parent overview](../../web/tests/e2e/school-insights.audit.ts) |
+
 ## Epic 1
 
 The feature branch `feat/school-family` starts at `b7b3c08a5`. The project already included the optional module and an empty authenticated Today page. This change adds the remaining household controls and isolated recovery support. The comparison point recorded in [Story 1.1](1-1-access-school-learning-within-the-existing-workspace.md) had 16,691 Python passes, 136 skips and 31 passing subtests. The optional skip groups are documented there.
@@ -145,3 +159,31 @@ The branch `feat/school-parent-insights` started at `156ca2ddf`. Parents can now
 ### Review and limits
 
 Independent review found five issues. The report now leaves ungradable work unassessed, groups comparable errors by difficulty, excludes unrelated whole-size reasoning from recovery, removes the negative observation verdict on opt-out and pins textbook links to the verified revision. The added regression cases reproduced the defects before correction. When more than one difficulty qualifies, the parent sees one activity for the group with the most recent qualifying error. The open device, provider and observation checks include SC08 parent timing.
+
+## Epic 8
+
+The branch `feat/school-recognition` started at `a09086ed1`. A learner can see why a different comparable problem earned 10 XP, why a correction earned a badge and how long they remembered a skill. Achievements use confirmed work on a specific published objective. Mastery, deadlines and time controls do not depend on them.
+
+### Checks and evidence
+
+- The full Python suite passed 17,099 tests and 31 subtests, with 136 skips and 68 warnings.
+- `npm --prefix web run check:fast` passed 1,538 Node and 2,006 Vitest tests with 59 existing lint warnings. All 43 school Chromium cases passed.
+- Scoped Ruff, mypy with imported packages skipped, ESLint, TypeScript, locale checks, architecture and import boundaries, generated requirements, OpenAPI and TypeScript contracts and documentation checks passed.
+- The 500 focused school, module, WebSocket, durable turn, orchestrator and capability tests passed. The full suite used `uv run --no-sync python -m pytest -q -rs tests deeptutor/learning/tests` in a new disposable home. The skip counts for all 28 reasons matched [Story 1.1](1-1-access-school-learning-within-the-existing-workspace.md#python-skips) and Epic 7.
+- The production build passed all nine JavaScript budgets. The other 45 browser checks also passed. They covered existing learning journeys (18), navigation and settings (20), and module access and compliance (7). The signed learner flow passed accessibility scans on the earned acknowledgement and award history. Automated scans cover only the rendered states.
+- A signed household earned XP and then the correction badge. Replaying each response returned its original attempt ID without a new announcement or award. The learner's balance rose from 10 to 20 XP. Switching accounts, including a copied route, left the sibling at zero. Finish and a hard stop preserved the summary. Turning off history cleared the relevant evidence and rewards.
+- [Reward tests](../../tests/school_learning/outcomes/test_rewards.py) include concurrent delivery, a forced rollback and a clock reversal. [Delayed recall](../../tests/school_learning/integration/test_delayed_accuracy.py) kept four valid responses and one ambiguous answer unassessed. A fully assessed later check acknowledged the seven days once. [Recovery](../../tests/school_learning/integration/test_award_recovery.py) rechecked current permissions before crediting old work.
+- An encrypted schema 6 archive of 123 files, 12 workspaces, three learners and three links retained 161 rows. An isolated upgrade to schema 8 added one qualifying historic award. After new work a separate recovery verified 127 files and 191 retained rows. Reopening the original archive with the previous build and a current independent receipt restored the 161 retained rows at schema 6. No in-place downgrade was attempted.
+- [Operational checks](../../tests/school_learning/integration/test_operational_reporting.py) covered authorisation, access denials, duplicate answers, failed saves, storage waits and offline recovery outcomes. A signed administrator saw aggregate timings, disk and job gauges. A learner received HTTP 403. Counters live in the current process. The offline recovery command has its own verification report.
+- The [workload record](school-workload-verification.md#epic-8-final-candidate) includes all timings from 20 single-user and 20 family trials. With two learners and a parent active, the 95th percentile for feedback was 123 ms for the first learner and 142.3 ms for the second. The parent overview opened in 664.8 ms at the 95th percentile. All 60 replays preserved a single saved answer. The responder was local.
+- In an isolated checkout with the same locked dependencies, `npm ci`, `npm run check` and `npm test` under `packages/chat-engine` passed 76 Node tests. The three existing compatibility commands in [Tests](../../.github/workflows/tests.yml) passed 462 TypeScript-engine, 200 Python reference and 18 native-engine and router cases with the synthetic model catalogue. These overlapping suites exercised the 23 tests skipped for the missing experimental build in the main environment.
+- The six touched shared Python files returned the same 11 mypy diagnostics against `b7b3c08a5` and the candidate, compared using `--shadow-file` and matching messages without line numbers. These include the nine previously reported for the turn service, WebSocket and question capability. The two others are in guardians and the module builder. All 74 school modules passed `mypy --follow-imports=silent` after tightening field and adapter types, matching the FastAPI handler signature and checking grayscale edge pixels at the crop threshold. All 3,077 Python files passed Ruff lint and format checks.
+- OpenAPI grew from 677 to 679 paths and 486 to 488 schemas relative to Epic 7. The existing paths and schemas matched. No original host path changed relative to Story 1.1. All 27 offline distributions built. The school wheel contains all seven SQL migrations, and the school and router Python sources matched byte for byte.
+- The historical upgrade rehearsal seeded a private home at `d682730fd`. A three-process historical control and the candidate’s first open and two restarts used separate copies. All 32 files, six databases, 62 tables and 39 original rows matched the control, including five users, two learners and six workspaces. Both versions refreshed the same two chat database headers and triggers. The untouched original retained its checksums. The [automated host test](../../tests/school_learning/integration/test_host_upgrade.py) also checks rollback.
+- Docker Buildx found the production target and reported no warnings during `--check`. The Compose configurations validated. The full image build and isolated start remain open in [AR13](school-pilot-checks.md).
+
+### Review and limits
+
+Review corrected a missing summary at a hard time limit, an expired award suppressing fresh qualification, recognition after a clock reversal and a historic award projection that needed to respect current policy. An invalid reply from the achievements endpoint leaves Today usable. The XP rule treats a validated correction after mathematical help as an earlier assisted success only. A different, comparable initial answer must establish independence. Vocabulary and application are separate comparisons. The badge requires a labelled error puzzle and an explanation. No award changes an academic result.
+
+The [device, family and release checks](school-pilot-checks.md) remain open. No pupil data, external model, deployment or CI configuration change was needed for these checks.
