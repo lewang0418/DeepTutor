@@ -180,10 +180,22 @@ The branch `feat/school-recognition` started at `a09086ed1`. A learner can see w
 - The six touched shared Python files returned the same 11 mypy diagnostics against `b7b3c08a5` and the candidate, compared using `--shadow-file` and matching messages without line numbers. These include the nine previously reported for the turn service, WebSocket and question capability. The two others are in guardians and the module builder. All 74 school modules passed `mypy --follow-imports=silent` after tightening field and adapter types, matching the FastAPI handler signature and checking grayscale edge pixels at the crop threshold. All 3,077 Python files passed Ruff lint and format checks.
 - OpenAPI grew from 677 to 679 paths and 486 to 488 schemas relative to Epic 7. The existing paths and schemas matched. No original host path changed relative to Story 1.1. All 27 offline distributions built. The school wheel contains all seven SQL migrations, and the school and router Python sources matched byte for byte.
 - The historical upgrade rehearsal seeded a private home at `d682730fd`. A three-process historical control and the candidate’s first open and two restarts used separate copies. All 32 files, six databases, 62 tables and 39 original rows matched the control, including five users, two learners and six workspaces. Both versions refreshed the same two chat database headers and triggers. The untouched original retained its checksums. The [automated host test](../../tests/school_learning/integration/test_host_upgrade.py) also checks rollback.
-- Docker Buildx found the production target and reported no warnings during `--check`. The Compose configurations validated. The full image build and isolated start remain open in [AR13](school-pilot-checks.md).
+- Docker Buildx and Compose configuration checks passed. The [local production image and isolated startup](#ar13-local-container-verification) also passed.
 
 ### Review and limits
 
 Review corrected a missing summary at a hard time limit, an expired award suppressing fresh qualification, recognition after a clock reversal and a historic award projection that needed to respect current policy. An invalid reply from the achievements endpoint leaves Today usable. The XP rule treats a validated correction after mathematical help as an earlier assisted success only. A different, comparable initial answer must establish independence. Vocabulary and application are separate comparisons. The badge requires a labelled error puzzle and an explanation. No award changes an academic result.
 
 The [device, family and release checks](school-pilot-checks.md) remain open. No pupil data, external model, deployment or CI configuration change was needed for these checks.
+
+## AR13 local container verification
+
+On 27 December 2026 (Helsinki), Docker Desktop built the existing `production` target for Linux ARM64 from the tracked inputs at `a4bee170d`. The first attempts exceeded the memory available to the frontend compiler. After raising the Docker Desktop memory limit to 16 GB, the original build completed without overrides. The local image ID was `sha256:5368dd6afbb9fee09b6924f94a3c88169c6812e5309443908eb3948383de85f2`. No image was pushed or deployed.
+
+The test ran the default entrypoint with `--network none`, an empty temporary filesystem for `/app/data`, no published ports and no host mounts. Checks used loopback inside the container.
+
+- Docker reported healthy. The bundled health check passed and `/health/ready` returned HTTP 200. Next.js served `/school`, `/school/today` and `/school/achievements`.
+- Both FastAPI and the Next.js proxy reported School Learning installed, enabled and ready. Anonymous requests for learner access, achievements and administrator diagnostics returned HTTP 403 with `private, no-store` on both paths.
+- The dedicated SQLite store reached schema 8 with rollback journaling in `delete` mode. Integrity and foreign-key checks passed. The router fingerprint and `pip check` passed.
+
+The test used no external model. During the frontend dependency install, npm reported 37 findings (5 low, 17 moderate, 13 high and 2 critical). Runtime exposure has not been assessed. The [household deployment checks](school-pilot-checks.md) remain open.
