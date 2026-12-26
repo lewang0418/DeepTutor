@@ -1,0 +1,1 @@
+"""Private school import adapters."""

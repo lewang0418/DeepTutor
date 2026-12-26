@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type {
   SchemaSchoolChild,
@@ -33,6 +33,20 @@ export function Profile({ studentId }: { studentId: string }) {
           return (
             <>
               <h1 className="break-all text-3xl font-semibold tracking-tight">{student.name}</h1>
+              {can('assign_materials') && (
+                <nav aria-label={label('assign_materials')} className="flex flex-wrap gap-3">
+                  <Link
+                    href={
+                      '/school/parent/textbooks?student=' + encodeURIComponent(student.student_id)
+                    }
+                    prefetch={false}
+                    className="school-action"
+                  >
+                    <BookOpen size={18} aria-hidden />
+                    {label('textbooks')}
+                  </Link>
+                </nav>
+              )}
               {can('manage_learning_profile') && (
                 <Resource<SchemaSchoolPreferences> path={path + '/preferences'}>
                   {(preferences, refresh) => (

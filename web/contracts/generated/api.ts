@@ -8211,6 +8211,57 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/school/imports/{import_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Import Status */
+    readonly get: operations["import_status_api_school_imports__import_id__get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/imports/{import_id}/cancel": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Cancel Import */
+    readonly post: operations["cancel_import_api_school_imports__import_id__cancel_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/imports/{import_id}/reconcile": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Reconcile Import */
+    readonly post: operations["reconcile_import_api_school_imports__import_id__reconcile_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/school/me/access": {
     readonly parameters: {
       readonly query?: never;
@@ -8273,6 +8324,91 @@ export interface paths {
     readonly get: operations["school_today_api_school_me_today_get"];
     readonly put?: never;
     readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/pages/{page_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    /** Edit Page */
+    readonly patch: operations["edit_page_api_school_pages__page_id__patch"];
+    readonly trace?: never;
+  };
+  readonly "/api/school/pages/{page_id}/discard": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Discard Candidate */
+    readonly post: operations["discard_candidate_api_school_pages__page_id__discard_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/pages/{page_id}/first-pass": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** First Extraction */
+    readonly get: operations["first_extraction_api_school_pages__page_id__first_pass_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/pages/{page_id}/source": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Review Source */
+    readonly get: operations["review_source_api_school_pages__page_id__source_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/pages/{page_id}/verify": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Verify Page */
+    readonly post: operations["verify_page_api_school_pages__page_id__verify_post"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
@@ -8416,6 +8552,92 @@ export interface paths {
     readonly get: operations["school_providers_api_school_students__student_id__processing_get"];
     /** Configure School Purpose */
     readonly put: operations["configure_school_purpose_api_school_students__student_id__processing_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/textbooks": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Shelf */
+    readonly get: operations["shelf_api_school_textbooks_get"];
+    readonly put?: never;
+    /** Create Book */
+    readonly post: operations["create_book_api_school_textbooks_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/textbooks/{book_id}/expected": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /** Set Expected Pages */
+    readonly put: operations["set_expected_pages_api_school_textbooks__book_id__expected_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/textbooks/{book_id}/imports": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Upload Page */
+    readonly post: operations["upload_page_api_school_textbooks__book_id__imports_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/textbooks/{book_id}/pages": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Review Book */
+    readonly get: operations["review_book_api_school_textbooks__book_id__pages_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/textbooks/{book_id}/verified": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Eligible Pages */
+    readonly get: operations["eligible_pages_api_school_textbooks__book_id__verified_get"];
+    readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
     readonly options?: never;
@@ -13201,6 +13423,24 @@ export interface components {
        */
       readonly file: string;
     };
+    /** Body_upload_page_api_school_textbooks__book_id__imports_post */
+    readonly Body_upload_page_api_school_textbooks__book_id__imports_post: {
+      /** Batch Id */
+      readonly batch_id: string;
+      /**
+       * File
+       * Format: binary
+       */
+      readonly file: string;
+      /** Item Id */
+      readonly item_id: string;
+      /** Position */
+      readonly position: number;
+      /** Replace Id */
+      readonly replace_id?: string | null;
+      /** Replace Revision */
+      readonly replace_revision?: number | null;
+    };
     /** BookEdit */
     readonly BookEdit: {
       /**
@@ -17917,6 +18157,68 @@ export interface components {
       /** Enabled */
       readonly enabled: boolean;
     };
+    /** SchoolBook */
+    readonly SchoolBook: {
+      /** Book Id */
+      readonly book_id: string;
+      /**
+       * Edition
+       * @default
+       */
+      readonly edition: string;
+      /**
+       * Grade
+       * @constant
+       */
+      readonly grade: 4;
+      /** Page Count */
+      readonly page_count: number;
+      /** Student Id */
+      readonly student_id: string;
+      /**
+       * Subject
+       * @constant
+       */
+      readonly subject: "mathematics";
+      /** Title */
+      readonly title: string;
+      /** Verified Count */
+      readonly verified_count: number;
+    };
+    /** SchoolBookInput */
+    readonly SchoolBookInput: {
+      /**
+       * Edition
+       * @default
+       */
+      readonly edition: string;
+      /**
+       * Grade
+       * @constant
+       */
+      readonly grade: 4;
+      /** Student Id */
+      readonly student_id: string;
+      /**
+       * Subject
+       * @constant
+       */
+      readonly subject: "mathematics";
+      /** Title */
+      readonly title: string;
+    };
+    /** SchoolBookReview */
+    readonly SchoolBookReview: {
+      readonly book: components["schemas"]["SchoolBook"];
+      /** Expected */
+      readonly expected: readonly number[];
+      /** Imports */
+      readonly imports: readonly components["schemas"]["SchoolImport"][];
+      /** Missing */
+      readonly missing: readonly number[];
+      /** Pages */
+      readonly pages: readonly components["schemas"]["SchoolPage"][];
+    };
     /** SchoolChild */
     readonly SchoolChild: {
       /** Name */
@@ -17952,6 +18254,34 @@ export interface components {
       /** Value */
       readonly value: string;
     };
+    /** SchoolExpectedPages */
+    readonly SchoolExpectedPages: {
+      /** Printed */
+      readonly printed: readonly number[];
+    };
+    /** SchoolImport */
+    readonly SchoolImport: {
+      /** Attempts */
+      readonly attempts: number;
+      /** Error */
+      readonly error: string | null;
+      /** Import Id */
+      readonly import_id: string;
+      /** Item Id */
+      readonly item_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      readonly status:
+        | "queued"
+        | "working"
+        | "retry"
+        | "review"
+        | "failed"
+        | "cancelled"
+        | "reconcile";
+    };
     /** SchoolLink */
     readonly SchoolLink: {
       /** Parent Id */
@@ -17965,6 +18295,72 @@ export interface components {
     readonly SchoolLinkChange: {
       /** Permissions */
       readonly permissions: readonly string[];
+    };
+    /** SchoolPage */
+    readonly SchoolPage: {
+      /** Book Id */
+      readonly book_id: string;
+      /** Conflicts */
+      readonly conflicts: readonly components["schemas"]["SchoolPageIssue"][];
+      readonly content: components["schemas"]["SchoolPageContent"];
+      /**
+       * File Type
+       * @enum {string}
+       */
+      readonly file_type: "image" | "pdf";
+      /** Locator */
+      readonly locator: number;
+      /** Page Id */
+      readonly page_id: string;
+      /** Revision */
+      readonly revision: number;
+      /** Verified */
+      readonly verified: boolean;
+    };
+    /** SchoolPageContent */
+    readonly SchoolPageContent: {
+      /** Chapter */
+      readonly chapter: string;
+      /** Exercises */
+      readonly exercises: string;
+      /** Issues */
+      readonly issues: readonly components["schemas"]["SchoolPageIssue"][];
+      /** Printed */
+      readonly printed: number | null;
+      /** Regions */
+      readonly regions: readonly components["schemas"]["SchoolRegion"][];
+      /** Visuals */
+      readonly visuals: string;
+    };
+    /** SchoolPageEdit */
+    readonly SchoolPageEdit: {
+      readonly content: components["schemas"]["SchoolPageContent"];
+      /** Revision */
+      readonly revision: number;
+    };
+    /** SchoolPageIssue */
+    readonly SchoolPageIssue: {
+      /** Box */
+      readonly box: readonly [number, number, number, number];
+      /**
+       * Code
+       * @enum {string}
+       */
+      readonly code:
+        | "recognition_needed"
+        | "uncertain"
+        | "blur"
+        | "crop"
+        | "denominator"
+        | "printed"
+        | "provider"
+        | "duplicate_image"
+        | "duplicate_number";
+    };
+    /** SchoolPageRevision */
+    readonly SchoolPageRevision: {
+      /** Revision */
+      readonly revision: number;
     };
     /** SchoolPortal */
     readonly SchoolPortal: {
@@ -18000,6 +18396,17 @@ export interface components {
       readonly language: "fi";
       /** Objective */
       readonly objective: string;
+    };
+    /** SchoolRegion */
+    readonly SchoolRegion: {
+      /** Box */
+      readonly box: readonly [number, number, number, number];
+      /** Concepts */
+      readonly concepts: readonly ("unit_comparison" | "equivalence")[];
+      /** Section */
+      readonly section: string;
+      /** Text */
+      readonly text: string;
     };
     /** SchoolRemoval */
     readonly SchoolRemoval: {
@@ -20032,6 +20439,8 @@ export type SchemaBodyUploadMaterialApiReadingMaterialsPost =
   components["schemas"]["Body_upload_material_api_reading_materials_post"];
 export type SchemaBodyUploadNoteAssetApiDocumentsDocIdAssetsPost =
   components["schemas"]["Body_upload_note_asset_api_documents__doc_id__assets_post"];
+export type SchemaBodyUploadPageApiSchoolTextbooksBookIdImportsPost =
+  components["schemas"]["Body_upload_page_api_school_textbooks__book_id__imports_post"];
 export type SchemaBookEdit = components["schemas"]["BookEdit"];
 export type SchemaBookmarkInfo = components["schemas"]["BookmarkInfo"];
 export type SchemaBookmarkList = components["schemas"]["BookmarkList"];
@@ -20475,15 +20884,29 @@ export type SchemaRunStartRequest = components["schemas"]["RunStartRequest"];
 export type SchemaRuntimeStatus = components["schemas"]["RuntimeStatus"];
 export type SchemaSchoolAccount = components["schemas"]["SchoolAccount"];
 export type SchemaSchoolAuthority = components["schemas"]["SchoolAuthority"];
+export type SchemaSchoolBook = components["schemas"]["SchoolBook"];
+export type SchemaSchoolBookInput = components["schemas"]["SchoolBookInput"];
+export type SchemaSchoolBookReview = components["schemas"]["SchoolBookReview"];
 export type SchemaSchoolChild = components["schemas"]["SchoolChild"];
 export type SchemaSchoolCorrection = components["schemas"]["SchoolCorrection"];
 export type SchemaSchoolData = components["schemas"]["SchoolData"];
 export type SchemaSchoolEvent = components["schemas"]["SchoolEvent"];
+export type SchemaSchoolExpectedPages =
+  components["schemas"]["SchoolExpectedPages"];
+export type SchemaSchoolImport = components["schemas"]["SchoolImport"];
 export type SchemaSchoolLink = components["schemas"]["SchoolLink"];
 export type SchemaSchoolLinkChange = components["schemas"]["SchoolLinkChange"];
+export type SchemaSchoolPage = components["schemas"]["SchoolPage"];
+export type SchemaSchoolPageContent =
+  components["schemas"]["SchoolPageContent"];
+export type SchemaSchoolPageEdit = components["schemas"]["SchoolPageEdit"];
+export type SchemaSchoolPageIssue = components["schemas"]["SchoolPageIssue"];
+export type SchemaSchoolPageRevision =
+  components["schemas"]["SchoolPageRevision"];
 export type SchemaSchoolPortal = components["schemas"]["SchoolPortal"];
 export type SchemaSchoolPreferences =
   components["schemas"]["SchoolPreferences"];
+export type SchemaSchoolRegion = components["schemas"]["SchoolRegion"];
 export type SchemaSchoolRemoval = components["schemas"]["SchoolRemoval"];
 export type SchemaSchoolToday = components["schemas"]["SchoolToday"];
 export type SchemaServerPayload = components["schemas"]["ServerPayload"];
@@ -39058,6 +39481,111 @@ export interface operations {
       };
     };
   };
+  readonly import_status_api_school_imports__import_id__get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly import_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolImport"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly cancel_import_api_school_imports__import_id__cancel_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly import_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolImport"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly reconcile_import_api_school_imports__import_id__reconcile_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly import_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolImport"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   readonly adult_portal_api_school_me_access_get: {
     readonly parameters: {
       readonly query?: never;
@@ -39177,6 +39705,194 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["SchoolToday"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly edit_page_api_school_pages__page_id__patch: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly page_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolPageEdit"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolPage"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly discard_candidate_api_school_pages__page_id__discard_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly page_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolPageRevision"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly first_extraction_api_school_pages__page_id__first_pass_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly page_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolPageContent"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly review_source_api_school_pages__page_id__source_get: {
+    readonly parameters: {
+      readonly query: {
+        readonly revision: number;
+        readonly thumbnail?: boolean;
+      };
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly page_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "image/png": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly verify_page_api_school_pages__page_id__verify_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly page_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolPageRevision"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolPage"];
         };
       };
       /** @description Validation Error */
@@ -39765,6 +40481,228 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["ProcessingChoice"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly shelf_api_school_textbooks_get: {
+    readonly parameters: {
+      readonly query: {
+        readonly grade?: number | null;
+        readonly student_id: string;
+        readonly subject?: string | null;
+      };
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": readonly components["schemas"]["SchoolBook"][];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly create_book_api_school_textbooks_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolBookInput"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolBook"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly set_expected_pages_api_school_textbooks__book_id__expected_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly book_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolExpectedPages"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolBookReview"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly upload_page_api_school_textbooks__book_id__imports_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly book_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "multipart/form-data": components["schemas"]["Body_upload_page_api_school_textbooks__book_id__imports_post"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 202: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolImport"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly review_book_api_school_textbooks__book_id__pages_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly book_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolBookReview"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly eligible_pages_api_school_textbooks__book_id__verified_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly book_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": readonly components["schemas"]["SchoolPage"][];
         };
       };
       /** @description Validation Error */

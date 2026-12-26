@@ -1,5 +1,5 @@
 {
-  "fingerprint": "28b3f1b26df6bff7df0af54233562e497d1df2202bd087689fbd8810a2ba6809",
+  "fingerprint": "e4fef65e0e8018fa65a0449a311a88f5d9562b096fbc70af5cdfa5fb0dcf528f",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3717,6 +3717,118 @@
         "kind": "http",
         "methods": [
           "PUT"
+        ]
+      },
+      {
+        "path": "/textbooks",
+        "name": "shelf",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/textbooks",
+        "name": "create_book",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/textbooks/{book_id}/imports",
+        "name": "upload_page",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/imports/{import_id}",
+        "name": "import_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/imports/{import_id}/cancel",
+        "name": "cancel_import",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/imports/{import_id}/reconcile",
+        "name": "reconcile_import",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/textbooks/{book_id}/pages",
+        "name": "review_book",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/textbooks/{book_id}/expected",
+        "name": "set_expected_pages",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/textbooks/{book_id}/verified",
+        "name": "eligible_pages",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/pages/{page_id}/first-pass",
+        "name": "first_extraction",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/pages/{page_id}/source",
+        "name": "review_source",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/pages/{page_id}",
+        "name": "edit_page",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/pages/{page_id}/verify",
+        "name": "verify_page",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/pages/{page_id}/discard",
+        "name": "discard_candidate",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       },
       {

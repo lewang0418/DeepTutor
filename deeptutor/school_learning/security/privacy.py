@@ -50,7 +50,10 @@ def _cutoff(db: Connection, student_id: str):
 
 
 def cleanup(db: Connection, student_id: str) -> None:
+    from deeptutor.school_learning import textbooks
+
     before = _cutoff(db, student_id)
+    textbooks.retire(db, student_id, before)
     db.execute(
         "DELETE FROM school_events WHERE student_id=? AND occurred_at<=?",
         (student_id, before.isoformat()),

@@ -1,4 +1,6 @@
 export const en = {
+  textbooks: 'Textbooks',
+
   inspect: 'Stored school data',
   correct: 'Correct age',
   actualAge: 'Corrected age in years',
@@ -116,6 +118,8 @@ export const en = {
   error: 'Could not save your changes. Try again.',
 }
 export const fi: Record<keyof typeof en, string> = {
+  textbooks: 'Oppikirjat',
+
   inspect: 'Tallennetut koulutiedot',
   correct: 'Korjaa ikä',
   actualAge: 'Korjattu ikä vuosina',

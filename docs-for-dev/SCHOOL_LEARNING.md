@@ -43,6 +43,16 @@ On a shared tablet, sign out before handing it over. Keep passwords out of share
 - **Stored school data** shows profile activity and permits an age correction. **Delete school data** names the child and asks for confirmation. Cancel or press Escape to keep the data. A confirmed deletion clears the learner's school profile, academic records, materials and external approvals. The local sign-in, guardian relationships and limits on collection remain. An interrupted cleanup blocks access until the retry succeeds. Contact the provider separately about any copies it received.
 - The background leader runs maintenance at startup and every 15 minutes while enabled. Disabling the module preserves the private store. Before reactivation, review retention and any pending deletions. The service never sends a queued request from an offline recovery check.
 
+## Add a textbook
+
+1. As a parent with permission to assign materials, open the child’s profile and choose **Textbooks**. Choose **New textbook**, enter the title, select mathematics and save. Each learner has a separate shelf.
+2. Select **Add pages**. On a phone, use **Take a photo** on a secure connection. Keep the corners, exercises and printed number visible. When camera access is unavailable, choose files. The importer accepts JPEG, PNG, WebP or PDF up to 200 MB each.
+3. Check orientation and order, retake unclear photographs and choose **Confirm and import**. Review the status beside each import. Reopen the book to continue after an interruption. If a provider may already have processed the page, choose local review to avoid sending it again.
+4. Compare the printed number with the original. A printed page 42 can be item 5 in a PDF. Check the chapter, sections, wording, mathematical symbols and diagrams. Resolve missing or duplicate numbers and select the skills actually supported by each section. Save corrections and explicitly verify each page.
+5. Only verified material can enter an assignment. A replacement image or edit clears the current verification. The first recognition result stays separate for the [pilot review](../_bmad-output/implementation-artifacts/school-pilot-checks.md).
+
+Readable PDF text is extracted locally. Scans and photographs need either manual transcription or a vision-capable provider approved for recognition for this child. Even an approved model cannot verify a page. Compare visual relationships yourself before confirming any extraction.
+
 ## Storage and recovery
 
 The dedicated store is `$DEEPTUTOR_HOME/data/system/school-learning/school_learning.sqlite3`. Assets are in the adjacent `assets` directory under the learner's opaque ID. Keep `data/system` out of public file routes, agent mounts and shared folders. The existing account, grant and guardian stores remain authoritative for local identity. The school database contains links and permissions, rules for retaining school data, versioned schema state and opaque audit records.
@@ -91,7 +101,7 @@ npm --prefix web run check:fast
 For the UI audit, start the web app locally, set `WEB_BASE_URL` to the loopback frontend address and run the installed browser tests from `web/`.
 
 ```sh
-npx --no-install playwright test school-learning.audit.ts --project ui-audit --workers=2
+npx --no-install playwright test 'tests/e2e/school-[^/]*\.audit\.ts' --project ui-audit --workers=2
 ```
 
 Use synthetic accounts and provider stubs. Keep real devices, independently reviewed textbook pairs, provider timings and family observation results separate from automated evidence. The [measurement procedure](../_bmad-output/planning-artifacts/prd.md#performance) explains what qualifies for the pilot.

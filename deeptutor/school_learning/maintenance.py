@@ -6,6 +6,7 @@ from typing import Any
 
 from deeptutor.school_learning.application.enrollment import reconcile_links
 from deeptutor.school_learning.application.student_data import maintain
+from deeptutor.school_learning.jobs.imports import recover
 from deeptutor.school_learning.storage.database import school_root
 
 logger = logging.getLogger(__name__)
@@ -19,6 +20,7 @@ async def _run() -> None:
             if (school_root() / "school_learning.sqlite3").is_file():
                 await asyncio.to_thread(maintain)
                 await asyncio.to_thread(reconcile_links)
+                await asyncio.to_thread(recover)
         except Exception:
             logger.warning("School maintenance deferred. Verify storage and schema offline.")
         await asyncio.sleep(900)

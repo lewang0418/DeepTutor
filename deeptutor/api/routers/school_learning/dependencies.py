@@ -74,7 +74,7 @@ class SchoolRoute(APIRoute):
 
 
 def school_user(
-    request: Request, current: TokenPayload | None = Depends(require_auth)
+    request: HTTPConnection, current: TokenPayload | None = Depends(require_auth)
 ) -> TokenPayload:
     if current is None or auth.POCKETBASE_ENABLED:
         raise SchoolError("ACCESS_DENIED")

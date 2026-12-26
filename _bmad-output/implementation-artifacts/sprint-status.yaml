@@ -1,5 +1,5 @@
 # generated: 2026-12-26T14:20:54+02:00
-# last_updated: 2026-12-26T22:30:03+02:00
+# last_updated: 2026-12-26T22:40:18+02:00
 # project: DeepTutor
 # project_key: NOKEY
 # tracking_system: file-system
@@ -29,13 +29,14 @@
 #
 # WORKFLOW NOTES:
 # ===============
+# - School completion tracks implementation. See school-pilot-checks.md for open release gates.
 # - Epic transitions to 'in-progress' automatically when first story is created
 # - Stories can be worked in parallel if team capacity allows
 # - SM typically creates next story after previous one is 'done' to incorporate learnings
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-12-26T14:20:54+02:00'
-last_updated: '2026-12-26T22:30:03+02:00'
+last_updated: '2026-12-26T22:40:18+02:00'
 project: DeepTutor
 project_key: NOKEY
 tracking_system: file-system
@@ -59,16 +60,16 @@ development_status:
   epic-1-retrospective: optional
 
   # Epic 2 — Digital Textbook Library
-  epic-2: backlog
-  2-1-create-a-textbook-on-a-childs-shelf: backlog
-  2-2-photograph-and-preview-one-physical-textbook-page: backlog
-  2-3-capture-and-order-several-pages-from-a-phone: backlog
-  2-4-import-a-pdf-with-faithful-page-previews: backlog
-  2-5-follow-an-import-through-interruption-and-retry: backlog
-  2-6-recognise-finnish-textbook-structure-and-printed-references: backlog
-  2-7-identify-missing-duplicate-and-uncertain-pages: backlog
-  2-8-correct-and-verify-an-individual-source-page: backlog
-  2-9-expand-a-verified-book-and-find-pages-across-sessions: backlog
+  epic-2: done
+  2-1-create-a-textbook-on-a-childs-shelf: done
+  2-2-photograph-and-preview-one-physical-textbook-page: done
+  2-3-capture-and-order-several-pages-from-a-phone: done
+  2-4-import-a-pdf-with-faithful-page-previews: done
+  2-5-follow-an-import-through-interruption-and-retry: done
+  2-6-recognise-finnish-textbook-structure-and-printed-references: done
+  2-7-identify-missing-duplicate-and-uncertain-pages: done
+  2-8-correct-and-verify-an-individual-source-page: done
+  2-9-expand-a-verified-book-and-find-pages-across-sessions: done
   epic-2-retrospective: optional
 
   # Epic 3 — Parent-Controlled Learning Assignments
