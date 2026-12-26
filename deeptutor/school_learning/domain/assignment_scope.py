@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 
 from deeptutor.school_learning.contracts.assignments import (
+    AssignmentField,
     AssignmentGoal,
     AssignmentIssue,
     AssignmentPlan,
@@ -135,7 +136,8 @@ def validate_plan(
     plan: AssignmentPlan, selection: Material, english: bool
 ) -> list[AssignmentIssue]:
     issues = list(selection.issues)
-    for key in ("goals", "deadline", "target", "policy"):
+    required: tuple[AssignmentField, ...] = ("goals", "deadline", "target", "policy")
+    for key in required:
         if not getattr(plan, key):
             issues.append(AssignmentIssue(field=key, code="required"))
     if plan.english and not english:

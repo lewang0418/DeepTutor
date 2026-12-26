@@ -15,7 +15,7 @@ from deeptutor.school_learning.errors import SchoolError
 from deeptutor.school_learning.security import privacy
 from deeptutor.school_learning.storage import database
 
-_INDEX = TypeAdapter(list[RegionRef])
+_INDEX: TypeAdapter[list[RegionRef]] = TypeAdapter(list[RegionRef])
 
 
 def regions(row: Row) -> list[RegionRef]:

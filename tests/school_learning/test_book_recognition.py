@@ -22,6 +22,15 @@ def photograph(color="white", *, blur=False, crop=False):
     return buffer.getvalue()
 
 
+@pytest.mark.parametrize("shade, cropped", [(99, True), (100, False)])
+def test_crop_warning_uses_dark_pixels_on_the_edge(shade, cropped):
+    image = Image.new("L", (200, 300), 255)
+    image.putpixel((0, 130), shade)
+    image.putpixel((100, 150), 0)
+    boxes = [issue.box for issue in documents._photo_issues(image) if issue.code == "crop"]
+    assert boxes == ([(0, 0, 100, 1000)] if cropped else [])
+
+
 def fixture_pdf(printed=42):
     with pymupdf.open() as pdf:
         for index in range(4):

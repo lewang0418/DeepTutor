@@ -10,6 +10,7 @@ from deeptutor.school_learning.contracts.textbooks import Printed
 
 Concept = Literal["unit_comparison", "equivalence"]
 Mode = Literal["strict", "flexible", "limited"]
+AssignmentField = Literal["selection", "goals", "deadline", "target", "policy", "english"]
 
 
 class AssignmentObjective(BaseModel):
@@ -161,7 +162,7 @@ class ConfirmAssignment(AssignmentVersion):
 
 
 class AssignmentIssue(BaseModel):
-    field: Literal["selection", "goals", "deadline", "target", "policy", "english"]
+    field: AssignmentField
     code: Literal[
         "empty",
         "missing",

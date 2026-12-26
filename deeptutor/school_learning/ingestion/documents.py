@@ -53,7 +53,7 @@ def _photo_issues(image: Image.Image) -> list[SchoolPageIssue]:
         ((0, h - 2, w, h), (0, 900, 1000, 1000)),
     )
     for strip, box in strips:
-        if mono.crop(strip).getextrema()[0] < 100:
+        if any(mono.crop(strip).histogram()[:100]):
             issues.append(SchoolPageIssue(code="crop", box=box))
     return issues
 
