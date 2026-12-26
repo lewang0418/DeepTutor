@@ -125,3 +125,23 @@ The branch `feat/school-mastery-progress` started at `cbe5128f8`. Seven stories 
 ### Review and limits
 
 Review found and corrected stale scheduled work, cancelled observation requests restored from old copies, mismatched grading of delayed questions, exhausted simpler variants, unsaved work lost during an outage, obsolete data after a parent opt-out, indistinguishable duplicate book titles and competing primary actions. The five delayed questions check independent accuracy. The separate teach-back still requires an explanation. The selected-page preview supports keyboard scrolling and reads only the verified text of permitted regions. A test mistook the prefix of a generated session or turn ID for a rejected negative diagram value. Reproducing it with a fixed ID verified the correction. The test checks both identifiers exactly and scans all other fields. Physical-device, educational quality and observed family results remain open.
+
+## Epic 7
+
+The branch `feat/school-parent-insights` started at `156ca2ddf`. Parents can now inspect assignment results, support and recent activity for each authorised learner. The family overview shows one practical activity when the retained comparison evidence qualifies.
+
+### Checks and evidence
+
+- The full Python suite passed 17,058 tests and 31 subtests, with 136 skips and 68 warnings.
+- `npm --prefix web run check:fast` passed 1,538 Node and 1,999 Vitest tests with 59 existing lint warnings. All 38 school Chromium cases passed.
+- Scoped Ruff, mypy with imported packages skipped, ESLint, TypeScript, locale checks, architecture and import boundaries, generated requirements, OpenAPI and TypeScript contracts and documentation checks passed.
+- All 459 focused Python and 75 focused web checks passed. The integrated OpenAPI snapshot adds one path and three schemas with no existing endpoint changes. The production web build stayed within all nine existing JavaScript budgets.
+- Signed exercises with a controlled clock reproduced the days 1, 3 and 6 case. Two errors offered an easier problem. A successful response there returned to standard work. The next matching standard error triggered exactly one observation. The correction appeared beside it and the observation expired at 168 hours. Repeated submissions, a different pupil and unrelated reasoning never supplied another example. Turning reasoning collection off and back on erased the negative markers while preserving the approved positive academic verdict.
+- In the production browser a parent saw one recommendation under the correct profile, keyboard-expanded the details and viewed three supporting dates and the later correction. The page focused the intended activity, linked to the right assignment and fetched revision 3 of the original textbook. A mismatched revision was unavailable. Automated axe checks of the school report and activity found zero violations. This was an automated sequence with a synthetic household.
+- Offline verification of the signed rehearsal restored 123 files, 12 workspaces, three learners, three links and 161 retained school rows. No migration was required.
+- The [workload record](school-workload-verification.md) keeps the pre-review comparison and the corrected build. For each, the seven browser measurements met the targets in 20 single-user and 20 household runs. Each run checked idempotent replay, confirmed persistence and the owner of the updated result. The authenticated endpoint tests also submitted and retried eight answers per child concurrently.
+- All 18 existing learning browser checks passed on the first build. On the corrected production build the historical narrow formula test twice missed the first reply after keyboard navigation at `mastery-transcript-rendering.audit.ts:124`. The next complete run passed 18/18. The failure was also reproduced on the baseline during Epic 5. The existing test and learning code were left unchanged.
+
+### Review and limits
+
+Independent review found five issues. The report now leaves ungradable work unassessed, groups comparable errors by difficulty, excludes unrelated whole-size reasoning from recovery, removes the negative observation verdict on opt-out and pins textbook links to the verified revision. The added regression cases reproduced the defects before correction. When more than one difficulty qualifies, the parent sees one activity for the group with the most recent qualifying error. The open device, provider and observation checks include SC08 parent timing.

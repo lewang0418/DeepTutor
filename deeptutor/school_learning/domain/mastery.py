@@ -165,7 +165,9 @@ def _results(history: list[Evidence]) -> list[SchoolAttemptResult]:
 def evaluate(history: list[Evidence], *, now: datetime, recall_days: int) -> SchoolMastery:
     """Evaluate one objective. An ordinary mistake later cannot erase a demonstrated level."""
     history = [item for item in history if item.assessed_at <= now]
-    first = first_responses(history)
+    # An ambiguous submission remains visible as an attempt in the activity log.
+    # It cannot provide a missing fourth or fifth *assessed* problem.
+    first = [item for item in first_responses(history) if item.correct is not None]
     reached: list[datetime] = []
     recalls = advanced_transfers = 0
     familiar: deque[bool] = deque(maxlen=4)

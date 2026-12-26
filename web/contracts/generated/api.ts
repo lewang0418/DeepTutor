@@ -8952,6 +8952,23 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/school/students/{student_id}/insights": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Insights */
+    readonly get: operations["insights_api_school_students__student_id__insights_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/school/students/{student_id}/preferences": {
     readonly parameters: {
       readonly query?: never;
@@ -19209,6 +19226,22 @@ export interface components {
         | "cancelled"
         | "reconcile";
     };
+    /** SchoolInsights */
+    readonly SchoolInsights: {
+      /** Can Edit */
+      readonly can_edit: boolean;
+      /** Can Observe */
+      readonly can_observe: boolean;
+      /** Name */
+      readonly name: string;
+      /** Observations */
+      readonly observations: readonly components["schemas"]["SchoolObservation"][];
+      readonly progress: components["schemas"]["SchoolProgress"];
+      /** Sources */
+      readonly sources: readonly components["schemas"]["SchoolSourceReference"][];
+      /** Student Id */
+      readonly student_id: string;
+    };
     /** SchoolLink */
     readonly SchoolLink: {
       /** Parent Id */
@@ -19287,6 +19320,24 @@ export interface components {
       readonly objective_id: string;
       /** Target */
       readonly target: number;
+    };
+    /** SchoolObservation */
+    readonly SchoolObservation: {
+      /** Assignment Id */
+      readonly assignment_id: string;
+      /** Corrected At */
+      readonly corrected_at: string | null;
+      /** Goal */
+      readonly goal: string;
+      /**
+       * Kind
+       * @constant
+       */
+      readonly kind: "larger_denominator";
+      /** Objective Id */
+      readonly objective_id: string;
+      /** Occurrences */
+      readonly occurrences: readonly string[];
     };
     /** SchoolObservationRequest */
     readonly SchoolObservationRequest: {
@@ -19455,6 +19506,19 @@ export interface components {
       readonly recording: boolean;
       /** Reviews */
       readonly reviews: readonly components["schemas"]["SchoolReview"][];
+    };
+    /** SchoolSourceReference */
+    readonly SchoolSourceReference: {
+      /** Book Id */
+      readonly book_id: string;
+      /** Objective Id */
+      readonly objective_id: string;
+      /** Page Id */
+      readonly page_id: string;
+      /** Printed */
+      readonly printed: number;
+      /** Revision */
+      readonly revision: number;
     };
     /** SchoolTeachingMatch */
     readonly SchoolTeachingMatch: {
@@ -22041,11 +22105,14 @@ export type SchemaSchoolEvent = components["schemas"]["SchoolEvent"];
 export type SchemaSchoolExpectedPages =
   components["schemas"]["SchoolExpectedPages"];
 export type SchemaSchoolImport = components["schemas"]["SchoolImport"];
+export type SchemaSchoolInsights = components["schemas"]["SchoolInsights"];
 export type SchemaSchoolLink = components["schemas"]["SchoolLink"];
 export type SchemaSchoolLinkChange = components["schemas"]["SchoolLinkChange"];
 export type SchemaSchoolMastery = components["schemas"]["SchoolMastery"];
 export type SchemaSchoolObjectiveProgress =
   components["schemas"]["SchoolObjectiveProgress"];
+export type SchemaSchoolObservation =
+  components["schemas"]["SchoolObservation"];
 export type SchemaSchoolObservationRequest =
   components["schemas"]["SchoolObservationRequest"];
 export type SchemaSchoolPage = components["schemas"]["SchoolPage"];
@@ -22066,6 +22133,8 @@ export type SchemaSchoolRemoval = components["schemas"]["SchoolRemoval"];
 export type SchemaSchoolReview = components["schemas"]["SchoolReview"];
 export type SchemaSchoolReviewQueue =
   components["schemas"]["SchoolReviewQueue"];
+export type SchemaSchoolSourceReference =
+  components["schemas"]["SchoolSourceReference"];
 export type SchemaSchoolTeachingMatch =
   components["schemas"]["SchoolTeachingMatch"];
 export type SchemaSchoolToday = components["schemas"]["SchoolToday"];
@@ -42567,6 +42636,41 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["SchoolEvaluation"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly insights_api_school_students__student_id__insights_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolInsights"];
         };
       };
       /** @description Validation Error */

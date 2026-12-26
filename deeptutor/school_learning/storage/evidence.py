@@ -101,6 +101,7 @@ def retire(db: Connection, student_id: str, before: datetime) -> None:
 
 def clear_reasoning(db: Connection, student_id: str) -> None:
     db.execute(
-        "UPDATE school_evidence SET misconception=NULL WHERE student_id=? AND misconception IS NOT NULL",
+        """UPDATE school_evidence SET misconception=NULL, reasoning=NULLIF(reasoning, 0)
+           WHERE student_id=? AND (misconception IS NOT NULL OR reasoning=0)""",
         (student_id,),
     )

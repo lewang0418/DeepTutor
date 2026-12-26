@@ -212,3 +212,23 @@ def test_failed_teach_back_does_not_read_as_untested(event, clock):
     assert grade.teach_back_attempted
     assert not grade.teach_back
     assert "teach_back" in grade.due
+
+
+def test_unresolved_answers_remain_visible_without_changing_accuracy_or_review_thresholds(
+    event, clock
+):
+    base = level_two(event) + [event(i, kind="familiar") for i in range(4, 7)]
+    unresolved = event(7, kind="familiar", correct=None, reasoning=None)
+    grade = evaluate([*base, unresolved], now=clock[0], recall_days=2)
+    assert grade.latest.correct is None
+    assert grade.attempted == grade.correct == 6
+    assert grade.familiar_count == grade.familiar_hits == 3 and grade.level == 2
+
+    advanced = level_four(event)
+    clock[0] += timedelta(days=7)
+    partial = [event(10, kind="teach_back", reasoning=True)]
+    partial += [event(i, kind="delayed") for i in range(11, 15)]
+    partial.append(event(15, kind="delayed", correct=None))
+    result = evaluate([*advanced, *partial], now=clock[0], recall_days=2)
+    assert result.level == 4 and result.day_seven_hits is None
+    assert result.delayed.count == 4 and result.delayed.state == "incomplete"

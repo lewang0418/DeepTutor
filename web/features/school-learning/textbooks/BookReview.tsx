@@ -215,10 +215,12 @@ export function BookReview({
   studentId,
   bookId,
   pageId,
+  sourceRevision,
 }: {
   studentId: string
   bookId: string
   pageId?: string
+  sourceRevision?: string
 }) {
   const { t: label } = useTranslation('school-textbooks')
   const [review, setReview] = useState<Review>()
@@ -226,6 +228,7 @@ export function BookReview({
   const [version, setVersion] = useState(0)
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(pageId)
+  const [expected, setExpected] = useState(sourceRevision)
   const [adding, setAdding] = useState(false)
   const [replacement, setReplacement] = useState<Page>()
   const refresh = () => setVersion(v => v + 1)
@@ -270,7 +273,11 @@ export function BookReview({
     )
   if (!review) return <p role="status">{label('loading')}</p>
   const { book, pages } = review
-  const page = pages.find(candidate => candidate.page_id === selected)
+  const page = pages.find(
+    candidate =>
+      candidate.page_id === selected &&
+      (expected === undefined || (candidate.verified && String(candidate.revision) === expected))
+  )
   const needle = query.trim().toLocaleLowerCase('fi')
   const matches = pages.filter(
     ({ content }) =>
@@ -322,7 +329,10 @@ export function BookReview({
           <PageEditor
             key={page.page_id + page.revision}
             page={page}
-            onDone={refresh}
+            onDone={() => {
+              setExpected(undefined)
+              refresh()
+            }}
             onClose={() => setSelected(undefined)}
             onReplace={() => {
               setReplacement(page)
@@ -368,7 +378,10 @@ export function BookReview({
                     <PageCard
                       key={candidate.page_id + candidate.revision}
                       page={candidate}
-                      open={() => setSelected(candidate.page_id)}
+                      open={() => {
+                        setExpected(undefined)
+                        setSelected(candidate.page_id)
+                      }}
                     />
                   ))}
                 </div>

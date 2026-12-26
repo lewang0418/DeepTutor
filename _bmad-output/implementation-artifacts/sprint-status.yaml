@@ -1,5 +1,5 @@
 # generated: 2026-12-26T14:20:54+02:00
-# last_updated: 2026-12-27T00:04:49+02:00
+# last_updated: 2026-12-27T00:31:14+02:00
 # project: DeepTutor
 # project_key: NOKEY
 # tracking_system: file-system
@@ -36,7 +36,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-12-26T14:20:54+02:00'
-last_updated: '2026-12-27T00:04:49+02:00'
+last_updated: '2026-12-27T00:31:14+02:00'
 project: DeepTutor
 project_key: NOKEY
 tracking_system: file-system
@@ -122,12 +122,12 @@ development_status:
   epic-6-retrospective: optional
 
   # Epic 7 — Parental Insights and Intervention
-  epic-7: backlog
-  7-1-see-each-authorised-childs-progress-together: backlog
-  7-2-inspect-the-evidence-behind-one-objective: backlog
-  7-3-identify-a-recurring-misconception-without-labelling-the-child: backlog
-  7-4-choose-one-practical-activity-for-a-difficulty: backlog
-  7-5-keep-family-results-current-while-children-practise: backlog
+  epic-7: done
+  7-1-see-each-authorised-childs-progress-together: done
+  7-2-inspect-the-evidence-behind-one-objective: done
+  7-3-identify-a-recurring-misconception-without-labelling-the-child: done
+  7-4-choose-one-practical-activity-for-a-difficulty: done
+  7-5-keep-family-results-current-while-children-practise: done
   epic-7-retrospective: optional
 
   # Epic 8 — Motivation and Meaningful Achievements

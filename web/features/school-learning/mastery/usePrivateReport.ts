@@ -3,12 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { AUTH_BOUNDARY_KEY } from '@/lib/auth'
+import { isApiError } from '@/shared/api/errors'
 import { schoolGet, schoolSend } from '../api'
 
-type Snapshot<T> = { path: string; value?: T; status: 'failed' | 'ready' | 'saving' | 'refreshing' }
+type Snapshot<T> = {
+  path: string
+  value?: T
+  denied?: boolean
+  stale?: boolean
+  status: 'failed' | 'ready' | 'saving' | 'refreshing'
+}
 type Edit = { endpoint: string; body: unknown }
 
-export function usePrivateReport<T>(path: string | null, interval = 0) {
+export function usePrivateReport<T>(path: string | null, interval = 0, keepSummary = false) {
   const [snapshot, setSnapshot] = useState<Snapshot<T>>()
   const current = useRef<AbortController | null>(null)
   const saving = useRef(false)
@@ -29,9 +36,22 @@ export function usePrivateReport<T>(path: string | null, interval = 0) {
           ? await schoolSend<T>(edit.endpoint, 'PUT', edit.body, signal)
           : await schoolGet<T>(path, signal)
         if (!signal.aborted) setSnapshot({ path, value, status: 'ready' })
-      } catch {
-        // A revoked or unavailable child report must never be shown as an empty record.
-        if (!signal.aborted) setSnapshot({ path, status: 'failed' })
+      } catch (error) {
+        if (signal.aborted) return
+        const failure = isApiError(error) ? error : null
+        const denied = [401, 403, 404].includes(failure?.status ?? 0)
+        // Keep only an explicitly opted-in summary on a temporary outage.
+        // Never restore data on a denial, a switch of child or a fresh page visit.
+        setSnapshot(old =>
+          keepSummary &&
+          !edit &&
+          !denied &&
+          failure?.retryable &&
+          old?.path === path &&
+          old.value !== undefined
+            ? { ...old, status: 'failed', stale: true }
+            : { path, status: 'failed', denied }
+        )
       } finally {
         if (!signal.aborted) {
           current.current = null
@@ -39,7 +59,7 @@ export function usePrivateReport<T>(path: string | null, interval = 0) {
         }
       }
     },
-    [path]
+    [path, keepSummary]
   )
 
   useEffect(() => {
@@ -87,6 +107,8 @@ export function usePrivateReport<T>(path: string | null, interval = 0) {
   const state = snapshot?.path === path ? snapshot : undefined
   return {
     value: state?.value,
+    denied: Boolean(state?.denied),
+    stale: Boolean(state?.stale),
     status: !path ? 'failed' : (state?.status ?? 'loading'),
     retry: () => {
       void load()

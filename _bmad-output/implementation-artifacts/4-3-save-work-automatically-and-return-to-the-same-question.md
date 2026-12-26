@@ -89,6 +89,7 @@ Implementation and independent review completed. See the integration results bel
 
 ## Remaining acceptance checks
 
+- [x] [Isolated desktop workload](school-workload-verification.md) with one active user and with two learners and a parent.
 - [ ] Measure WA19 with the approved device and concurrent-user configurations.
 
 ## Change Log

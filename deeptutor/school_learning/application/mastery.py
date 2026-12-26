@@ -53,7 +53,9 @@ def permitted_history(
         elif fact.correction_of not in originals:
             continue
         if not settings.reasoning:
-            fact = fact.model_copy(update={"misconception": None})
+            fact = fact.model_copy(
+                update={"misconception": None, "reasoning": fact.reasoning or None}
+            )
         by_objective[fact.objective_id].append(fact)
     return by_objective
 
@@ -201,7 +203,7 @@ def record_evidence(
             difficulty=difficulty,
             assessed_at=database.now(),
             correct=correct,
-            reasoning=reasoning,
+            reasoning=reasoning if settings.reasoning else reasoning or None,
             translated=translated,
             helped=helped,
             observed=observed,
@@ -281,9 +283,11 @@ def project(
             grade = evaluate(
                 history[objective.objective_id], now=moment, recall_days=objective.recall_days
             )
-            if grade.latest is None:
+            if grade.attempted == 0:
                 untested.append(objective.goal)
-            elif last_activity is None or grade.latest.assessed_at > last_activity:
+            if grade.latest is not None and (
+                last_activity is None or grade.latest.assessed_at > last_activity
+            ):
                 last_activity = grade.latest.assessed_at
             objectives.append(
                 SchoolObjectiveProgress(

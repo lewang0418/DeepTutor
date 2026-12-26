@@ -83,7 +83,7 @@ const assignment = {
       ...goal,
       objective_id: 'other',
       goal: 'Jaa',
-      mastery: { ...mastery, level: 0, latest: null, results: [] },
+      mastery: { ...mastery, level: 0, latest: null, attempted: 0, results: [] },
     },
   ],
 }
@@ -106,6 +106,23 @@ it('shows completion, recall and evidence apart from the target and practice aft
   fireEvent.click(screen.getAllByText(fi.evidence)[0])
   expect(screen.getByText(fi.translated)).toBeVisible()
   expect(screen.getByText(fi.reasoningMissing)).toBeVisible()
+})
+
+it('keeps an unclear submission visible without calling its objective assessed', async () => {
+  const unclear = { ...latest, correct: null, reasoning: null }
+  const untested = {
+    ...goal,
+    mastery: { ...mastery, level: 0, latest: unclear, attempted: 0, results: [unclear] },
+  }
+  vi.mocked(schoolGet).mockResolvedValue({
+    recording: true,
+    assignments: [{ ...assignment, assessed: 0, objectives: [untested], untested: [goal.goal] }],
+  })
+  render(<Practice />)
+  const item = within((await screen.findAllByRole('article'))[0])
+  expect(item.getByText(fi.demonstrated).nextElementSibling).toHaveTextContent(fi.untested)
+  expect(item.queryByText(fi.insufficient)).toBeNull()
+  expect(item.getByText(fi.latest).nextElementSibling).toHaveTextContent(fi.unclear)
 })
 
 it('separates loading failure from a caught-up review queue and retries', async () => {

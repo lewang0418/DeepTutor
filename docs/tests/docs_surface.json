@@ -577,6 +577,7 @@
     "/api/school/students/{student_id}/diagram",
     "/api/school/students/{student_id}/evaluation",
     "/api/school/students/{student_id}/evaluation/assignments/{assignment_id}",
+    "/api/school/students/{student_id}/insights",
     "/api/school/students/{student_id}/preferences",
     "/api/school/students/{student_id}/processing",
     "/api/school/textbooks",

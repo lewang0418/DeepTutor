@@ -35,7 +35,8 @@ _References — FR07–09 · NFR06, NFR21–23, NFR28 · WA20, WA26, WA28 · UX-
 
 ## Pilot checks (open)
 
-- [ ] WA20 remains open. Record job acceptance to first visible status for 20 runs on each prescribed device and load, then verify the p95 limit of two seconds.
+- [x] [Isolated desktop workload](school-workload-verification.md) with one active user and with two learners and a parent.
+- [ ] WA20 on the pilot devices remains open. Record job acceptance to first visible status for 20 runs on each prescribed device and load, then verify the p95 limit of two seconds.
 
 ## Dev Notes
 

@@ -205,6 +205,32 @@ const book: SchemaSchoolBookReview = {
   ],
 }
 
+it('keeps a report link tied to its verified page revision after a retake', async () => {
+  const fetcher = vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async () => new Response(JSON.stringify(book)))
+  render(<BookReview studentId="emma" bookId="b" pageId="p2" sourceRevision="3" />)
+  expect(await screen.findByRole('alert')).toHaveTextContent(en.unavailable)
+  expect(screen.queryByText(en.compare)).toBeNull()
+  expect(fetcher).toHaveBeenCalledTimes(1)
+  fireEvent.click(screen.getByText(en.close))
+  fireEvent.click(screen.getByText('Page 44'))
+  expect(screen.getByText(en.compare)).toBeInTheDocument()
+})
+
+it('opens the exact verified original and blocks a mismatched revision on refresh', async () => {
+  let current = book
+  vi.spyOn(globalThis, 'fetch').mockImplementation(
+    async () => new Response(JSON.stringify(current))
+  )
+  render(<BookReview studentId="emma" bookId="b" pageId="p2" sourceRevision="4" />)
+  expect(await screen.findByText(en.compare)).toBeInTheDocument()
+  current = { ...book, pages: [{ ...book.pages[1], revision: 5 }] }
+  fireEvent.focus(window)
+  expect(await screen.findByRole('alert')).toHaveTextContent(en.unavailable)
+  expect(screen.queryByText(en.compare)).toBeNull()
+})
+
 it('keeps printed pages and section filters when returning from review', async () => {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify(book)))
   render(<BookReview studentId="emma" bookId="b" />)

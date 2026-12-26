@@ -33,10 +33,11 @@ function Shelf({ studentId }: { studentId: string }) {
           {label('shelf')}
         </Link>
         <BookReview
-          key={bookId}
+          key={JSON.stringify([studentId, bookId, params.get('page'), params.get('revision')])}
           studentId={studentId}
           bookId={bookId}
           pageId={params.get('page') ?? undefined}
+          sourceRevision={params.get('revision') ?? undefined}
         />
       </div>
     )

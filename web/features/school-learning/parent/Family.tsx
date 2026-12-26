@@ -4,6 +4,7 @@ import { BookOpenCheck, ChevronRight, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import type { SchemaSchoolChild } from '@/contracts/generated/api'
+import { FamilyOverview } from '../insights/FamilyOverview'
 import { Resource } from './Resource'
 import { NewChild } from './NewChild'
 
@@ -16,6 +17,7 @@ export function Family() {
         <Resource<SchemaSchoolChild[]> path="/students">
           {(children, refresh) => (
             <>
+              <FamilyOverview students={children} />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold">{label('children')}</h2>
                 <NewChild refresh={refresh}>

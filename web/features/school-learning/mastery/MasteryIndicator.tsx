@@ -69,6 +69,8 @@ export function MasteryIndicator({
     'school-mastery',
     learner ? { lng: 'fi' } : undefined
   )
+  const GoalHeading = learner ? 'h3' : 'h5'
+  const HistoryHeading = learner ? 'h4' : 'h6'
   const { mastery } = objective
   const { level, latest } = mastery
   const locale = learner ? 'fi-FI' : i18n.resolvedLanguage
@@ -107,9 +109,9 @@ export function MasteryIndicator({
   }
   return (
     <div className="min-w-0 [overflow-wrap:anywhere] space-y-3">
-      <h3 lang="fi" className="break-words text-xl font-semibold">
+      <GoalHeading lang="fi" className="break-words text-xl font-semibold">
         {objective.goal}
-      </h3>
+      </GoalHeading>
       <div className="flex gap-1.5" aria-hidden>
         {[1, 2, 3, 4, 5].map(step => (
           <span
@@ -124,7 +126,9 @@ export function MasteryIndicator({
         <div>
           <dt>{schoolText('demonstrated')}</dt>
           <dd className="text-lg font-semibold">
-            {level ? schoolText(`level${level}`) : schoolText(latest ? 'insufficient' : 'untested')}
+            {level
+              ? schoolText(`level${level}`)
+              : schoolText(mastery.attempted ? 'insufficient' : 'untested')}
           </dd>
         </div>
         <div>
@@ -189,7 +193,7 @@ export function MasteryIndicator({
             </Metric>
             <Metric label={schoolText('fixes')}>{mastery.corrections}</Metric>
           </dl>
-          <h4 className="mt-4 font-medium">{schoolText('history')}</h4>
+          <HistoryHeading className="mt-4 font-medium">{schoolText('history')}</HistoryHeading>
           <ol className="divide-y divide-border">
             {[...mastery.results].reverse().map((entry, index) => (
               <li className="py-2" key={`${entry.assessed_at}-${index}`}>

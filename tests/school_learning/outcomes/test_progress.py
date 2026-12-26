@@ -106,8 +106,12 @@ def test_disabled_storage_and_supporting_data_expiry_are_final(db, family, clock
     family.write(1, correct=False, reasoning=False, misconception="larger_denominator")
     family.reasoning = False
     retention.retire(db, "child", clock[0] - timedelta(days=30))
+    family.write(3, correct=False, reasoning=False, misconception="larger_denominator")
     family.reasoning = True
     assert db.execute("SELECT misconception FROM school_evidence").fetchone()[0] is None
+    assert not db.execute(
+        "SELECT * FROM school_evidence WHERE reasoning IS NOT NULL OR misconception IS NOT NULL"
+    ).fetchall()
     mastery.observe(db, "parent", "child", "assignment", enabled=True)
     family.progress = False
     retention.retire(db, "child", clock[0] - timedelta(days=30))

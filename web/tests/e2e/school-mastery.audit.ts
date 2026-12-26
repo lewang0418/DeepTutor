@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { checkReportLayout, sampleAssignment, setupSchoolReport } from './fixtures/school-results'
+import { sampleAssignment } from '../fixtures/school-report'
+import { checkReportLayout, setupSchoolReport } from './fixtures/school-results'
 
 for (const layout of ['classic', 'modern']) {
   for (const theme of ['light', 'dark']) {

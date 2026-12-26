@@ -13678,6 +13678,54 @@
         "title": "SchoolImport",
         "type": "object"
       },
+      "SchoolInsights": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "can_observe": {
+            "title": "Can Observe",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolObservation"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/SchoolProgress"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolSourceReference"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_id",
+          "name",
+          "progress",
+          "observations",
+          "sources",
+          "can_edit",
+          "can_observe"
+        ],
+        "title": "SchoolInsights",
+        "type": "object"
+      },
       "SchoolLink": {
         "additionalProperties": false,
         "properties": {
@@ -13921,6 +13969,57 @@
           "needs_practice"
         ],
         "title": "SchoolObjectiveProgress",
+        "type": "object"
+      },
+      "SchoolObservation": {
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "corrected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected At"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "kind": {
+            "const": "larger_denominator",
+            "title": "Kind",
+            "type": "string"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "occurrences": {
+            "items": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "title": "Occurrences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "assignment_id",
+          "objective_id",
+          "goal",
+          "occurrences",
+          "corrected_at"
+        ],
+        "title": "SchoolObservation",
         "type": "object"
       },
       "SchoolObservationRequest": {
@@ -14437,6 +14536,39 @@
           "reviews"
         ],
         "title": "SchoolReviewQueue",
+        "type": "object"
+      },
+      "SchoolSourceReference": {
+        "properties": {
+          "book_id": {
+            "title": "Book Id",
+            "type": "string"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "page_id": {
+            "title": "Page Id",
+            "type": "string"
+          },
+          "printed": {
+            "title": "Printed",
+            "type": "integer"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "objective_id",
+          "book_id",
+          "page_id",
+          "revision",
+          "printed"
+        ],
+        "title": "SchoolSourceReference",
         "type": "object"
       },
       "SchoolTeachingMatch": {
@@ -61826,6 +61958,80 @@
           }
         },
         "summary": "Observe Session",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/students/{student_id}/insights": {
+      "get": {
+        "operationId": "insights_api_school_students__student_id__insights_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolInsights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Insights",
         "tags": [
           "school-learning"
         ]

@@ -86,9 +86,9 @@ The local evaluator normalises Finnish decimal commas, fraction glyphs and bound
 
 Implementation and independent review completed. See the integration results below.
 
-## Remaining acceptance checks
+## Follow-up verification
 
-- [ ] Measure WA17 under both approved workloads.
+- [x] Measured WA17 under both workloads on the synthetic desktop. Device verification is still open. [Verified in Epic 7](school-verification.md#epic-7).
 
 ## Change Log
 

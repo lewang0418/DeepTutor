@@ -3,10 +3,12 @@ import * as textbooks from './textbooks/messages'
 import * as assignments from './assignments/messages'
 import * as lessons from './lessons/messages'
 import * as mastery from './mastery/messages'
+import * as insights from './insights/messages'
 import * as family from './parent/messages'
 
 const resources = {
   'school-family': family,
+  'school-insights': insights,
   'school-mastery': mastery,
   'school-textbooks': textbooks,
   'school-assignments': assignments,

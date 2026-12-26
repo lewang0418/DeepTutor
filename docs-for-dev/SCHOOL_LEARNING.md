@@ -115,6 +115,18 @@ A parent with permission to view reports and manage student data can open the ch
 
 For each first answer, mark the reference and whether an adult taught the maths beforehand. Setup, encouragement and help after submission do not count as earlier teaching. Match the references in the same view. Select **Unsure** when needed. Missing or conflicting observations cannot establish independence. Keep names, answers and notes off the local sheet and discard it after matching.
 
+## Review progress together
+
+Open **School Learning** as a parent. Under **Learning progress**, each child whose reports you can view has a separate card. Find the book and due date, then open **See the evidence**. Expand **How was this checked?** to see how independent work, maths support, explanations and later reviews affected the result. A missing check means the skill is still untested. If you also manage assignments, **Open original page** takes you to the source.
+
+For unit fractions, look for **Compare two equal paper strips**. It appears when three different problems for the same goal and difficulty have independent first explanations that treat the larger denominator as the larger piece. Only the preceding seven days count. A later independent correction appears beside the observation. The suggestion clears when fewer than three examples remain.
+
+1. Select **See the activity**, then **Supporting responses** to check the dates.
+2. Expand **Practise together**. Fold two equal strips into thirds and quarters and ask which single piece is bigger and why.
+3. Use **Edit assignment** if you have permission to change the work, or **Keep observing** to return to the family overview.
+
+Reports refresh while you keep the page open. An interruption marks the last confirmed summary and hides its details until access is confirmed. Select **Try again** after reconnecting. If learning history is off, the card explains why no results are shown.
+
 ## Storage and recovery
 
 The dedicated store is `$DEEPTUTOR_HOME/data/system/school-learning/school_learning.sqlite3`. Assets are in the adjacent `assets` directory under the learner's opaque ID. Keep `data/system` out of public file routes, agent mounts and shared folders. The existing account, grant and guardian stores remain authoritative for local identity. The school database contains links and permissions, rules for retaining school data, versioned schema state and opaque audit records.

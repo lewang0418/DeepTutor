@@ -90,6 +90,7 @@ Implementation and independent review completed. See the integration results bel
 
 ## Remaining acceptance checks
 
+- [x] [Isolated desktop workload](school-workload-verification.md) with one active user and with two learners and a parent.
 - [ ] Complete WA15 and WA16 on the physical pilot devices. The browser audit uses synthetic endpoints.
 
 ## Change Log

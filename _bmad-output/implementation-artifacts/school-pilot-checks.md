@@ -6,6 +6,8 @@ The [sprint board](sprint-status.yaml) tracks implementation. A completed story 
 
 Record the build, date, reviewer role, result and a private evidence reference for each check. Store original pages, identifiers, answers, recordings, keys and individual assessments outside Git. A missing observation stays untested. Follow the [approved review procedure](../planning-artifacts/prd.md#pilot-review-protocol).
 
+Use the [isolated workload measurements](school-workload-verification.md) as a comparison when repeating the performance checks. The local responder cannot establish an external provider's response time.
+
 ## Before working with a child
 
 - [ ] **Family access and recovery** · Review guardian permissions and processing choices on the intended installation. Confirm deletion and withdrawal still apply after a restore, and that the operator holds a current receipt, a verified backup and a separate key. Recheck shared-device sign-out, history and reconnection on the actual browsers.
