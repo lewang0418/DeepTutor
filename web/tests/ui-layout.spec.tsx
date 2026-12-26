@@ -24,9 +24,9 @@ function Labels() {
   )
 }
 
-it('renders the modern UI by default and switches slots and tokens together', () => {
+it('renders the modern UI by default and switches slots and tokens together', async () => {
   render(<><LayoutSidebarShell /><Labels /></>)
-  expect(screen.getByText('modern sidebar')).toBeInTheDocument()
+  expect(await screen.findByText('modern sidebar')).toBeInTheDocument()
   expect(screen.getByText('navigation.resources / Auto / Deep Solve')).toBeInTheDocument()
 
   act(() => writeStoredUiLayout('classic'))
@@ -35,6 +35,12 @@ it('renders the modern UI by default and switches slots and tokens together', ()
   expect(screen.queryByText('modern sidebar')).not.toBeInTheDocument()
   expect(screen.getByText('Learning Space / Chat / Deep Solve')).toBeInTheDocument()
   expect(document.documentElement).toHaveAttribute('data-ui-layout', 'classic')
+
+  act(() => writeStoredUiLayout('modern'))
+  expect(await screen.findByText('modern sidebar')).toBeInTheDocument()
+  expect(screen.queryByText('classic sidebar')).not.toBeInTheDocument()
+  expect(screen.getByText('navigation.resources / Auto / Deep Solve')).toBeInTheDocument()
+  expect(document.documentElement).toHaveAttribute('data-ui-layout', 'modern')
 })
 
 it('applies a drafted layout with no endpoint and rejects unknown values', async () => {
