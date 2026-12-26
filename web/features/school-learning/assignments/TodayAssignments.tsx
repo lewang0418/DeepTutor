@@ -7,6 +7,7 @@ import { BookOpen, ChevronLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { SchemaAssignmentSummary as Assignment } from '@/contracts/generated/api'
 import { schoolGet } from '../api'
+import { StartLessons } from '../lessons/StartLesson'
 import { field } from '../textbooks/NewBook'
 import { AssignmentFacts, dateLabel } from './AssignmentFacts'
 
@@ -14,13 +15,15 @@ const SourceViewer = dynamic(() => import('./SourceViewer').then(mod => mod.Sour
 
 function AssignmentGoals({ assignment }: { assignment: Assignment }) {
   return (
-    <ul className="space-y-2">
-      {assignment.objectives.map(goal => (
-        <li key={goal.objective_id} lang="fi">
-          {goal.goal}
-        </li>
-      ))}
-    </ul>
+    <StartLessons assignmentId={assignment.assignment_id}>
+      <ul className="space-y-2">
+        {assignment.objectives.map(goal => (
+          <li key={goal.objective_id} lang="fi">
+            {goal.goal}
+          </li>
+        ))}
+      </ul>
+    </StartLessons>
   )
 }
 
@@ -197,7 +200,7 @@ export function TodayAssignments({ assignments, full = false }: Props) {
               <AssignmentGoals assignment={assignment} />
               <button
                 type="button"
-                className="school-primary"
+                className="school-action"
                 ref={button => {
                   if (button) buttons.current.set(assignment.assignment_id, button)
                   else buttons.current.delete(assignment.assignment_id)

@@ -72,6 +72,7 @@ class ProcessingChoice(BaseModel):
     purpose: Purpose
     provider: str | None
     enabled: bool
+    approval_token: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 class ProcessingNotice(ProcessingChoice):

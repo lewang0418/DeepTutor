@@ -95,6 +95,9 @@ export const en = {
   unconfigured: 'No eligible provider configured',
   allow: 'Allow',
   stop: 'Stop sharing',
+  processingChanged:
+    'The service or permission settings changed. Review them before allowing access.',
+  refreshProcessing: 'Review updated settings',
   privacy: 'What gets saved?',
   notice:
     'Your work and time are saved so you can continue. A parent with permission can see how you’re doing.',
@@ -214,6 +217,9 @@ export const fi: Record<keyof typeof en, string> = {
   excerpt: 'Valittu katkelma ja tehtävänanto',
   answer: 'Tarkistettava vastaus',
   unconfigured: 'Sopivaa palvelua ei ole määritetty',
+  processingChanged:
+    'Palvelu tai sen käyttöoikeudet ovat muuttuneet. Tarkista tiedot ennen luvan antamista.',
+  refreshProcessing: 'Tarkista päivitetyt asetukset',
   allow: 'Salli',
   stop: 'Lopeta jakaminen',
   privacy: 'Mitä tallennetaan?',

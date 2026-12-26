@@ -1,5 +1,5 @@
 {
-  "fingerprint": "8079a698c34180fca1e20559b8e71941e6279fd508b881c04328ed1552eb3aa0",
+  "fingerprint": "642de5b2c09e3f5c5a909e50ecff356a4e8b3ce33a780c05589ab9ffa537f245",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3933,6 +3933,102 @@
         "kind": "http",
         "methods": [
           "POST"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}/sessions",
+        "name": "list_lesson_statuses",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/assignments/{assignment_id}/sessions",
+        "name": "start_lesson",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/sessions/{session_id}",
+        "name": "get_lesson",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/sessions/{session_id}/exercise",
+        "name": "get_exercise",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/sessions/{session_id}/draft",
+        "name": "save_lesson_draft",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/sessions/{session_id}/advance",
+        "name": "advance_lesson",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/sessions/{session_id}/resume",
+        "name": "resume_lesson",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/sessions/{session_id}/complete",
+        "name": "finish_lesson",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/exercises/{exercise_id}/translation",
+        "name": "translate_exercise",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/exercises/{exercise_id}/attempts",
+        "name": "check_lesson_answer",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/attempts/{attempt_id}",
+        "name": "get_attempt",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/attempts/{attempt_id}/work",
+        "name": "review_work",
+        "kind": "http",
+        "methods": [
+          "GET"
         ]
       }
     ],

@@ -163,6 +163,19 @@ async function setup(page: Page, layout: string, theme: string) {
     if (path === '/api/school/me/today')
       return json({ assignments: state.published && !state.revoked ? [summary] : [] })
     if (path === '/api/school/me/assignments/a') return json(summary)
+    if (path === '/api/school/assignments/a/sessions')
+      return json([
+        {
+          objective_id: 'o',
+          objective: goal.goal,
+          status: 'new',
+          session_id: null,
+          completed: 0,
+          total: 6,
+          scope_version: 1,
+          can_continue: false,
+        },
+      ])
     if (path === '/api/school/assignments/a/time')
       return state.revoked ? route.fulfill({ status: 409, json: {} }) : json(summary.balance)
     if (path === '/api/school/assignments/a/pages/p42/source') {
@@ -249,6 +262,9 @@ for (const layout of ['classic', 'modern']) {
       await button('Review assignment details').click()
       await expect(button('Review changes')).toBeVisible()
       await panel.getByLabel('Learner').selectOption('lee')
+      await expect(panel.getByLabel('Learner')).toHaveValue('lee')
+      await expect(page).toHaveURL(/[?&]student=lee(&|$)/)
+      expect(new URL(page.url()).searchParams.get('dt_workspace')).toBe('')
       await expect(panel.getByText('No assignments to show.')).toBeVisible()
       await expect(button('Review changes')).toHaveCount(0)
       await expect(panel.getByText(goal.goal)).toHaveCount(0)
@@ -256,6 +272,8 @@ for (const layout of ['classic', 'modern']) {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto('/school/assignments', { waitUntil: 'domcontentloaded' })
       await expect(button('Avaa tehtävä')).toBeVisible({ timeout: 30000 })
+      await expect(button('Aloita')).toBeVisible()
+      await expect(panel.getByText(goal.goal)).toBeVisible()
       await button('Avaa tehtävä').click()
       await expect(panel.getByText('Tänään jäljellä 15 min')).toBeVisible()
       const first = panel.getByRole('button', { name: 'Sivu 42 · Vertailu' })

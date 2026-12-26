@@ -33,9 +33,9 @@ _References — FR14–18 · NFR08–09, NFR24 · BR05 · UX-DR3, 47, 51, 82, 10
 - [x] Check drafts, sibling isolation, local deadlines, parent filters and reopening details.
 - [x] Verify current permissions and protected data handling in both layouts. Run focused tests before integration.
 
-## Remaining acceptance checks
+## Follow-up verification
 
-- [ ] Verify the primary start and resume actions with Epic 4.
+- [x] The learner started from Today, reopened the first confirmed answer in another layout and resumed the correct session. [Verified in Epic 4](school-verification.md#epic-4).
 
 ## Dev Notes
 

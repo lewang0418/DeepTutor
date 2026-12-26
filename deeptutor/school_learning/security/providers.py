@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 from ipaddress import ip_address
 from sqlite3 import Connection
 from typing import TYPE_CHECKING, get_args
 from urllib.parse import urlsplit
 
+from deeptutor.multi_user import paths
 from deeptutor.school_learning.contracts.family import ProcessingChoice, ProcessingNotice, Purpose
 from deeptutor.school_learning.errors import SchoolError
 from deeptutor.school_learning.security import audit, require_parent
@@ -84,20 +86,62 @@ def host(config: LLMConfig | None) -> str | None:
     return next(iter(origins))[1] if len(origins) == 1 else None
 
 
-def _binding(config: LLMConfig) -> str:
-    return hashlib.sha256(
-        repr((config.effective_url, config.base_url, config.binding, config.model)).encode()
-    ).hexdigest()
+def _binding(config: LLMConfig, purpose: str) -> str:
+    # Provider settings are replaced atomically. File identity catches A → B → A
+    # edits even when no requests were made while B was active. Never read credentials.
+    files = ["model_catalog"]
+    if purpose == "recognition":
+        files.append("document_parsing")
+    revisions: list[tuple[int, int] | None] = []
+    for name in files:
+        try:
+            item = paths.get_admin_path_service().get_settings_file(name).stat()
+            revisions.append((item.st_ino, item.st_mtime_ns))
+        except FileNotFoundError:
+            revisions.append(None)
+        except OSError:
+            raise SchoolError("PROVIDER_UNAVAILABLE", 503) from None
+    target = (
+        config.effective_url,
+        config.base_url,
+        config.binding,
+        config.model,
+        config.api_version,
+    )
+    return hashlib.sha256(repr((target, revisions)).encode()).hexdigest()
 
 
-def _granted(db: Connection, student_id: str, purpose: str, config: LLMConfig) -> bool:
+def _notice_token(db: Connection, actor: str, student_id: str, purpose: str, binding: str) -> str:
+    # Bind the reviewed provider to the current household decision. The random
+    # installation identifier and the underlying model details stay server-side.
+    row = db.execute(
+        """SELECT instance_id, relationship_id, revision FROM school_installation
+        CROSS JOIN school_links JOIN school_students USING(student_id)
+        WHERE parent_id=? AND student_id=?""",
+        (actor, student_id),
+    ).fetchone()
+    payload = (actor, student_id, row["relationship_id"], row["revision"], purpose, binding)
+    return hmac.new(row["instance_id"].encode(), repr(payload).encode(), "sha256").hexdigest()
+
+
+def _granted(db: Connection, student_id: str, purpose: str, binding: str | None) -> bool:
     row = db.execute(
         """SELECT c.parent_id,c.binding FROM school_consents c
         JOIN school_links l USING(student_id,parent_id,relationship_id)
         WHERE student_id=? AND purpose=?""",
         (student_id, purpose),
     ).fetchone()
-    if not row or row["binding"] != _binding(config):
+    if not row:
+        return False
+    if row["binding"] != binding:
+        # Only the notices and import worker own writable transactions.
+        # Read-only checks still deny a missing or changed provider.
+        if not db.execute("PRAGMA query_only").fetchone()[0]:
+            db.execute(
+                "DELETE FROM school_consents WHERE student_id=? AND purpose=?",
+                (student_id, purpose),
+            )
+            audit(db, "system", student_id, "invalidate:" + purpose)
         return False
     try:
         require_parent(db, row["parent_id"], student_id, RIGHT)
@@ -116,19 +160,22 @@ def authorized_config(db: Connection, student_id: str, purpose: str) -> LLMConfi
         raise SchoolError("PROCESSING_DENIED")
     config = configured(purpose)
     if not config or not host(config):
+        _granted(db, student_id, purpose, None)
         raise SchoolError("PROVIDER_UNAVAILABLE", 503)
-    if not _granted(db, student_id, purpose, config):
+    if not _granted(db, student_id, purpose, _binding(config, purpose)):
         raise SchoolError("PROCESSING_DENIED")
     return config
 
 
 def notices(actor: str, student_id: str) -> list[ProcessingNotice]:
-    with transaction(write=False) as db:
+    with transaction() as db:
         require_parent(db, actor, student_id, RIGHT)
         result = []
         for purpose in get_args(Purpose):
             config = configured(purpose)
             provider = host(config)
+            binding = _binding(config, purpose) if config and provider else None
+            enabled = _granted(db, student_id, purpose, binding)
             categories = {
                 "recognition": ["selected_page"],
                 "embeddings": ["verified_text"],
@@ -139,7 +186,10 @@ def notices(actor: str, student_id: str) -> list[ProcessingNotice]:
                     purpose=purpose,
                     provider=provider,
                     categories=categories,
-                    enabled=bool(config and provider and _granted(db, student_id, purpose, config)),
+                    enabled=enabled,
+                    approval_token=_notice_token(db, actor, student_id, purpose, binding)
+                    if binding and not enabled
+                    else None,
                 )
             )
         return result
@@ -156,10 +206,20 @@ def decide(actor: str, student_id: str, choice: ProcessingChoice) -> ProcessingC
             config = configured(choice.purpose)
             if not config or not choice.provider or host(config) != choice.provider:
                 raise SchoolError("PROVIDER_UNAVAILABLE", 503)
+            binding = _binding(config, choice.purpose)
+            expected = _notice_token(db, actor, student_id, choice.purpose, binding)
+            if not choice.approval_token or not hmac.compare_digest(
+                choice.approval_token, expected
+            ):
+                raise SchoolError("PROVIDER_NOTICE_CHANGED", 409)
             db.execute(
                 """INSERT INTO school_consents(student_id,purpose,parent_id,relationship_id,binding)
                 SELECT student_id,?,parent_id,relationship_id,? FROM school_links WHERE student_id=? AND parent_id=?""",
-                (choice.purpose, _binding(config), student_id, actor),
+                (choice.purpose, binding, student_id, actor),
             )
+        # An earlier browser tab must not reverse a later withdrawal.
+        db.execute(
+            "UPDATE school_students SET revision=revision+1 WHERE student_id=?", (student_id,)
+        )
         audit(db, actor, student_id, ("enable:" if choice.enabled else "disable:") + choice.purpose)
     return choice

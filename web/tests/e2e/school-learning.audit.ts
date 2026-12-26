@@ -57,6 +57,7 @@ for (const layout of ['classic', 'modern']) {
       expect((await link.boundingBox())!.width).toBeGreaterThanOrEqual(44)
       await link.click()
       await expect(page).toHaveURL(/\/school\/today/)
+      expect(new URL(page.url()).searchParams.get('dt_workspace')).toBe('')
       await expect(page.getByRole('heading', { name: 'Tänään' })).toBeVisible()
       await expect(page.locator('html')).toHaveAttribute('data-ui-layout', layout)
       expect(await page.locator('html').evaluate(el => el.classList.contains('dark'))).toBe(

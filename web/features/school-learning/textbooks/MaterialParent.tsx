@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { type ReactNode } from 'react'
+import { useTransition, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft } from 'lucide-react'
 import type { SchemaSchoolChild } from '@/contracts/generated/api'
+import { scopedUrl } from '@/lib/workspace-scope'
 import { Resource } from '../parent/Resource'
 import { field } from './NewBook'
 
@@ -20,6 +21,7 @@ export function MaterialParent({
   const router = useRouter()
   const path = usePathname()
   const params = useSearchParams()
+  const [switching, switchLearner] = useTransition()
   return (
     <section className="mx-auto max-w-5xl space-y-5 p-4 md:p-8">
       <Link href="/school/parent" className="school-action">
@@ -41,9 +43,11 @@ export function MaterialParent({
                     <select
                       className={field}
                       value={selected?.student_id ?? ''}
-                      onChange={event =>
-                        router.replace(path + '?student=' + encodeURIComponent(event.target.value))
-                      }
+                      disabled={switching}
+                      onChange={event => {
+                        const next = path + '?student=' + encodeURIComponent(event.target.value)
+                        switchLearner(() => router.replace(scopedUrl(next)))
+                      }}
                     >
                       {!selected && (
                         <option value="" disabled>
@@ -59,7 +63,9 @@ export function MaterialParent({
                   </label>
                 )}
               </div>
-              {selected ? (
+              {switching ? (
+                <p role="status">{label('loading')}</p>
+              ) : selected ? (
                 <div key={id}>{children(selected)}</div>
               ) : (
                 <p role="alert">{label('noAccess')}</p>

@@ -278,7 +278,14 @@ def test_restore_never_reactivates_a_withdrawn_approval_or_partial_setup(
     config = LLMConfig(model="demo", api_key="test-key", base_url="https://synthetic.invalid/api")
     monkeypatch.setattr(providers, "configured", lambda purpose: config)
     path = f"/students/{h.ids['emma']}/processing"
-    choice = {"purpose": "generation", "enabled": True, "provider": "synthetic.invalid"}
+    notices = h.as_user("alex").get(path).json()
+    notice = next(row for row in notices if row["purpose"] == "generation")
+    choice = {
+        "purpose": "generation",
+        "enabled": True,
+        "provider": notice["provider"],
+        "approval_token": notice["approval_token"],
+    }
     assert h.as_user("alex").put(path, json=choice).is_success
     backup(root, tmp_path / "backup", key, [external])
     assert h.as_user("alex").put(path, json={**choice, "enabled": False}).is_success

@@ -39,7 +39,8 @@ On a shared tablet, sign out before handing it over. Keep passwords out of share
 
 - Under **Collection and retention**, review required continuity data separately from optional progress, written explanations and requests to change lasting preferences. Disabling an optional category removes its records. Choose a retention interval between 1 and 3650 days. Profile details, guardian links and assigned books have separate lifetimes.
 - The parent can approve or decline a proposed diagram preference. A one-time request for help does not set a permanent preference.
-- **External processing** starts with all six purposes off. Recognition, embeddings, generation, evaluation, tutoring and translation require individual approval. The page shows the eligible configured host and disclosure categories. Changing a model or endpoint invalidates the existing approval. A purpose checkbox authorises use when an integration is available. It does not configure a provider or force a network request. Provider retention can be unknown.
+- **External processing** starts with all six purposes off. Recognition, embeddings, generation, evaluation, tutoring and translation require individual approval. Review the configured host and data categories before allowing a purpose. This permits an available integration to use that provider. It does not configure a provider or force a network request. Provider retention can be unknown.
+- Recheck and approve providers after upgrading from an earlier school build. Changing a model or endpoint invalidates the previous decision. Replacing the shared model catalogue requires fresh approval for all purposes. Replacing the document parsing settings requires fresh approval for recognition. If a review changes while it is open, refresh the notice before deciding. A parent can withdraw an approval without sending a provider request.
 - **Stored school data** shows profile activity and permits an age correction. **Delete school data** names the child and asks for confirmation. Cancel or press Escape to keep the data. A confirmed deletion clears the learner's school profile, academic records, materials and external approvals. The local sign-in, guardian relationships and limits on collection remain. An interrupted cleanup blocks access until the retry succeeds. Contact the provider separately about any copies it received.
 - The background leader runs maintenance at startup and every 15 minutes while enabled. Disabling the module preserves the private store. Before reactivation, review retention and any pending deletions. The service never sends a queued request from an offline recovery check.
 
@@ -71,35 +72,47 @@ Open the published assignment to remove material. Preview and confirm the narrow
 
 The learner can inspect **Omat tehtävät** (My assignments), choose **Avaa tehtävä** (Open assignment) and select a printed page. Only the assigned regions are visible. Close the preview to return to the same task.
 
+## Practise a lesson
+
+1. Sign in as the learner. In **Tänään** (Today), find the Finnish goal and choose **Aloita** (Start) or **Jatka** (Continue). One exercise opens at a time.
+2. Choose **Näytä kirja** (Show book) to check the selected part of the printed page. If available, **English** adds the translated instructions beside the Finnish. Translation preserves independent work.
+3. Choose or type an answer. When asked to **Perustele** (Explain), write a reason or use **Lisää suikaleet** (Add strips) to compare parts of a whole. A drawing is an additional way to show work. The app does not infer a mathematical explanation from handwriting.
+4. Wait for **Tallennettu** (Saved) before switching devices. Edits awaiting confirmation live only in this tab. Choose **Tarkista** (Check) to submit. If confirmation is interrupted, keep the page open and retry the same answer to recover the result.
+5. Choose **Seuraava tehtävä** (Next exercise) or **Lopeta** (Finish). The summary shows how many exercises are complete. A learner can return to unfinished work within the daily time limit.
+
+The core practice uses checked Grade 4 fraction problems and works without an external provider. With separate parental approval, the configured model can select a checked variant or explanation using a short verified excerpt and permitted mathematical cues. The learner’s name, answer, drawings and history stay out of those requests.
+
 ## Storage and recovery
 
 The dedicated store is `$DEEPTUTOR_HOME/data/system/school-learning/school_learning.sqlite3`. Assets are in the adjacent `assets` directory under the learner's opaque ID. Keep `data/system` out of public file routes, agent mounts and shared folders. The existing account, grant and guardian stores remain authoritative for local identity. The school database contains links and permissions, rules for retaining school data, versioned schema state and opaque audit records.
 
 Use a separate private vault and key location. Do not put keys, receipts, backups or learner files in Git. These commands illustrate an **offline rehearsal**. Stop the API, frontend, CLI tasks, partners and other writers. The command also takes DeepTutor's exclusive environment lease. Use a disposable copy for testing. The backup includes the entire runtime `data` tree with all accounts, hidden files, settings and credentials. It also includes registered external workspaces, including their hidden `.deeptutor` data. Review the external paths with the household administrator first.
 
-Set `DEEPTUTOR_HOME` to the source home, `VAULT` to an existing private directory outside the installation and `KEY` to a new private key path outside the vault and all workspaces. Use a different filename for each snapshot. Run key generation once per installation.
+Set `DEEPTUTOR_HOME` to the source home, `VAULT` to an existing private directory outside the installation and `KEY` to a new private key path outside the vault and all workspaces. Run key generation once per installation. The vault writer refuses to overwrite a file. Choose a unique filename for every new archive and every policy refresh.
 
 ```sh
 school_recovery() {
   uv run --no-sync python -m deeptutor.school_learning.recovery --key-file "$KEY" "$@"
 }
 school_recovery keygen
-school_recovery backup "$VAULT/before-upgrade.dtb" --kind upgrade
-school_recovery policy "$VAULT/current.policy"
+ARCHIVE="$VAULT/before-upgrade-$(date -u +%Y%m%dT%H%M%SZ).dtb"
+school_recovery backup "$ARCHIVE" --kind upgrade
+POLICY="$VAULT/policy-$(date -u +%Y%m%dT%H%M%SZ).dtp"
+school_recovery policy "$POLICY"
 ```
 
 If a workspace lives outside `data`, append `--workspace "/absolute/registered/path"` to the backup command for **each** external registration, including private partner workspaces. The program fails closed on missing registrations, symlinks, overlapping roots or an unresolved grant. The archive uses [Fernet authenticated encryption](https://cryptography.io/en/latest/fernet/) for the inventory and bounded file chunks. Keep the key separately. Losing it prevents recovery.
 
 Keep the latest policy file and the receipt printed by `policy` independently of the snapshot. Refresh them from the authoritative installation with all writers stopped after privacy or access changes and just before a restore. The current recovery command reads the previous schema without upgrading the source. Use it to issue a fresh version 2 policy even for an older archive. It includes opaque markers for cleared data, source and assignment revisions, current-day usage and host permissions. An older archive and an old matching receipt cannot tell you about decisions made since then. **If the latest decisions cannot be established, leave the copy offline.** Never use a receipt found inside an old snapshot as proof of currency.
 
-Set `CURRENT_RECEIPT` to the latest independently recorded value and `CANDIDATE` to a new path on private storage. Run the following from the candidate build.
+For each refresh, repeat the last two lines with a fresh timestamp. Keep the corresponding receipt and filename together in the independent index. Set `ARCHIVE` to the selected snapshot, `POLICY` to the latest policy file and `CURRENT_RECEIPT` to its independently recorded value. Choose a **new private directory** for `CANDIDATE` outside the runtime data and all registered workspaces. Leave `DEEPTUTOR_HOME` pointing to the offline source until verification succeeds. Run the following from the candidate build.
 
 ```sh
-school_recovery restore "$VAULT/before-upgrade.dtb" "$CANDIDATE" \
-  --policy "$VAULT/current.policy" --current-receipt "$CURRENT_RECEIPT" --upgrade
+school_recovery restore "$ARCHIVE" "$CANDIDATE" \
+  --policy "$POLICY" --current-receipt "$CURRENT_RECEIPT" --upgrade
 ```
 
-The verifier checks file digests, registration IDs and owners, rebases restored workspace paths beneath the isolated destination, verifies database integrity and compares all prior school rows through migration. It then applies current deletions, guardian restrictions, collection rules and expiry. It clears external approvals and reopens the store twice to verify retained rows. Reapprove each provider explicitly after review. Changed identities or account credentials require an up-to-date backup. A failure leaves a quarantine marker in the new copy. Do not remove the marker to bypass a failed verification.
+The verifier checks file digests, registration IDs and owners, rebases restored workspace paths beneath the isolated destination, verifies database integrity and compares all prior school rows through migration. It applies current deletions, guardian restrictions, collection rules and expiry. It removes unreferenced generated files from the offline copy, checks the retained textbook images and required original uploads against their recorded checksums, clears external approvals and reopens the store twice. Reapprove each provider explicitly after review. Changed identities or account credentials require an up-to-date backup. An invalid destination is refused before extraction. A failed verification leaves the candidate in quarantine. Do not remove the marker to bypass a failed verification.
 
 If source revisions, assigned material, profile settings, credentials or grants have since changed, an older snapshot can be unsuitable. The verifier leaves it offline. Use a current household backup. A category cleared before a later opt-in stays cleared. Restored imports can run locally only. An interrupted provider call needs review before further processing.
 
@@ -107,7 +120,7 @@ The verifier rebases registered paths and gives each custom workspace catalogue 
 
 To rehearse rollback, use the matching previous build, the verified pre-upgrade archive, a **new** destination and the latest policy receipt. Run the restore command without `--upgrade`. The previous recovery tool must understand the current policy format. If it cannot, keep the restored copy offline. Never replace the current receipt with an older one. Check the reported file, workspace, learner and relationship counts. Confirm both children and their expected permissions in isolation before using the restored home. The command never replaces the running installation. Keep the restored external directories together with their rebased runtime home.
 
-Daily archives expire after seven days by default. Weekly archives (`--kind weekly`) expire after 28 days. Use `--days N` to set a shorter interval. The shortest applicable parental retention limit caps the lifetime. Keep the verified upgrade copy through acceptance within that limit. The verifier rejects expired archives. Configure the vault's retention policy to dispose of expired copies and replace the independent index securely. The recovery command does not create scheduled backups or purge the vault.
+Daily archives default to seven days. Weekly archives (`--kind weekly`) default to 28 days. Setting `--days N` replaces that default with a shorter or longer interval. The shortest applicable parental retention limit always caps the lifetime. Keep the verified upgrade copy through acceptance within that limit. The verifier rejects expired archives. Configure the vault’s retention policy to dispose of expired copies and replace the independent index securely. The recovery command does not create scheduled backups or purge the vault.
 
 ## Verification
 

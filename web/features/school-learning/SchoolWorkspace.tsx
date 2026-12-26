@@ -3,8 +3,10 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { I18nextProvider, useTranslation } from 'react-i18next'
+import { scopedUrl } from '@/lib/workspace-scope'
 import { useSchoolSession } from './SchoolAccess'
 import { bindSchoolPrincipal } from './api'
+import { schoolLocale } from './locale'
 
 export function SchoolWorkspace({ children }: { children: ReactNode }) {
   const session = useSchoolSession()
@@ -26,7 +28,7 @@ export function SchoolWorkspace({ children }: { children: ReactNode }) {
       ? '/school/' + (session.portal === 'learner' ? 'today' : session.portal)
       : null
   useEffect(() => {
-    if (target) router.replace(target)
+    if (target) router.replace(scopedUrl(target))
   }, [router, target])
   if (!permitted || session.status !== 'ready') {
     return (
@@ -41,15 +43,16 @@ export function SchoolWorkspace({ children }: { children: ReactNode }) {
       hidden={session.concealed}
       className="school-page h-full min-w-0 overflow-auto bg-background text-foreground"
     >
-      {portal === 'learner' ? children : <AdultLanguage>{children}</AdultLanguage>}
+      <SchoolLanguage learner={portal === 'learner'}>{children}</SchoolLanguage>
     </div>
   )
 }
 
-function AdultLanguage({ children }: { children: ReactNode }) {
+function SchoolLanguage({ children, learner }: { children: ReactNode; learner: boolean }) {
   const { i18n } = useTranslation()
-  const [local] = useState(() => i18n.cloneInstance({ lng: 'en' }))
+  const [local] = useState(() => schoolLocale(i18n, learner ? 'fi' : 'en'))
   const [language, setLanguage] = useState('en')
+  if (learner) return <I18nextProvider i18n={local}>{children}</I18nextProvider>
   const next = language === 'en' ? 'fi' : 'en'
   const schoolText = local.getFixedT(language, 'school')
   return (

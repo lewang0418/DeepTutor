@@ -8331,6 +8331,24 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/school/assignments/{assignment_id}/sessions": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Lesson Statuses */
+    readonly get: operations["list_lesson_statuses_api_school_assignments__assignment_id__sessions_get"];
+    readonly put?: never;
+    /** Start Lesson */
+    readonly post: operations["start_lesson_api_school_assignments__assignment_id__sessions_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/school/assignments/{assignment_id}/time": {
     readonly parameters: {
       readonly query?: never;
@@ -8342,6 +8360,74 @@ export interface paths {
     readonly get: operations["learning_balance_api_school_assignments__assignment_id__time_get"];
     readonly put?: never;
     readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/attempts/{attempt_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Get Attempt */
+    readonly get: operations["get_attempt_api_school_attempts__attempt_id__get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/attempts/{attempt_id}/work": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Review Work */
+    readonly get: operations["review_work_api_school_attempts__attempt_id__work_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/exercises/{exercise_id}/attempts": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Check Lesson Answer */
+    readonly post: operations["check_lesson_answer_api_school_exercises__exercise_id__attempts_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/exercises/{exercise_id}/translation": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Translate Exercise */
+    readonly post: operations["translate_exercise_api_school_exercises__exercise_id__translation_post"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
@@ -8563,6 +8649,108 @@ export interface paths {
     readonly put?: never;
     /** Verify Page */
     readonly post: operations["verify_page_api_school_pages__page_id__verify_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/sessions/{session_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Get Lesson */
+    readonly get: operations["get_lesson_api_school_sessions__session_id__get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/sessions/{session_id}/advance": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Advance Lesson */
+    readonly post: operations["advance_lesson_api_school_sessions__session_id__advance_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/sessions/{session_id}/complete": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Finish Lesson */
+    readonly post: operations["finish_lesson_api_school_sessions__session_id__complete_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/sessions/{session_id}/draft": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /** Save Lesson Draft */
+    readonly put: operations["save_lesson_draft_api_school_sessions__session_id__draft_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/sessions/{session_id}/exercise": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Get Exercise */
+    readonly get: operations["get_exercise_api_school_sessions__session_id__exercise_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/sessions/{session_id}/resume": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Resume Lesson */
+    readonly post: operations["resume_lesson_api_school_sessions__session_id__resume_post"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
@@ -13472,6 +13660,15 @@ export interface components {
        */
       readonly subject: "mathematics";
     };
+    /** AttemptWork */
+    readonly AttemptWork: {
+      readonly answer: components["schemas"]["LessonAnswer"];
+      readonly outcome: components["schemas"]["LessonOutcome"];
+      /** Printed Page */
+      readonly printed_page: number;
+      /** Question */
+      readonly question: string;
+    };
     /** AuditRequest */
     readonly AuditRequest: {
       /** Budget */
@@ -16150,6 +16347,165 @@ export interface components {
         "books" | "mastery" | "practice" | "reading"
       )[];
     };
+    /** LessonAdvance */
+    readonly LessonAdvance: {
+      /** Exercise Id */
+      readonly exercise_id: string;
+    };
+    /** LessonAnswer */
+    readonly LessonAnswer: {
+      /**
+       * Answer
+       * @default
+       */
+      readonly answer: string;
+      readonly model?: components["schemas"]["StripModel"] | null;
+      /**
+       * Reasoning
+       * @default
+       */
+      readonly reasoning: string;
+      /** Strokes */
+      readonly strokes?: readonly (readonly (readonly [number, number])[])[];
+    };
+    /** LessonDraft */
+    readonly LessonDraft: {
+      /** Exercise Id */
+      readonly exercise_id: string;
+      readonly response: components["schemas"]["LessonAnswer"];
+      /** Revision */
+      readonly revision: number;
+    };
+    /** LessonOutcome */
+    readonly LessonOutcome: {
+      /** Assisted */
+      readonly assisted: boolean;
+      /** Attempt Id */
+      readonly attempt_id: string;
+      /** Correct */
+      readonly correct: boolean | null;
+      /** Correction Of */
+      readonly correction_of: string | null;
+      /** Events */
+      readonly events: readonly string[];
+      /** Exercise Id */
+      readonly exercise_id: string;
+      /** Feedback */
+      readonly feedback: string;
+      /** Reasoning */
+      readonly reasoning: boolean | null;
+      /** Revision */
+      readonly revision: number;
+      /** Translated */
+      readonly translated: boolean;
+    };
+    /** LessonStart */
+    readonly LessonStart: {
+      /**
+       * Kind
+       * @default normal
+       * @enum {string}
+       */
+      readonly kind: "normal" | "practice" | "early" | "teach_back" | "delayed";
+      /** Objective Id */
+      readonly objective_id?: string | null;
+    };
+    /** LessonStatus */
+    readonly LessonStatus: {
+      /** Can Continue */
+      readonly can_continue: boolean;
+      /** Completed */
+      readonly completed: number;
+      /** Objective */
+      readonly objective: string;
+      /** Objective Id */
+      readonly objective_id: string;
+      /** Scope Version */
+      readonly scope_version: number;
+      /** Session Id */
+      readonly session_id: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      readonly status: "new" | "ongoing" | "completed" | "limit";
+      /** Total */
+      readonly total: number;
+    };
+    /** LessonSubmission */
+    readonly LessonSubmission: {
+      /** Correction Of */
+      readonly correction_of?: string | null;
+      readonly response: components["schemas"]["LessonAnswer"];
+      /** Revision */
+      readonly revision: number;
+      /** Submission Id */
+      readonly submission_id: string;
+    };
+    /** LessonTask */
+    readonly LessonTask: {
+      /** English */
+      readonly english: string | null;
+      /** Exercise Id */
+      readonly exercise_id: string;
+      /** Generation Available */
+      readonly generation_available: boolean;
+      /** Help Available */
+      readonly help_available: boolean;
+      /** Options */
+      readonly options: readonly string[];
+      /** Page Id */
+      readonly page_id: string;
+      /** Printed Page */
+      readonly printed_page: number;
+      /** Puzzle */
+      readonly puzzle: boolean;
+      /** Question */
+      readonly question: string;
+      /** Reason Required */
+      readonly reason_required: boolean;
+      /** Simpler */
+      readonly simpler: boolean;
+      /** Translated */
+      readonly translated: boolean;
+    };
+    /** LessonView */
+    readonly LessonView: {
+      /** Assignment Id */
+      readonly assignment_id: string;
+      readonly balance: components["schemas"]["TimeBalance"];
+      /** Completed */
+      readonly completed: number;
+      readonly draft: components["schemas"]["LessonDraft"] | null;
+      readonly exercise: components["schemas"]["LessonTask"] | null;
+      /** Help Turn */
+      readonly help_turn: string | null;
+      readonly last_result: components["schemas"]["LessonOutcome"] | null;
+      /** Objective */
+      readonly objective: string;
+      /** Objective Id */
+      readonly objective_id: string;
+      /** Results */
+      readonly results: readonly components["schemas"]["LessonOutcome"][];
+      /**
+       * Save Progress
+       * @default true
+       */
+      readonly save_progress: boolean;
+      /** Save Reasoning */
+      readonly save_reasoning: boolean;
+      /** Scope Version */
+      readonly scope_version: number;
+      /** Session Id */
+      readonly session_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      readonly status: "active" | "summary" | "completed" | "limit";
+      /** Total */
+      readonly total: number;
+    };
     /**
      * LightRagConfigUpdate
      * @description Partial update for LightRAG query + indexing knobs (omitted fields kept).
@@ -17742,6 +18098,8 @@ export interface components {
     };
     /** ProcessingChoice */
     readonly ProcessingChoice: {
+      /** Approval Token */
+      readonly approval_token?: string | null;
       /** Enabled */
       readonly enabled: boolean;
       /** Provider */
@@ -17760,6 +18118,8 @@ export interface components {
     };
     /** ProcessingNotice */
     readonly ProcessingNotice: {
+      /** Approval Token */
+      readonly approval_token?: string | null;
       /** Categories */
       readonly categories: readonly string[];
       /**
@@ -19134,6 +19494,22 @@ export interface components {
        * @default #2563eb
        */
       readonly todo: string;
+    };
+    /** StripModel */
+    readonly StripModel: {
+      /** Left Parts */
+      readonly left_parts: number;
+      /** Left Shaded */
+      readonly left_shaded: number;
+      /** Right Parts */
+      readonly right_parts: number;
+      /** Right Shaded */
+      readonly right_shaded: number;
+      /**
+       * Wholes
+       * @enum {string}
+       */
+      readonly wholes: "equal" | "unknown";
     };
     /** SubagentMessageRequest */
     readonly SubagentMessageRequest: {
@@ -20854,6 +21230,7 @@ export type SchemaAssignmentSelection =
   components["schemas"]["AssignmentSelection"];
 export type SchemaAssignmentSummary =
   components["schemas"]["AssignmentSummary"];
+export type SchemaAttemptWork = components["schemas"]["AttemptWork"];
 export type SchemaAuditRequest = components["schemas"]["AuditRequest"];
 export type SchemaAuthStatusResponse =
   components["schemas"]["AuthStatusResponse"];
@@ -21147,6 +21524,15 @@ export type SchemaLearningCaptureUpdateRequest =
   components["schemas"]["LearningCaptureUpdateRequest"];
 export type SchemaLearningPageCustomization =
   components["schemas"]["LearningPageCustomization"];
+export type SchemaLessonAdvance = components["schemas"]["LessonAdvance"];
+export type SchemaLessonAnswer = components["schemas"]["LessonAnswer"];
+export type SchemaLessonDraft = components["schemas"]["LessonDraft"];
+export type SchemaLessonOutcome = components["schemas"]["LessonOutcome"];
+export type SchemaLessonStart = components["schemas"]["LessonStart"];
+export type SchemaLessonStatus = components["schemas"]["LessonStatus"];
+export type SchemaLessonSubmission = components["schemas"]["LessonSubmission"];
+export type SchemaLessonTask = components["schemas"]["LessonTask"];
+export type SchemaLessonView = components["schemas"]["LessonView"];
 export type SchemaLightRagConfigUpdate =
   components["schemas"]["LightRagConfigUpdate"];
 export type SchemaLightRagIndexingSelection =
@@ -21414,6 +21800,7 @@ export type SchemaSoulTemplateUpdateRequest =
 export type SchemaSoulUpdateBody = components["schemas"]["SoulUpdateBody"];
 export type SchemaStarterPrompt = components["schemas"]["StarterPrompt"];
 export type SchemaStatusColors = components["schemas"]["StatusColors"];
+export type SchemaStripModel = components["schemas"]["StripModel"];
 export type SchemaSubagentMessageRequest =
   components["schemas"]["SubagentMessageRequest"];
 export type SchemaSubagentSettingsPayload =
@@ -40248,6 +40635,80 @@ export interface operations {
       };
     };
   };
+  readonly list_lesson_statuses_api_school_assignments__assignment_id__sessions_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": readonly components["schemas"]["LessonStatus"][];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly start_lesson_api_school_assignments__assignment_id__sessions_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly assignment_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["LessonStart"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonView"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   readonly learning_balance_api_school_assignments__assignment_id__time_get: {
     readonly parameters: {
       readonly query: {
@@ -40272,6 +40733,150 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["TimeBalance"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly get_attempt_api_school_attempts__attempt_id__get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly attempt_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonOutcome"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly review_work_api_school_attempts__attempt_id__work_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly attempt_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AttemptWork"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly check_lesson_answer_api_school_exercises__exercise_id__attempts_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly exercise_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["LessonSubmission"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonOutcome"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly translate_exercise_api_school_exercises__exercise_id__translation_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly exercise_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonTask"];
         };
       };
       /** @description Validation Error */
@@ -40732,6 +41337,224 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["SchoolPage"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly get_lesson_api_school_sessions__session_id__get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly session_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonView"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly advance_lesson_api_school_sessions__session_id__advance_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly session_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["LessonAdvance"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonView"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly finish_lesson_api_school_sessions__session_id__complete_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly session_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonView"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly save_lesson_draft_api_school_sessions__session_id__draft_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly session_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["LessonDraft"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonDraft"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly get_exercise_api_school_sessions__session_id__exercise_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly session_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonTask"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly resume_lesson_api_school_sessions__session_id__resume_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly session_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LessonView"];
         };
       };
       /** @description Validation Error */

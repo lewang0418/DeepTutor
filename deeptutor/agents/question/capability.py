@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 import tempfile
 from typing import Any
@@ -29,7 +30,19 @@ from deeptutor.runtime.stream_bus import StreamBus
 class DeepQuestionCapability(TurnCapability):
     manifest = builtin_capability_manifest("deep_question")
 
+    def __init__(
+        self,
+        *,
+        reviewed_runner: Callable[[UnifiedContext, StreamBus], Awaitable[None]] | None = None,
+    ) -> None:
+        # A scoped catalog can supply a restricted generator without opening
+        # the general quiz workspace, history, tools or provider fallback chain.
+        self._reviewed_runner = reviewed_runner
+
     async def run(self, context: UnifiedContext, stream: StreamBus) -> None:
+        if self._reviewed_runner is not None:
+            await self._reviewed_runner(context, stream)
+            return
         from deeptutor.services.llm.config import get_llm_config
 
         llm_config = get_llm_config()

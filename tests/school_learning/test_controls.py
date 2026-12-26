@@ -103,6 +103,16 @@ def test_preferences_require_explicit_approval(family):
         assert not h.as_user("alex").get(path).json()["enabled"]
 
 
+def _enable_choice(notices, purpose):
+    row = next(item for item in notices if item["purpose"] == purpose)
+    return {
+        "provider": row["provider"],
+        "purpose": purpose,
+        "approval_token": row["approval_token"],
+        "enabled": True,
+    }
+
+
 def test_purpose_bound_dispatch_and_revocation(family, monkeypatch):
     from deeptutor.school_learning.security import providers
     from deeptutor.services.llm.config import LLMConfig
@@ -118,13 +128,8 @@ def test_purpose_bound_dispatch_and_revocation(family, monkeypatch):
     assert "fixture-secret" not in response.text
     rows = response.json()
     assert len(rows) == 6 and all(not row["enabled"] for row in rows)
-    assert (
-        h.as_user("alex")
-        .put(
-            path, json={"purpose": "translation", "enabled": True, "provider": "synthetic.invalid"}
-        )
-        .is_success
-    )
+    choice = _enable_choice(rows, "translation")
+    assert h.as_user("alex").put(path, json=choice).is_success
     calls = []
 
     def dispatch(purpose):
@@ -152,14 +157,7 @@ def test_purpose_bound_dispatch_and_revocation(family, monkeypatch):
             dispatch("translation")
     assert calls == [("translation", {"excerpt": "Laske kaksi puolikasta."})]
     monkeypatch.setattr(providers, "configured", lambda purpose: None)
-    assert (
-        h.as_user("alex")
-        .put(
-            path, json={"purpose": "translation", "enabled": True, "provider": "synthetic.invalid"}
-        )
-        .status_code
-        == 503
-    )
+    assert h.as_user("alex").put(path, json=choice).status_code == 503
 
 
 def test_processing_does_not_return_after_removing_and_restoring_the_right(family, monkeypatch):
@@ -173,7 +171,7 @@ def test_processing_does_not_return_after_removing_and_restoring_the_right(famil
     monkeypatch.setattr(providers, "configured", lambda purpose: config)
     path = f"/students/{h.ids['emma']}/processing"
     link = f"/admin/links/{h.ids['alex']}/{h.ids['emma']}"
-    choice = {"purpose": "recognition", "enabled": True, "provider": "synthetic.invalid"}
+    choice = _enable_choice(h.as_user("alex").get(path).json(), "recognition")
     assert h.as_user("alex").put(path, json=choice).is_success
     assert h.as_user("alex").get(path).json()[0]["enabled"]
     assert h.as_user("admin").put(link, json={"permissions": ["manage_learning_time"]}).is_success
@@ -224,3 +222,145 @@ def test_nonlocal_school_requests_require_tls(family):
             assert secure_transport(request) is (host != "192.0.2.21" or scheme in ("https", "wss"))
     result = family.as_user("alex").get("/students", headers={"sec-fetch-site": "cross-site"})
     assert result.status_code == 403 and "no-store" in result.headers["cache-control"]
+
+
+def test_processing_approval_matches_reviewed_config_account_and_last_decision(family, monkeypatch):
+    from dataclasses import replace
+
+    from deeptutor.school_learning.security import providers
+    from deeptutor.services.llm.config import LLMConfig
+
+    h = family
+    child = h.ids["emma"]
+    path = f"/students/{child}/processing"
+    original = LLMConfig(
+        model="private-model",
+        api_key="fixture-secret",
+        base_url="https://synthetic.invalid/private-path",
+    )
+    active = original
+    monkeypatch.setattr(providers, "configured", lambda purpose: active)
+    path_for_kim = f"/admin/links/{h.ids['kim']}/{child}"
+    assert (
+        h.as_user("admin")
+        .put(path_for_kim, json={"permissions": ["manage_external_processing"]})
+        .is_success
+    )
+    response = h.as_user("alex").get(path)
+    choice = _enable_choice(response.json(), "recognition")
+    assert len(choice["approval_token"]) == 64
+    for secret in ("fixture-secret", "private-model", "private-path", "effective_url"):
+        assert secret not in response.text
+    assert h.as_user("kim").put(path, json=choice).status_code == 409
+    client = h.as_user("alex")
+    assert client.put(f"/students/{h.ids['lee']}/processing", json=choice).status_code == 409
+    for changed in (
+        {"approval_token": None},
+        {"approval_token": "0" * 64},
+        {"purpose": "translation"},
+    ):
+        assert client.put(path, json={**choice, **changed}).status_code == 409
+    for active in (
+        replace(original, model="other"),
+        replace(original, effective_url="https://synthetic.invalid/other"),
+    ):
+        denied = client.put(path, json=choice)
+        assert denied.status_code == 409 and "other" not in denied.text
+        assert not client.get(path).json()[0]["enabled"]
+    active = original
+    current = _enable_choice(client.get(path).json(), "recognition")
+    assert client.put(path, json=current).is_success
+    # A stale attempt must leave another tab's current decision intact.
+    assert client.put(path, json=current).status_code == 409
+    for _ in range(2):
+        assert client.get(path).json()[0]["enabled"]
+        with database.transaction() as db:
+            assert providers.authorized_config(db, child, "recognition") == original
+    # Withdrawal must not resolve the provider, even after its settings disappear.
+    with monkeypatch.context() as offline:
+        offline.setattr(
+            providers, "configured", lambda purpose: pytest.fail("reference after stop")
+        )
+        assert client.put(
+            path, json={"purpose": "recognition", "provider": None, "enabled": False}
+        ).is_success
+    assert client.put(path, json=current).status_code == 409
+    assert not client.get(path).json()[0]["enabled"]
+
+
+@pytest.mark.parametrize("change", ["model", "offline", "destination"])
+def test_observed_config_change_never_reactivates_prior_consent(family, monkeypatch, change):
+    from dataclasses import replace
+
+    from deeptutor.school_learning.security import providers
+    from deeptutor.services.llm.config import LLMConfig
+
+    child = family.ids["emma"]
+    path = f"/students/{child}/processing"
+    client = family.as_user("alex")
+    original = LLMConfig(model="demo", api_key="test-key", base_url="https://synthetic.invalid/a")
+    active = original
+    monkeypatch.setattr(providers, "configured", lambda purpose: active)
+    choice = _enable_choice(client.get(path).json(), "recognition")
+    assert client.put(path, json=choice).is_success
+    if change == "model":
+        active = replace(original, model="changed")
+        with database.transaction() as db, pytest.raises(SchoolError):
+            providers.authorized_config(db, child, "recognition")
+    else:
+        active = (
+            None
+            if change == "offline"
+            else replace(original, effective_url="https://synthetic.invalid/b")
+        )
+        assert not client.get(path).json()[0]["enabled"]
+    active = original
+    assert not client.get(path).json()[0]["enabled"]
+    with database.transaction(write=False) as db, pytest.raises(SchoolError):
+        providers.authorized_config(db, child, "recognition")
+    assert client.put(path, json=_enable_choice(client.get(path).json(), "recognition")).is_success
+
+
+def test_settings_replacement_invalidates_only_related_notices(family, monkeypatch, tmp_path):
+    from deeptutor.multi_user import paths
+    from deeptutor.school_learning.security import providers
+    from deeptutor.services.llm.config import LLMConfig
+    from deeptutor.services.path_service import PathService
+
+    service = PathService(workspace_root=tmp_path / "synthetic")
+    monkeypatch.setattr(paths, "get_admin_path_service", lambda: service)
+    folder = service.get_settings_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    catalog = service.get_settings_file("model_catalog")
+    parsing = service.get_settings_file("document_parsing")
+    for file in (catalog, parsing):
+        file.write_text('{"provider":"synthetic"}')
+    client = family.as_user("alex")
+    child = family.ids["emma"]
+    path = f"/students/{child}/processing"
+    config = LLMConfig(model="demo", api_key="test-key", base_url="https://synthetic.invalid/a")
+    monkeypatch.setattr(providers, "configured", lambda purpose: config)
+    for purpose in ("recognition", "translation"):
+        assert client.put(path, json=_enable_choice(client.get(path).json(), purpose)).is_success
+    before = {f.name: f.stat().st_mtime_ns for f in folder.iterdir()}
+    for _ in range(2):
+        assert {r["purpose"] for r in client.get(path).json() if r["enabled"]} == {
+            "recognition",
+            "translation",
+        }
+        with database.transaction() as db:
+            assert providers.authorized_config(db, child, "recognition") == config
+    assert {f.name: f.stat().st_mtime_ns for f in folder.iterdir()} == before
+    service.get_settings_file("auth").write_text("{}")
+    assert sum(r["enabled"] for r in client.get(path).json()) == 2
+    # Model and path A can return between observations after a settings save.
+    for file in (parsing, catalog):
+        fresh = file.with_suffix(".new")
+        fresh.write_text(file.read_text())
+        fresh.replace(file)
+        with database.transaction() as db, pytest.raises(SchoolError):
+            providers.authorized_config(
+                db, child, "recognition" if file == parsing else "translation"
+            )
+        enabled = {r["purpose"] for r in client.get(path).json() if r["enabled"]}
+        assert enabled == ({"translation"} if file == parsing else set())

@@ -1,4 +1,5 @@
 import { initI18n } from '@/i18n/init'
+import { schoolLocale } from '@/features/school-learning/locale'
 import { categoryForPath } from '@/lib/navigation'
 import { expect, it } from 'vitest'
 import { mayLoadToday } from '@/features/school-learning/access'
@@ -49,4 +50,18 @@ it('provides both languages for every key in the school namespace', () => {
     ])
     for (const value of Object.values(resources)) expect(value).toMatch(/\S/)
   }
+})
+
+it('loads school dictionaries only for the school route and isolates portal languages', async () => {
+  const workspace = initI18n('en')
+  const original = workspace.language
+  expect(workspace.hasResourceBundle('fi', 'school-lessons')).toBe(false)
+  const student = schoolLocale(workspace, 'fi')
+  const adult = schoolLocale(workspace, 'en')
+  expect(student.getFixedT(null, 'school-lessons')('start')).toBe('Aloita')
+  expect(adult.getFixedT(null, 'school-lessons')('start')).toBe('Start')
+  await adult.changeLanguage('fi')
+  expect(adult.getFixedT(null, 'school-lessons')('start')).toBe('Aloita')
+  expect(workspace.language).toBe(original)
+  expect(workspace.hasResourceBundle('fi', 'school-lessons')).toBe(false)
 })

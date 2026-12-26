@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isApiError } from '@/shared/api/errors'
 import { Field } from '@/shared/ui/Field'
 import type { SchemaCollectionPolicy, SchemaProcessingNotice } from '@/contracts/generated/api'
 import { schoolSend } from '../api'
@@ -90,10 +91,15 @@ export function Providers({
         purpose: row.purpose,
         provider: row.provider,
         enabled: !row.enabled,
+        approval_token: row.enabled ? undefined : row.approval_token,
       })
       refresh()
-    } catch {
-      setState('error')
+    } catch (error) {
+      setState(
+        !row.enabled && isApiError(error) && (error.status === 409 || error.status === 503)
+          ? 'processingChanged'
+          : 'error'
+      )
     }
   }
   return (
@@ -112,7 +118,11 @@ export function Providers({
             <button
               type="button"
               className="school-action"
-              disabled={!row.provider || state === 'saving'}
+              disabled={
+                state === 'saving' ||
+                (!row.enabled &&
+                  (!row.provider || !row.approval_token || state === 'processingChanged'))
+              }
               onClick={() => void change(row)}
             >
               {label(row.enabled ? 'stop' : 'allow')}{' '}
@@ -121,7 +131,16 @@ export function Providers({
           </li>
         ))}
       </ul>
-      <p role={state === 'error' ? 'alert' : 'status'}>{state && label(state)}</p>
+      {state === 'processingChanged' ? (
+        <div role="alert">
+          {label('processingChanged')}{' '}
+          <button type="button" className="school-action" onClick={refresh}>
+            {label('refreshProcessing')}
+          </button>
+        </div>
+      ) : (
+        <p role={state === 'error' ? 'alert' : 'status'}>{state && label(state)}</p>
+      )}
     </>
   )
 }

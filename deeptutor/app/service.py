@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
+from contextvars import ContextVar
 import hashlib
 import json
 import time
@@ -16,6 +17,20 @@ from deeptutor.services.session.turn_runtime import TurnRuntimeManager
 from deeptutor.services.workspace.activity import workspace_writer
 
 from .contracts import TurnRequest
+
+# Private school streams recheck the authenticated transport at every delivery.
+# A CLI/SDK caller cannot opt into this access with a payload field.
+school_identity: ContextVar[Callable[[], str] | None] = ContextVar("school_identity", default=None)
+
+
+def _school_gateway(coordinator: RuntimeCoordinator) -> Any:
+    from deeptutor.modules import catalog
+
+    if not catalog.module_enabled("school-learning"):
+        raise RuntimeError("SCHOOL_TURN_UNAVAILABLE")
+    from deeptutor.school_learning.lessons.turns import LessonTurns
+
+    return LessonTurns(coordinator, school_identity.get())
 
 
 class TurnApplicationService:
@@ -113,6 +128,11 @@ class TurnApplicationService:
         request = (
             payload if isinstance(payload, TurnRequest) else TurnRequest.model_validate(payload)
         )
+        # Do not reserve a general chat message, workspace or transcript for private work.
+        if "school_exercise" in request.config or (request.session_id or "").startswith(
+            "school-session-"
+        ):
+            return await _school_gateway(self.coordinator).start(request)
         payload = request.to_payload()
         from deeptutor.services.workspace.context import get_workspace_scope, workspace_context
 
@@ -283,6 +303,10 @@ class TurnApplicationService:
         turn_id: str,
         after_seq: int = 0,
     ) -> AsyncIterator[dict[str, Any]]:
+        if turn_id.startswith("school-turn-"):
+            async for event in _school_gateway(self.coordinator).subscribe(turn_id, after_seq):
+                yield event
+            return
         store, _runtime = self._resolve()
         if await store.get_turn(turn_id) is None:
             return
@@ -419,6 +443,8 @@ class TurnApplicationService:
             yield event
 
     async def check_active_turn(self, session_id: str) -> dict[str, Any] | None:
+        if session_id.startswith("school-session-"):
+            return _school_gateway(self.coordinator).active(session_id)
         store, _runtime = self._resolve()
         turn = await store.get_active_turn(session_id)
         if turn is None:

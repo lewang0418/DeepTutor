@@ -16,11 +16,13 @@ import { initI18n } from '@/i18n/init'
 import { SourceViewer } from '@/features/school-learning/assignments/SourceViewer'
 import { useLearningTime } from '@/features/school-learning/assignments/useLearningTime'
 import { en, fi } from '@/features/school-learning/assignments/messages'
+import * as lessons from '@/features/school-learning/lessons/messages'
 
 beforeEach(() => {
   const i18n = initI18n('en')
   i18n.addResourceBundle('en', 'school-assignments', en, true, true)
   i18n.addResourceBundle('fi', 'school-assignments', fi, true, true)
+  i18n.addResourceBundle('fi', 'school-lessons', lessons.fi)
   Object.defineProperties(URL, {
     createObjectURL: { value: vi.fn(() => 'blob:permitted'), configurable: true },
     revokeObjectURL: { value: vi.fn(), configurable: true },
@@ -336,10 +338,30 @@ const assignment: SchemaAssignmentSummary = {
   references: draft.references,
 }
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+
+function serveAssignment(detail: SchemaAssignmentSummary) {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async url => {
+    if (String(url).includes('/sessions')) {
+      return Response.json([
+        {
+          objective_id: 'o',
+          objective: detail.objectives[0].goal,
+          status: 'new',
+          session_id: null,
+          completed: 0,
+          total: 6,
+          scope_version: 1,
+          can_continue: false,
+        },
+      ])
+    }
+    return Response.json(detail)
+  })
+}
+
 it('keeps Finnish goals, local dates and the authorised list filter on return', async () => {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-    new Response(JSON.stringify({ ...assignment, balance: { ...balance, remaining_seconds: 540 } }))
-  )
+  serveAssignment({ ...assignment, balance: { ...balance, remaining_seconds: 540 } })
   render(
     <TodayAssignments
       assignments={[
@@ -352,6 +374,7 @@ it('keeps Finnish goals, local dates and the authorised list filter on return', 
   fireEvent.change(screen.getByLabelText(fi.filter), { target: { value: 'overdue' } })
   expect(screen.queryByText('Toinen kirja')).toBeNull()
   expect(screen.getByText(library.goals[0].goal)).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Aloita' })).toBeVisible()
   expect(screen.getByText(/Osaamistavoite · 3/)).toBeInTheDocument()
   expect(screen.getByText(/15 min päivässä · Rajattu lisäaika/)).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: fi.details }))
@@ -363,7 +386,7 @@ it('keeps Finnish goals, local dates and the authorised list filter on return', 
 })
 
 it('removes old details when an authoritative refresh stops listing a task', async () => {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify(assignment)))
+  serveAssignment(assignment)
   const page = render(<TodayAssignments assignments={[assignment]} />)
   fireEvent.click(screen.getByRole('button', { name: fi.details }))
   expect(await screen.findByText(fi.boundary)).toBeInTheDocument()

@@ -41,10 +41,31 @@ def _clean_answers(value: Any) -> list[dict[str, Any]] | None:
     return cleaned or None
 
 
+def _school_student(ws: WebSocket) -> str:
+    """Recheck a school socket before every protected dispatch, result and replay."""
+    from deeptutor.api.routers.auth import _COOKIE_NAME, AUTH_ENABLED, decode_token
+    from deeptutor.api.routers.school_learning.dependencies import school_user, secure_transport
+    from deeptutor.multi_user.context import get_current_user_or_none
+
+    if (
+        not AUTH_ENABLED
+        or not secure_transport(ws)
+        or ws.headers.get("sec-fetch-site") == "cross-site"
+    ):
+        raise RuntimeError("SCHOOL_TURN_UNAVAILABLE")
+    token = ws.query_params.get("token") or ws.cookies.get(_COOKIE_NAME)
+    payload = school_user(ws, decode_token(token) if token else None)
+    current = get_current_user_or_none()
+    if current is None or current.id != payload.user_id:
+        raise RuntimeError("SCHOOL_TURN_UNAVAILABLE")
+    return current.id
+
+
 @router.websocket("/ws")
 async def unified_websocket(ws: WebSocket) -> None:
     from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
     from deeptutor.app.container import get_application_container
+    from deeptutor.app.service import school_identity
     from deeptutor.multi_user.context import reset_current_user
 
     user_token = await ws_require_auth(ws)
@@ -177,6 +198,7 @@ async def unified_websocket(ws: WebSocket) -> None:
         await stop_subscription(key)
         subscription_tasks[key] = asyncio.create_task(_forward())
 
+    identity_token = school_identity.set(lambda: _school_student(ws))
     try:
         while not closed:
             raw = await ws.receive_text()
@@ -392,5 +414,6 @@ async def unified_websocket(ws: WebSocket) -> None:
         closed = True
         for key in list(subscription_tasks):
             await stop_subscription(key)
+        school_identity.reset(identity_token)
         if user_token is not None:
             reset_current_user(user_token)

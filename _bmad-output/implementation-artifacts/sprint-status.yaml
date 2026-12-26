@@ -1,5 +1,5 @@
 # generated: 2026-12-26T14:20:54+02:00
-# last_updated: 2026-12-26T22:55:09+02:00
+# last_updated: 2026-12-26T23:27:55+02:00
 # project: DeepTutor
 # project_key: NOKEY
 # tracking_system: file-system
@@ -36,7 +36,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-12-26T14:20:54+02:00'
-last_updated: '2026-12-26T22:55:09+02:00'
+last_updated: '2026-12-26T23:27:55+02:00'
 project: DeepTutor
 project_key: NOKEY
 tracking_system: file-system
@@ -86,18 +86,18 @@ development_status:
   epic-3-retrospective: optional
 
   # Epic 4 — Independent Interactive Learning
-  epic-4: backlog
-  4-1-start-one-assigned-exercise-from-today: backlog
-  4-2-submit-a-typed-or-selected-answer-and-see-the-result: backlog
-  4-3-save-work-automatically-and-return-to-the-same-question: backlog
-  4-4-check-the-original-textbook-while-answering: backlog
-  4-5-read-english-alongside-the-finnish-question: backlog
-  4-6-write-or-draw-mathematical-reasoning: backlog
-  4-7-receive-a-checked-grade-4-exercise-from-assigned-pages: backlog
-  4-8-explain-a-comparison-and-spot-a-mathematical-mistake: backlog
-  4-9-read-a-safe-explanation-in-the-exercise: backlog
-  4-10-recover-one-confirmed-result-after-a-lost-connection: backlog
-  4-11-finish-an-independent-lesson-and-see-what-comes-next: backlog
+  epic-4: done
+  4-1-start-one-assigned-exercise-from-today: done
+  4-2-submit-a-typed-or-selected-answer-and-see-the-result: done
+  4-3-save-work-automatically-and-return-to-the-same-question: done
+  4-4-check-the-original-textbook-while-answering: done
+  4-5-read-english-alongside-the-finnish-question: done
+  4-6-write-or-draw-mathematical-reasoning: done
+  4-7-receive-a-checked-grade-4-exercise-from-assigned-pages: done
+  4-8-explain-a-comparison-and-spot-a-mathematical-mistake: done
+  4-9-read-a-safe-explanation-in-the-exercise: done
+  4-10-recover-one-confirmed-result-after-a-lost-connection: done
+  4-11-finish-an-independent-lesson-and-see-what-comes-next: done
   epic-4-retrospective: optional
 
   # Epic 5 — Adaptive Teaching and Mistake Recovery
