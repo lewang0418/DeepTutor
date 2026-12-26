@@ -96,6 +96,75 @@ test('reject a linked dependency directory before npm can replace shared files',
   assert.throws(() => execFileSync(setup, [root], { stdio: 'pipe' }), /found a symlink/)
 })
 
+test('Overview and Kanban show BMAD template criteria and preserve existing lists', async t => {
+  const root = project(t, 'Story details')
+  execFileSync(setup, [root])
+  const file = join(root, '_bmad-output/planning-artifacts/epics.md')
+  const markdown = `## Epic 1: Learning
+
+### Story 1.1: Read a book in the family workspace
+
+As a learner,
+I want to open a book,
+So that I can read.
+
+**Acceptance Criteria:**
+
+**Given** a book
+**When** I open it
+**Then** I see page one
+**And** I can turn the page
+
+**Given** a bookmark
+**Then** I see the saved page
+
+_References — FR01_
+
+### Integration checks
+**Then** exclude this line
+
+### Story 1.10: Close a book
+
+As the reader,
+I want to save my place.
+
+**Acceptance Criteria:**
+- **Given** an open book
+- **Then** the current page is saved
+
+## Epic 2: Practice
+
+### Story 2.1: Start a quiz
+`.replaceAll('\n', '\r\n')
+  writeFileSync(file, markdown)
+  writeFileSync(
+    join(root, '_bmad-output/implementation-artifacts/sprint-status.yaml'),
+    'development_status:\n  epic-1: in-progress\n  1-1-read: review\n  1-10-close: done\n'
+  )
+  const { artifactDetails } = await start(t, root)
+  for (const epics of [artifactDetails.epics.list, artifactDetails.sprintStatus.epics]) {
+    const [readBook, closeBook] = epics[0].stories
+    assert.deepEqual(readBook.acceptanceCriteria, [
+      { type: 'Given', text: 'a book' },
+      { type: 'When', text: 'I open it' },
+      { type: 'Then', text: 'I see page one' },
+      { type: 'And', text: 'I can turn the page' },
+      { type: 'Given', text: 'a bookmark' },
+      { type: 'Then', text: 'I see the saved page' },
+    ])
+    assert.equal(readBook.userStory, 'As a learner, I want to open a book, So that I can read.')
+    assert.equal(readBook.status, 'review')
+    assert.deepEqual(closeBook.acceptanceCriteria, [
+      { type: 'Given', text: 'an open book' },
+      { type: 'Then', text: 'the current page is saved' },
+    ])
+    assert.equal(closeBook.status, 'done')
+    assert.equal(closeBook.userStory, 'As the reader, I want to save my place.')
+    assert.equal(epics[1].stories[0].acceptanceCriteria, null)
+  }
+  assert.equal(read(file), markdown)
+})
+
 test('fresh install, rerun and clone restore preserve user files and isolate dashboards', async t => {
   const first = project(t, 'Project A')
   const second = project(t, 'Project B')
