@@ -445,9 +445,16 @@ async def test_unavailable_provider_does_not_prevent_verified_local_methods(scen
     _compare(scenario)
     scenario.approved.add("tutoring")
     scenario.next_output.append('{"cue":"diagram","left":-2,"printed_page":43,"revision":0}')
-    failure = await _events(scenario, await _start(scenario, "explain"))
+    turn_id = await _start(scenario, "explain")
+    failure = await _events(scenario, turn_id)
     assert failure[-1]["metadata"]["status"] == "failed"
-    assert "-2" not in repr(failure)
+    for event in failure:
+        # Both server-issued IDs can legitimately begin with a 2 after the hyphen.
+        assert event["session_id"] == scenario.view.session_id
+        assert event["turn_id"] == turn_id
+        assert "-2" not in repr(
+            {k: v for k, v in event.items() if k not in {"session_id", "turn_id"}}
+        )
     scenario.approved.clear()
     local = await _events(scenario, await _start(scenario, "steps", "local"))
     assert "Laske" in local[1]["content"] and len(scenario.model_calls) == 1
