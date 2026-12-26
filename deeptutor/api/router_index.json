@@ -1,5 +1,5 @@
 {
-  "fingerprint": "5f8ffa73cb14c866ac544ef1df52ad689de2f006ec443b293ac6d78d6e1cb5f9",
+  "fingerprint": "376f9d555a5030dcf743d0a675bb6d20ad0acc9adb755707bd019f540aa1755f",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3531,6 +3531,16 @@
         "kind": "http",
         "methods": [
           "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.school_learning:router": [
+      {
+        "path": "/me/today",
+        "name": "school_today",
+        "kind": "http",
+        "methods": [
+          "GET"
         ]
       }
     ],

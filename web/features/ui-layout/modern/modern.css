@@ -694,6 +694,7 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
   border-radius: var(--dt-radius-sm); font-size: 14px; font-weight: 500; color: var(--foreground);
   transition: background-color 120ms, color 120ms;
 }
+.dt-page-bar[data-school] .dt-crumb.is-feature { min-height: 44px; }
 .dt-crumb.is-feature { background: rgb(var(--dt-ink) / 0.05); }
 .dt-crumb.is-feature:hover, .dt-crumb.is-feature[aria-expanded="true"] { background: rgb(var(--dt-ink) / 0.085); }
 .dt-crumb.is-instance { gap: 6px; padding: 0 6px 0 8px; font-weight: 450; }

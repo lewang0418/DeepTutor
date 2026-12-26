@@ -1,5 +1,7 @@
 "use client";
 
+import { SchoolLink } from "@/features/school-learning/SchoolLink";
+
 import { browserStorage } from "@/shared/storage";
 
 /**
@@ -210,6 +212,7 @@ export function SidebarNav({
   if (collapsed) {
     return (
       <nav className="mt-1 flex w-full flex-col items-center gap-1 px-1.5">
+        <SchoolLink collapsed />
         {resolved.visible.map((href) => (
           <RailRow
             key={href}
@@ -407,6 +410,7 @@ export function SidebarNav({
 
   return (
     <nav className="px-2 pt-1">
+      <SchoolLink collapsed={false} />
       <div className="space-y-px">
         {resolved.visible.map((href) => (
           <Fragment key={href}>{renderRow(href, visibleDrag, false)}</Fragment>

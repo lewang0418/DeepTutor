@@ -13,14 +13,34 @@ export function initI18n(language?: unknown) {
   if (_initialized) return i18n;
 
   const resources: Resource = {
-    en: { app: enApp },
+    en: {
+      app: enApp,
+      school: {
+        title: "School Learning",
+        today: "Today",
+        empty: "You have no assignments yet.",
+        language: "Suomi",
+        loading: "Loading…",
+        unavailable: "School Learning is unavailable.",
+      },
+    },
+    fi: {
+      school: {
+        title: "Koulutehtävät",
+        today: "Tänään",
+        empty: "Sinulla ei ole vielä tehtäviä.",
+        language: "English",
+        loading: "Ladataan…",
+        unavailable: "Koulutehtävät eivät ole käytettävissä.",
+      },
+    },
   };
 
   i18n.use(initReactI18next).init({
     resources,
     lng: normalizeLanguage(language),
     fallbackLng: "en",
-    // Use a single default namespace to keep lookups simple.
+    // The school namespace supports Finnish without changing the workspace locale.
     // We intentionally keep keySeparator disabled so keys like "Generating..." remain valid.
     // nsSeparator too: keys like "Query:" or "http://localhost:8080" would otherwise split as ns:key.
     defaultNS: "app",

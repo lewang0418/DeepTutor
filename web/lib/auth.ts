@@ -37,7 +37,7 @@ export interface AuthStatus {
 }
 
 const AUTH_STATUS_CACHE_MS = 5_000;
-const AUTH_BOUNDARY_KEY = "deeptutor.authBoundary";
+export const AUTH_BOUNDARY_KEY = "deeptutor.authBoundary";
 let authGeneration = 0;
 let boundaryListenerInstalled = false;
 let authStatusRequest: Promise<AuthStatus | null> | null = null;

@@ -1,5 +1,7 @@
 "use client";
 
+import { SchoolLink } from "@/features/school-learning/SchoolLink";
+
 import { navigateTask } from "@/lib/workspace-scope";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -336,6 +338,7 @@ export function SidebarShell({
         )}
 
         {homeSlot ? homeSlot(true) : <CategoryTabs nav={categoryNav} collapsed />}
+        {!homeSlot && <SchoolLink collapsed />}
         <div className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain">
           {bodySlot ? bodySlot(true) : <CategoryBody nav={categoryNav} collapsed sessions={null} />}
         </div>
@@ -426,6 +429,7 @@ export function SidebarShell({
       )}
 
       {homeSlot ? homeSlot(false) : <CategoryTabs nav={categoryNav} collapsed={false} />}
+      {!homeSlot && <SchoolLink collapsed={false} />}
 
       {/* Partner previews stay visible while their conversation list scrolls. */}
       <div

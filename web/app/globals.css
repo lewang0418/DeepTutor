@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Keep the larger student targets local to the school workspace. */
+[data-desktop-shell][data-school] [data-desktop-sidebar] :is(a, button, select, input, .dt-record-type-filter),
+[data-desktop-shell][data-school] .dt-page-bar :is(a, button),
+[data-desktop-shell][data-school] [data-mobile-header] a {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+[data-desktop-shell][data-school] [data-desktop-sidebar] a:has(+ button[data-no-drag]) {
+  margin-right: 48px;
+  padding-right: 0;
+}
+
 /* Feature-page standards. Queries measure usable content after the sidebar
    and gutters, so the same cards behave consistently in both route groups. */
 .dt-page-container {

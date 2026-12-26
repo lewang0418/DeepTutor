@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "school-learning",
+  "distribution": "deeptutor-school-learning",
+  "requires": ["server", "knowledge", "parsing", "questions", "mastery"],
+  "optional": ["reading", "books", "visualize", "providers"],
+  "paths": ["deeptutor/school_learning", "deeptutor/api/routers/school_learning"],
+  "capabilities": {},
+  "loops": {},
+  "tools": {},
+  "routes": [
+    {
+      "reference": "deeptutor.api.routers.school_learning:router",
+      "options": {"prefix": "/api/school", "tags": ["school-learning"]},
+      "auth": "authenticated",
+      "order": 696
+    }
+  ],
+  "commands": [],
+  "navigation": ["/school"],
+  "services": [],
+  "requirements": [],
+  "executables": []
+}

@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react'
+import { BookOpen, CalendarDays } from 'lucide-react'
 import { Columns3, LayoutGrid, MessageCircle, PenLine, Plus, type LucideIcon } from 'lucide-react'
 import {
   HomeShelfIcon,
@@ -47,8 +47,10 @@ export function pageSections({
   zh,
   allowedSurfaces,
   isAvailable,
+  schoolTitle,
 }: {
   t: (key: string) => string
+  schoolTitle?: string
   zh: boolean
   allowedSurfaces: readonly string[] | null
   isAvailable: ((name: string) => boolean) | null
@@ -78,6 +80,7 @@ export function pageSections({
       pages: [
         { href: '/learning/new', label: t('navigation.createLearning'), icon: Plus },
         { href: '/learning', label: t('navigation.allLearning'), icon: LayoutGrid },
+        ...(schoolTitle ? [{ href: '/school', label: schoolTitle, icon: BookOpen }] : []),
         ...LEARNING_SURFACES.filter(surface => surfaceAllowed(surface.kind)).map(surface => ({
           href: surface.href,
           label: t(surface.title),

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { apiFetch, apiUrl } from '@/lib/api'
 
 export interface ModuleStatus {
@@ -34,22 +34,36 @@ function readModules() {
   return pending
 }
 
+// A retry in one consumer must also recover the other mounted gates.
+const subscribers = new Set<() => void>()
+function reload() {
+  pending = null
+  subscribers.forEach(refresh => refresh())
+}
+
 export function useModules() {
   const [modules, setModules] = useState<ModuleStatus[] | null>(null)
   const [error, setError] = useState(false)
   const [revision, setRevision] = useState(0)
-  const reload = useCallback(() => {
-    pending = null
-    setError(false)
-    setRevision(value => value + 1)
+  useEffect(() => {
+    const refresh = () => setRevision(value => value + 1)
+    subscribers.add(refresh)
+    window.addEventListener('focus', reload)
+    return () => {
+      subscribers.delete(refresh)
+      if (!subscribers.size) window.removeEventListener('focus', reload)
+    }
   }, [])
   useEffect(() => {
     let active = true
     void readModules()
-      .then(result => { if (active) setModules(result) })
+      .then(result => {
+        if (!active) return
+        setModules(result)
+        setError(false)
+      })
       .catch(() => { if (active) setError(true) })
-    window.addEventListener('focus', reload)
-    return () => { active = false; window.removeEventListener('focus', reload) }
-  }, [revision, reload])
+    return () => { active = false }
+  }, [revision])
   return { modules, error, reload, available: (path: string) => modules !== null && moduleRouteAvailable(path, modules) }
 }

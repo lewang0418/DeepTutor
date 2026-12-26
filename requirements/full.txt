@@ -13,6 +13,7 @@
 -r modules/questions.txt
 -r modules/reading.txt
 -r modules/research.txt
+-r modules/school-learning.txt
 -r modules/server.txt
 -r modules/solve.txt
 -r modules/video-lesson.txt

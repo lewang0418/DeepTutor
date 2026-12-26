@@ -530,6 +530,7 @@
     "/api/reading/workspaces/{workspace_id}/sessions/{session_id}",
     "/api/reading/workspaces/{workspace_id}/sessions/{session_id}/links",
     "/api/reading/workspaces/{workspace_id}/sessions/{session_id}/links/{target_session_id}",
+    "/api/school/me/today",
     "/api/sessions",
     "/api/sessions/capabilities",
     "/api/sessions/recycle-bin",

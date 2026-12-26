@@ -1,6 +1,7 @@
 import { PageCustomizationProvider } from "@/context/PageCustomizationContext";
 import CalendarRuntime from "@/features/calendar/components/CalendarRuntime";
 import TaskBoardRuntime from "@/components/tasks/TaskBoardRuntime";
+import { SchoolAccess } from "@/features/school-learning/SchoolAccess";
 import WorkspaceSidebar from "@/components/sidebar/WorkspaceSidebar";
 import AppShell from "@/components/layout/AppShell";
 import { LayoutPageBar } from "@/features/ui-layout/slots";
@@ -29,9 +30,11 @@ export default function WorkspaceLayout({
             /chat → /chat/<id>, which remounts the page. The open document
             must not die with it. */}
               <ReadingProvider>
+                <SchoolAccess>
                   <AppShell sidebar={<WorkspaceSidebar />} pageBar={<LayoutPageBar />}>
                     <CapabilityGate>{children}</CapabilityGate>
                   </AppShell>
+                </SchoolAccess>
               </ReadingProvider>
             </ChatRuntimeProvider>
           </TaskBoardRuntime>

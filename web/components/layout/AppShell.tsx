@@ -61,6 +61,7 @@ interface AppShellProps {
 export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }: AppShellProps) {
   const { t } = useTranslation();
   const pathname = usePathname();
+  const schoolRoute = pathname === "/school" || pathname.startsWith("/school/");
   const { isMobile } = useDevice();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -88,7 +89,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
     <SidebarDrawerContext.Provider value={{ close }}>
       {/* dvh, not vh: iOS Safari's 100vh includes the retracted address bar, so
           a vh-sized shell pushes the composer under it. */}
-      <div data-desktop-shell className="flex h-dvh overflow-hidden">
+      <div data-desktop-shell data-school={schoolRoute || undefined} className="flex h-dvh overflow-hidden">
         {drawerOpen ? (
           <div
             onClick={close}
@@ -115,13 +116,13 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
           data-desktop-main
           className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--background)]"
         >
-          <div className="flex h-11 shrink-0 items-center gap-1 border-b border-[var(--border)] px-2 md:hidden">
+          <div data-mobile-header className="flex h-11 shrink-0 items-center gap-1 border-b border-[var(--border)] px-2 md:hidden">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={t("Open navigation")}
               aria-expanded={drawerOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/55 hover:text-[var(--foreground)]"
+              className={`inline-flex ${schoolRoute ? "h-11 w-11" : "h-9 w-9"} items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/55 hover:text-[var(--foreground)]`}
             >
               <Menu size={18} strokeWidth={1.7} />
             </button>
@@ -155,7 +156,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
             </div>
           </PageChromeProvider>
         </main>
-        <ModelGoPromoCard />
+        {!schoolRoute && <ModelGoPromoCard />}
       </div>
     </SidebarDrawerContext.Provider>
   );

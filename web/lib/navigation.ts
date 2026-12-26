@@ -16,11 +16,7 @@ const under = (pathname: string, root: string) => pathname === root || pathname.
 export function categoryForPath(pathname: string): NavigationCategory {
   if (under(pathname, '/partners')) return 'partners'
   if (PERSONALIZATION_ROOTS.some(root => under(pathname, root))) return 'personalization'
-  if (
-    pathname === '/learning' ||
-    pathname.startsWith('/learning/')
-  )
-    return 'learning'
+  if (under(pathname, '/learning') || under(pathname, '/school')) return 'learning'
   if (['/space', '/notebooks', '/knowledge-bases'].some(root => under(pathname, root)))
     return 'resources'
   return 'home'

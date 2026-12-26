@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
+import { useSchoolAccess } from '@/features/school-learning/SchoolAccess'
 import { useAuthStatus } from '@/hooks/useAuthStatus'
 import { useDevice } from '@/hooks/useDevice'
 import { useCapabilityFilter } from '@/features/capabilities/useCapabilityCatalog'
@@ -13,7 +14,10 @@ function useShelves() {
   const { t, i18n } = useTranslation()
   const { learningPolicy } = useAuthStatus()
   const isAvailable = useCapabilityFilter()
+  const school = useSchoolAccess()
+  const { t: schoolText } = useTranslation('school')
   return pageSections({
+    schoolTitle: school === 'ready' ? schoolText('title') : undefined,
     t,
     zh: (i18n?.language ?? '').startsWith('zh'),
     allowedSurfaces: learningPolicy?.allowedSurfaces ?? null,
@@ -58,7 +62,12 @@ export function PageBar() {
   // it locates it, and the page keeps its own title and meta.
   const exact = located.page.href === pathname
   return (
-    <nav aria-label={t('navigation.location')} className="dt-page-bar" data-exact={exact || undefined}>
+    <nav
+      aria-label={t('navigation.location')}
+      className="dt-page-bar"
+      data-exact={exact || undefined}
+      data-school={located.page.href === '/school' || undefined}
+    >
       <FeatureCrumb section={located.section} page={located.page} />
       <div ref={instanceRef} className="dt-page-bar-instance" />
       {exact && <div ref={metaRef} className="dt-page-bar-meta" />}
