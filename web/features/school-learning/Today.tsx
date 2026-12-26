@@ -1,27 +1,13 @@
 'use client'
 
+import { PrivacyNotice } from './student/PrivacyNotice'
 import { BookOpenCheck } from 'lucide-react'
-import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSchoolAccess } from './SchoolAccess'
 
-export function Today({ landing = false }: { landing?: boolean }) {
-  const access = useSchoolAccess()
-  const router = useRouter()
+export function Today() {
   const [language, setLanguage] = useState<'fi' | 'en'>('fi')
   const { t: schoolText } = useTranslation('school', { lng: language })
-  useEffect(() => {
-    if (landing && access === 'ready') router.replace('/school/today')
-  }, [access, landing, router])
-
-  if (access !== 'ready' || landing) {
-    return (
-      <p role="status" lang={language} className="p-6">
-        {schoolText(access === 'unavailable' ? 'unavailable' : 'loading')}
-      </p>
-    )
-  }
   const english = language === 'en'
   return (
     <section lang={language} className="h-full overflow-auto bg-background text-foreground">
@@ -43,6 +29,7 @@ export function Today({ landing = false }: { landing?: boolean }) {
           </span>
           <p className="text-xl font-medium">{schoolText('empty')}</p>
         </div>
+        <PrivacyNotice language={language} />
       </div>
     </section>
   )

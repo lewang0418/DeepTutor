@@ -1,0 +1,88 @@
+'use client'
+
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import type {
+  SchemaSchoolChild,
+  SchemaSchoolPreferences,
+  SchemaCollectionPolicy,
+  SchemaProcessingNotice,
+} from '@/contracts/generated/api'
+import { Resource } from './Resource'
+import { DailyTime, Preferences, Proposal } from './Preferences'
+import { StudentData } from './StudentData'
+import { Collection, Providers } from './Privacy'
+
+export function Profile({ studentId }: { studentId: string }) {
+  const { t: label } = useTranslation('school-family')
+  const path = '/students/' + encodeURIComponent(studentId)
+  return (
+    <div className="mx-auto max-w-3xl space-y-5 p-4 md:p-8">
+      <Link
+        href="/school/parent"
+        prefetch={false}
+        className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft size={16} aria-hidden />
+        {label('children')}
+      </Link>
+      <Resource<SchemaSchoolChild> path={path}>
+        {(student, refreshChild) => {
+          const can = (right: string) => student.permissions.includes(right)
+          return (
+            <>
+              <h1 className="break-all text-3xl font-semibold tracking-tight">{student.name}</h1>
+              {can('manage_learning_profile') && (
+                <Resource<SchemaSchoolPreferences> path={path + '/preferences'}>
+                  {(preferences, refresh) => (
+                    <>
+                      <Preferences
+                        value={preferences}
+                        path={path}
+                        canSetTime={can('manage_learning_time')}
+                      />
+                      <Proposal path={path} refresh={refresh} />
+                    </>
+                  )}
+                </Resource>
+              )}
+              {can('manage_learning_time') && !can('manage_learning_profile') && (
+                <DailyTime path={path} />
+              )}
+              {can('manage_data_retention') && (
+                <details className="school-card">
+                  <summary className="cursor-pointer font-semibold">{label('collection')}</summary>
+                  <Resource<SchemaCollectionPolicy> path={path + '/controls'}>
+                    {settings => <Collection value={settings} path={path} />}
+                  </Resource>
+                </details>
+              )}
+              {can('manage_external_processing') && (
+                <details className="school-card">
+                  <summary className="cursor-pointer font-semibold">{label('processing')}</summary>
+                  <Resource<SchemaProcessingNotice[]> path={path + '/processing'}>
+                    {(notices, refresh) => (
+                      <Providers notices={notices} path={path} refresh={refresh} />
+                    )}
+                  </Resource>
+                </details>
+              )}
+              {can('manage_student_data') && (
+                <StudentData path={path} name={student.name} refresh={refreshChild} />
+              )}
+              <details className="school-card">
+                <summary className="cursor-pointer font-semibold">{label('accessOnly')}</summary>
+                <ul className="list-inside list-disc">
+                  {student.permissions.map(permission => (
+                    <li key={permission}>{label(permission)}</li>
+                  ))}
+                </ul>
+              </details>
+            </>
+          )
+        }}
+      </Resource>
+    </div>
+  )
+}

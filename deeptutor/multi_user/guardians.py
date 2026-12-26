@@ -96,13 +96,15 @@ def authorize_guardian(
     guardian_user_id: str,
     learner_user_id: str,
     permissions: set[str] | frozenset[str] | list[str],
+    *,
+    link_only: bool = False,
 ) -> dict[str, Any]:
     _require_ordinary_user(guardian_user_id, "guardian")
     _require_ordinary_user(learner_user_id, "learner")
     if guardian_user_id == learner_user_id:
         raise ValueError("A user cannot guard their own account.")
     allowed = sorted({item for item in permissions if item in GUARDIAN_PERMISSIONS})
-    if not allowed:
+    if not allowed and not (link_only and not permissions):
         raise ValueError("At least one guardian permission is required.")
 
     with _GUARDIANS_WRITE_LOCK:
@@ -134,6 +136,24 @@ def authorize_guardian(
         records.append(record)
         _write_records(records)
     return deepcopy(record)
+
+
+def update_guardian_permissions(
+    relationship_id: str, permissions: set[str], *, expected: set[str]
+) -> None:
+    """Compare and replace only a live link. An empty set grants no host operations."""
+    if not permissions <= GUARDIAN_PERMISSIONS:
+        raise ValueError("Unknown guardian permission")
+    with _GUARDIANS_WRITE_LOCK:
+        records = _load_records()
+        for row in records:
+            if row["id"] == relationship_id and row["revoked_at"] is None:
+                if set(row["permissions"]) != expected:
+                    break
+                row["permissions"] = sorted(permissions)
+                _write_records(records)
+                return
+    raise ValueError("Guardian relationship changed")
 
 
 def list_relationships(
@@ -226,6 +246,7 @@ __all__ = [
     "GUARDIANS_FILE",
     "GUARDIAN_PERMISSIONS",
     "authorize_guardian",
+    "update_guardian_permissions",
     "guardian_can_access",
     "list_relationships",
     "relationship_by_id",

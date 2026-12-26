@@ -1,0 +1,71 @@
+'use client'
+
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useState, type ReactNode } from 'react'
+import { I18nextProvider, useTranslation } from 'react-i18next'
+import { useSchoolSession } from './SchoolAccess'
+
+export function SchoolWorkspace({ children }: { children: ReactNode }) {
+  const session = useSchoolSession()
+  const path = usePathname()
+  const router = useRouter()
+  const portal = path.startsWith('/school/parent')
+    ? 'parent'
+    : path.startsWith('/school/admin')
+      ? 'admin'
+      : 'learner'
+  const { t: schoolText } = useTranslation('school', {
+    lng: portal === 'learner' ? 'fi' : undefined,
+  })
+  const permitted = session.status === 'ready' && session.portal === portal && path !== '/school'
+  const target =
+    session.status === 'ready' && !permitted
+      ? '/school/' + (session.portal === 'learner' ? 'today' : session.portal)
+      : null
+  useEffect(() => {
+    if (target) router.replace(target)
+  }, [router, target])
+  if (!permitted || session.status !== 'ready') {
+    return (
+      <p role="status" className="p-6" lang={portal === 'learner' ? 'fi' : undefined}>
+        {schoolText(session.status === 'unavailable' ? 'unavailable' : 'loading')}
+      </p>
+    )
+  }
+  return (
+    <div
+      key={session.key}
+      hidden={session.concealed}
+      className="school-page h-full min-w-0 overflow-auto bg-background text-foreground"
+    >
+      {portal === 'learner' ? children : <AdultLanguage>{children}</AdultLanguage>}
+    </div>
+  )
+}
+
+function AdultLanguage({ children }: { children: ReactNode }) {
+  const { i18n } = useTranslation()
+  const [local] = useState(() => i18n.cloneInstance({ lng: 'en' }))
+  const [language, setLanguage] = useState('en')
+  const next = language === 'en' ? 'fi' : 'en'
+  const schoolText = local.getFixedT(language, 'school')
+  return (
+    <I18nextProvider i18n={local}>
+      <div lang={language}>
+        <div className="mx-auto flex max-w-5xl justify-end px-4 pt-3 md:px-8">
+          <button
+            type="button"
+            className="school-action"
+            lang={next}
+            onClick={() => {
+              void local.changeLanguage(next).then(() => setLanguage(next))
+            }}
+          >
+            {schoolText('language')}
+          </button>
+        </div>
+        {children}
+      </div>
+    </I18nextProvider>
+  )
+}

@@ -1742,3 +1742,38 @@ a[href^="#dt-locator-"]:hover {
     box-shadow: var(--dt-desktop-card-shadow);
   }
 }
+
+.school-page :is(button, input:not([type=checkbox],[type=radio]), select, textarea) {
+  min-height: 44px;
+}
+.school-page :is(button, a) {
+  min-width: 44px;
+}
+.school-page .school-action, .school-page .school-primary {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+.school-page .school-action {
+  @apply bg-card text-foreground hover:bg-muted;
+}
+.school-page .school-primary {
+  @apply border-transparent bg-foreground text-background hover:opacity-90;
+}
+.school-page :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.school-page .school-field {
+  @apply min-w-0 w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground;
+}
+.school-page .school-option {
+  @apply flex min-h-11 cursor-pointer items-center gap-3;
+}
+.school-page .school-option input {
+  @apply size-5 shrink-0;
+}
+.school-page .school-card {
+  @apply space-y-4 rounded-2xl border border-border bg-card p-5 text-card-foreground;
+}
+.school-page summary {
+  @apply min-h-11 py-2.5;
+}

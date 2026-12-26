@@ -1,0 +1,139 @@
+"""Offline backup and verification into a new isolated root only."""
+
+from contextlib import closing
+from datetime import datetime, timedelta
+from pathlib import Path
+import sqlite3
+from zipfile import BadZipFile
+
+from cryptography.fernet import Fernet, InvalidToken
+
+from deeptutor.school_learning.errors import SchoolError
+from deeptutor.school_learning.storage import database
+
+from . import archive, policy
+from .inventory import (
+    SCHOOL,
+    STORE,
+    RecoveryError,
+    Report,
+    check,
+    readonly,
+    rebase,
+    records,
+    root_map,
+)
+from .policy import capture as capture
+
+__all__ = ["RecoveryError", "Report", "backup", "capture", "restore"]
+
+
+def _report(header: dict) -> Report:
+    return Report(
+        files=sum(digest is not None for digest in header["files"].values()),
+        workspaces=header["workspaces"],
+        expires=header["expires"],
+    )
+
+
+def backup(
+    data: Path,
+    output: Path,
+    key: bytes,
+    workspaces: list[Path],
+    *,
+    kind: str = "daily",
+    days: int | None = None,
+) -> Report:
+    check(kind in {"daily", "weekly", "upgrade"})
+    check(days is None or days > 0)
+    roots, count = root_map(data, workspaces)
+    state = policy.current(data)
+    limits = [item["retention_days"] for item in state["controls"].values()]
+    if days or kind != "upgrade":
+        limits.append(days or (7 if kind == "daily" else 28))
+    at = database.now()
+    header = {
+        "format": "school-backup-1",
+        "instance": state["instance"],
+        "kind": kind,
+        "at": at.isoformat(),
+        "workspaces": count,
+        "expires": (at + timedelta(days=min(limits))).isoformat() if limits else None,
+    }
+    if (data / STORE).is_file():
+        with closing(readonly(data / STORE)) as db:
+            records(db)
+    archive.write(roots, output, Fernet(key), header)
+    return _report(header)
+
+
+def _verify_store(data: Path, report: Report, state: dict, upgrade: bool) -> None:
+    with database.offline_copy(data / SCHOOL), closing(sqlite3.connect(data / STORE)) as db:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("PRAGMA secure_delete=ON")
+        before = records(db)
+        database.migrate(db, verified_upgrade=upgrade)
+        after = records(db)
+        check(before.items() <= after.items(), "School migration changed retained records")
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            policy.reconcile_school(db, state)
+        expected = records(db)
+        report.version = db.execute("PRAGMA user_version").fetchone()[0]
+        report.students = len(expected["school_students"])
+        report.links = len(expected["school_links"])
+        report.retained_rows = sum(len(rows) for rows in expected.values())
+    for _ in range(2):
+        with closing(readonly(data / STORE)) as restarted:
+            check(restarted.execute("PRAGMA user_version").fetchone()[0] == report.version)
+            check(records(restarted) == expected, "Retained records changed across restart")
+
+
+def restore(
+    source: Path,
+    target: Path,
+    key: bytes,
+    history: Path,
+    receipt: str | None,
+    *,
+    upgrade: bool = False,
+) -> Report:
+    """Never overwrite the live runtime. A failed candidate stays in quarantine."""
+    target = target.resolve()
+    check(not target.exists(), "Use a new empty destination")
+    target.mkdir(mode=0o700)
+    data = target / "data"
+    marker = data / SCHOOL / "quarantine"
+    marker.parent.mkdir(parents=True, mode=0o700)
+    marker.touch(mode=0o600)
+    try:
+        cipher = Fernet(key)
+        header = archive.read(source, cipher)
+        report = _report(header)
+        check(
+            not report.expires or datetime.fromisoformat(report.expires) > database.now(),
+            "Backup has expired",
+        )
+        state = policy.verified(history, receipt, cipher, header)
+        check(not upgrade or header["kind"] == "upgrade", "Use a verified pre-upgrade backup")
+        check(archive.read(source, cipher, target) == header)
+        rebase(target, header["roots"])
+        policy.reconcile_accounts(data, state)
+        _verify_store(data, report, state, upgrade)
+    except RecoveryError:
+        raise
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        InvalidToken,
+        SchoolError,
+        BadZipFile,
+        sqlite3.Error,
+    ):
+        raise RecoveryError("Recovery failed. The new copy remains offline.") from None
+    marker.unlink()
+    return report

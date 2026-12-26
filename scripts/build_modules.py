@@ -80,6 +80,8 @@ namespaces = true
 "deeptutor_web" = ["**/*", ".next/**/*"]
 "*" = ["*.json", "*.yaml", "*.yml", "*.md", "*.sh", "*.j2", "*.jinja", "*.ts", "*.tsx", "*.mjs", "*.js", "*.css", "*.html", "*.svg", "*.png", "*.woff2"]
 """
+            if name == "school-learning":
+                config += '"deeptutor.school_learning.storage" = ["migrations/*.sql"]\n'
             if name == "core":
                 config += '\n[project.scripts]\ndeeptutor = "deeptutor_cli.main:main"\n'
                 config += "\n[project.optional-dependencies]\n"

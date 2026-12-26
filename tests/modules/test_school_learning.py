@@ -32,8 +32,15 @@ def test_anonymous_and_disabled_auth(client, monkeypatch):
     assert client.get(URL).status_code == 403
 
 
-def test_recheck_learner_and_module(client, monkeypatch):
-    account = {"preset": "learner"}
+def test_recheck_learner_and_module(client, monkeypatch, tmp_path):
+    from deeptutor.multi_user import identity, paths
+    from deeptutor.services import auth as accounts
+
+    account = {"preset": "learner", "id": "a", "role": "user", "disabled": False}
+    monkeypatch.setattr(paths, "SYSTEM_ROOT", tmp_path)
+    monkeypatch.setattr(identity, "get_user_by_id", lambda uid: ("emma", account))
+    monkeypatch.setattr(accounts, "get_user_info", lambda name: account)
+    monkeypatch.setattr(accounts, "POCKETBASE_ENABLED", False)
     monkeypatch.setattr(auth, "get_user_by_id", lambda uid: ("emma", account))
     monkeypatch.setattr(auth, "decode_token", lambda token: TokenPayload("emma", "user", "a"))
     client.headers["Authorization"] = "Bearer synthetic"

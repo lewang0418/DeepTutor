@@ -60,6 +60,7 @@ export function broadcastAuthBoundary(): void {
   // Notify other tabs to re-check the server, never convey/trust a principal
   // through shared browser storage. No private recovery records are deleted.
   if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(AUTH_BOUNDARY_KEY));
   try { browserStorage.writeRaw("local", AUTH_BOUNDARY_KEY, `${Date.now()}:${Math.random()}`); }
   catch { /* Storage may be unavailable; this tab still fails closed. */ }
 }

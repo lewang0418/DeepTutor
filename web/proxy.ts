@@ -51,6 +51,20 @@ function redirectToLogin(
 export function proxy(req: NextRequest): NextResponse {
   const { pathname, search } = req.nextUrl;
 
+  // The backend sees Next's loopback address. Require HTTPS at the browser
+  // boundary as well. A trusted TLS proxy must overwrite forwarded headers.
+  if (/^\/(?:api\/)?school(?:\/|$)/.test(pathname)) {
+    const host = req.headers.get("host") ?? "";
+    const local = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host);
+    if (!local && req.nextUrl.protocol !== "https:" &&
+        req.headers.get("x-forwarded-proto") !== "https") {
+      return new NextResponse(null, {
+        status: 403,
+        headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" },
+      });
+    }
+  }
+
   if (isCodexCallbackPath(pathname)) {
     return NextResponse.rewrite(
       new URL(CODEX_CALLBACK_API_PATH + search, API_BASE_URL),

@@ -335,6 +335,8 @@ def save_user(
     hashed_password: str,
     role: Role = "user",
     preset: AccountPreset = "standard",
+    *,
+    reserved_id: str | None = None,
 ) -> dict[str, Any]:
     # The parent directory is created by ``_write_users`` inside its guarded
     # block, so a first boot on an unwritable volume answers the same 503 as any
@@ -351,6 +353,14 @@ def save_user(
         # promoted — that endpoint documents role="user" (#849). Re-saving the
         # bootstrap admin's own username adopts it into the store instead, and
         # must keep the admin role.
+        # A caller resuming a cross-store create may never update another account.
+        if reserved_id is not None and (
+            username in users
+            or username == env_username
+            or not users
+            or any(user.get("id") == reserved_id for user in users.values())
+        ):
+            raise ValueError("Account already exists or cannot be reserved")
         account_exists = bool(users) or (bool(env_username) and env_username != username)
         effective_role: Role = role if account_exists else "admin"
         existing = users.get(username) or {}
@@ -358,7 +368,7 @@ def save_user(
         if effective_preset not in {"standard", "learner", "custom"}:
             effective_preset = preset
         record = {
-            "id": str(existing.get("id") or new_user_id()),
+            "id": str(existing.get("id") or reserved_id or new_user_id()),
             "hash": hashed_password,
             "role": effective_role,
             "created_at": str(existing.get("created_at") or utc_now()),
@@ -503,7 +513,13 @@ def delete_user(username: str) -> bool:
     return True
 
 
-def set_password(username: str, hashed_password: str) -> dict[str, Any] | None:
+def set_password(
+    username: str,
+    hashed_password: str,
+    *,
+    expected_user_id: str | None = None,
+    expected_hash: str | None = None,
+) -> dict[str, Any] | None:
     """Replace one account's password hash without changing its identity fields."""
     if not USERS_FILE.exists():
         return None
@@ -511,6 +527,10 @@ def set_password(username: str, hashed_password: str) -> dict[str, Any] | None:
         users = load_users()
         record = users.get(username)
         if record is None:
+            return None
+        if expected_user_id is not None and record["id"] != expected_user_id:
+            return None
+        if expected_hash is not None and record["hash"] != expected_hash:
             return None
         record["hash"] = hashed_password
         _write_users(users)

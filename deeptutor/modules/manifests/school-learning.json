@@ -18,7 +18,13 @@
   ],
   "commands": [],
   "navigation": ["/school"],
-  "services": [],
+  "services": [
+    {
+      "id": "school-maintenance",
+      "start": "deeptutor.school_learning.maintenance:start_school",
+      "stop": "deeptutor.school_learning.maintenance:stop_school"
+    }
+  ],
   "requirements": [],
   "executables": []
 }

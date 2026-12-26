@@ -1,5 +1,5 @@
 {
-  "fingerprint": "376f9d555a5030dcf743d0a675bb6d20ad0acc9adb755707bd019f540aa1755f",
+  "fingerprint": "28b3f1b26df6bff7df0af54233562e497d1df2202bd087689fbd8810a2ba6809",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3535,6 +3535,190 @@
       }
     ],
     "deeptutor.api.routers.school_learning:router": [
+      {
+        "path": "/admin/accounts",
+        "name": "school_accounts",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/admin/parents/{user_id}",
+        "name": "school_authority",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/students",
+        "name": "school_students",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/access",
+        "name": "adult_portal",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students",
+        "name": "add_school_child",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/students/{student_id}",
+        "name": "school_child",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/admin/links",
+        "name": "school_links",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/admin/links/{parent}/{student}",
+        "name": "school_change_link",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/me/preferences",
+        "name": "my_school_preferences",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/privacy",
+        "name": "my_school_privacy",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/preferences",
+        "name": "get_school_preferences",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/preferences",
+        "name": "edit_school_preferences",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/controls",
+        "name": "get_school_controls",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/controls",
+        "name": "edit_school_controls",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/diagram",
+        "name": "suggested_diagram",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/diagram",
+        "name": "accept_diagram",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/processing",
+        "name": "school_providers",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/processing",
+        "name": "configure_school_purpose",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/data",
+        "name": "inspect_school_data",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/data",
+        "name": "correct_school_data",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/data",
+        "name": "remove_school_data",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/daily",
+        "name": "get_daily_preference",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/daily",
+        "name": "set_daily_preference",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
       {
         "path": "/me/today",
         "name": "school_today",

@@ -3,50 +3,141 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { useModules } from '@/hooks/useModules'
-import { AUTH_BOUNDARY_KEY, fetchAuthStatus } from '@/lib/auth'
+import {
+  AUTH_BOUNDARY_KEY,
+  fetchAuthStatus,
+  invalidateAuthStatusCache,
+  type AuthStatus,
+} from '@/lib/auth'
+import { requestJson } from '@/shared/api/client'
+import { flushSync } from 'react-dom'
+import type { SchemaSchoolPortal, SchemaSchoolToday } from '@/contracts/generated/api'
+import { schoolGet } from './api'
 import { loadToday, mayLoadToday } from './access'
 
-type Status = 'loading' | 'unavailable' | 'ready'
-const Access = createContext<Status>('loading')
-export const useSchoolAccess = () => useContext(Access)
+type Session =
+  | {
+      status: 'ready'
+      portal: 'learner' | 'parent' | 'admin'
+      key: string
+      concealed?: boolean
+      today?: SchemaSchoolToday
+    }
+  | { status: 'loading' | 'unavailable' }
+
+const Access = createContext<Session>({ status: 'loading' })
+export const useSchoolSession = () => useContext(Access)
+export const useSchoolAccess = () => useSchoolSession().status
 
 export function SchoolAccess({ children }: { children: ReactNode }) {
   const { modules, error } = useModules()
   const pathname = usePathname()
   const inSchool = pathname === '/school' || pathname.startsWith('/school/')
-  const [result, setResult] = useState<{ inSchool: boolean; status: Status }>()
+  const [result, setResult] = useState<{ inSchool: boolean; session: Session }>()
+  const [concealed, setConcealed] = useState(false)
 
-  // A retry or a route transition must establish access again.
+  // Never reuse a previous principal's data across a gate or route transition.
   if (result && (error || result.inSchool !== inSchool)) setResult(undefined)
 
   useEffect(() => {
     if (!modules || error) return
+    const inventory = modules
     let active: AbortController
-    const refresh = () => {
+    let refreshTimer: ReturnType<typeof setTimeout>
+    async function resolve(signal: AbortSignal): Promise<Session> {
+      // Another tab may have switched accounts while shared storage was disabled.
+      const auth = inSchool
+        ? await requestJson<AuthStatus>('/api/auth/status', { cache: 'no-store', signal })
+        : await fetchAuthStatus()
+      const denied = { status: 'unavailable' } as const
+      if (signal.aborted || !auth?.enabled || !auth.authenticated || !auth.user_id) return denied
+      if (mayLoadToday(auth, inventory)) {
+        const today = await loadToday(signal, auth.user_id)
+        return today ? { status: 'ready', portal: 'learner', key: auth.user_id, today } : denied
+      }
+      if (
+        !inventory.some(m => m.id === 'school-learning' && m.installed && m.enabled) ||
+        (auth.role !== 'admin' && auth.preset !== 'standard')
+      )
+        return denied
+      const { portal, user_id, revision } = await schoolGet<SchemaSchoolPortal>(
+        '/me/access',
+        signal
+      )
+      if (auth.user_id !== user_id || (portal !== 'admin' && portal !== 'parent')) return denied
+      return { status: 'ready', portal, key: `${user_id}-${portal}-${revision}` }
+    }
+    function refresh() {
+      clearTimeout(refreshTimer)
       active?.abort()
       active = new AbortController()
       const { signal } = active
-      void fetchAuthStatus()
-        .then(auth => !signal.aborted && mayLoadToday(auth, modules) && loadToday(signal))
-        .catch(() => false)
-        .then(allowed => {
-          if (!signal.aborted) setResult({ inSchool, status: allowed ? 'ready' : 'unavailable' })
+      void resolve(signal)
+        .catch((): Session => ({ status: 'unavailable' }))
+        .then(session => {
+          if (signal.aborted) return
+          setResult({ inSchool, session })
+          setConcealed(document.hidden)
+          if (inSchool && session.status === 'ready') {
+            refreshTimer = setTimeout(refresh, session.portal === 'parent' ? 5000 : 30000)
+          }
         })
     }
-    function onStorage(event: StorageEvent) {
-      if (event.key !== AUTH_BOUNDARY_KEY) return
-      setResult({ inSchool, status: 'loading' })
+    function onBoundary() {
+      setResult(undefined)
       refresh()
+    }
+    function onVisibility() {
+      if (!inSchool) return
+      if (document.hidden) {
+        setConcealed(true)
+        active.abort()
+        clearTimeout(refreshTimer)
+      } else refresh()
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.key === AUTH_BOUNDARY_KEY) onBoundary()
+    }
+    // A cached document can come back without a new server navigation.
+    function onHide(event: PageTransitionEvent) {
+      if (!event.persisted) return
+      active.abort()
+      clearTimeout(refreshTimer)
+      flushSync(() => setResult(undefined))
+    }
+    function onShow(event: PageTransitionEvent) {
+      if (!event.persisted) return
+      invalidateAuthStatusCache()
+      onBoundary()
     }
     // useModules already refreshes on focus. Keep controls mounted during that check.
     refresh()
     window.addEventListener('storage', onStorage)
+    window.addEventListener(AUTH_BOUNDARY_KEY, onBoundary)
+    window.addEventListener('pagehide', onHide)
+    window.addEventListener('pageshow', onShow)
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       active.abort()
+      clearTimeout(refreshTimer)
       window.removeEventListener('storage', onStorage)
+      window.removeEventListener(AUTH_BOUNDARY_KEY, onBoundary)
+      window.removeEventListener('pagehide', onHide)
+      window.removeEventListener('pageshow', onShow)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [modules, error, inSchool])
 
-  const status = error ? 'unavailable' : result?.inSchool === inSchool ? result.status : 'loading'
-  return <Access.Provider value={status}>{children}</Access.Provider>
+  const session: Session = error
+    ? { status: 'unavailable' }
+    : result?.inSchool === inSchool
+      ? result.session
+      : { status: 'loading' }
+  return (
+    <Access.Provider
+      value={session.status === 'ready' && concealed ? { ...session, concealed } : session}
+    >
+      {children}
+    </Access.Provider>
+  )
 }

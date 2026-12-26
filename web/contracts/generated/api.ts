@@ -8143,6 +8143,125 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/school/admin/accounts": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** School Accounts */
+    readonly get: operations["school_accounts_api_school_admin_accounts_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/admin/links": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** School Links */
+    readonly get: operations["school_links_api_school_admin_links_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/admin/links/{parent}/{student}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /** School Change Link */
+    readonly put: operations["school_change_link_api_school_admin_links__parent___student__put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/admin/parents/{user_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /** School Authority */
+    readonly put: operations["school_authority_api_school_admin_parents__user_id__put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/me/access": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Adult Portal */
+    readonly get: operations["adult_portal_api_school_me_access_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/me/preferences": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** My School Preferences */
+    readonly get: operations["my_school_preferences_api_school_me_preferences_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/me/privacy": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** My School Privacy */
+    readonly get: operations["my_school_privacy_api_school_me_privacy_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/school/me/today": {
     readonly parameters: {
       readonly query?: never;
@@ -8153,6 +8272,150 @@ export interface paths {
     /** School Today */
     readonly get: operations["school_today_api_school_me_today_get"];
     readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/students": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** School Students */
+    readonly get: operations["school_students_api_school_students_get"];
+    readonly put?: never;
+    /** Add School Child */
+    readonly post: operations["add_school_child_api_school_students_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/students/{student_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** School Child */
+    readonly get: operations["school_child_api_school_students__student_id__get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/students/{student_id}/controls": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Get School Controls */
+    readonly get: operations["get_school_controls_api_school_students__student_id__controls_get"];
+    /** Edit School Controls */
+    readonly put: operations["edit_school_controls_api_school_students__student_id__controls_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/students/{student_id}/daily": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Get Daily Preference */
+    readonly get: operations["get_daily_preference_api_school_students__student_id__daily_get"];
+    /** Set Daily Preference */
+    readonly put: operations["set_daily_preference_api_school_students__student_id__daily_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/students/{student_id}/data": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Inspect School Data */
+    readonly get: operations["inspect_school_data_api_school_students__student_id__data_get"];
+    readonly put?: never;
+    readonly post?: never;
+    /** Remove School Data */
+    readonly delete: operations["remove_school_data_api_school_students__student_id__data_delete"];
+    readonly options?: never;
+    readonly head?: never;
+    /** Correct School Data */
+    readonly patch: operations["correct_school_data_api_school_students__student_id__data_patch"];
+    readonly trace?: never;
+  };
+  readonly "/api/school/students/{student_id}/diagram": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Suggested Diagram */
+    readonly get: operations["suggested_diagram_api_school_students__student_id__diagram_get"];
+    /** Accept Diagram */
+    readonly put: operations["accept_diagram_api_school_students__student_id__diagram_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/students/{student_id}/preferences": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Get School Preferences */
+    readonly get: operations["get_school_preferences_api_school_students__student_id__preferences_get"];
+    /** Edit School Preferences */
+    readonly put: operations["edit_school_preferences_api_school_students__student_id__preferences_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/school/students/{student_id}/processing": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** School Providers */
+    readonly get: operations["school_providers_api_school_students__student_id__processing_get"];
+    /** Configure School Purpose */
+    readonly put: operations["configure_school_purpose_api_school_students__student_id__processing_put"];
     readonly post?: never;
     readonly delete?: never;
     readonly options?: never;
@@ -13565,6 +13828,17 @@ export interface components {
       /** Reasoning Effort */
       readonly reasoning_effort?: string | null;
     };
+    /** CollectionPolicy */
+    readonly CollectionPolicy: {
+      /** Progress */
+      readonly progress: boolean;
+      /** Reasoning */
+      readonly reasoning: boolean;
+      /** Retention Days */
+      readonly retention_days: number;
+      /** Suggestions */
+      readonly suggestions: boolean;
+    };
     /** CommitRequest */
     readonly CommitRequest: {
       /** Token */
@@ -14090,6 +14364,11 @@ export interface components {
       /** Path */
       readonly path?: string | null;
       readonly resources?: components["schemas"]["WorkspaceResources"] | null;
+    };
+    /** DailyPreference */
+    readonly DailyPreference: {
+      /** Daily Minutes */
+      readonly daily_minutes: number | null;
     };
     /** DailyUsage */
     readonly DailyUsage: {
@@ -16189,6 +16468,18 @@ export interface components {
       /** Ssrf Protection Enabled */
       readonly ssrf_protection_enabled?: boolean | null;
     };
+    /** NewSchoolChild */
+    readonly NewSchoolChild: {
+      /** Password */
+      readonly password: string;
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      readonly request_id: string;
+      /** Username */
+      readonly username: string;
+    };
     /** NotebookCaptureRequest */
     readonly NotebookCaptureRequest: {
       /** Material Ids */
@@ -16827,6 +17118,52 @@ export interface components {
       /** Server Url */
       readonly server_url: string;
     };
+    /** ProcessingChoice */
+    readonly ProcessingChoice: {
+      /** Enabled */
+      readonly enabled: boolean;
+      /** Provider */
+      readonly provider: string | null;
+      /**
+       * Purpose
+       * @enum {string}
+       */
+      readonly purpose:
+        | "recognition"
+        | "embeddings"
+        | "generation"
+        | "evaluation"
+        | "tutoring"
+        | "translation";
+    };
+    /** ProcessingNotice */
+    readonly ProcessingNotice: {
+      /** Categories */
+      readonly categories: readonly string[];
+      /**
+       * Deletion
+       * @default contact_provider
+       * @constant
+       */
+      readonly deletion: "contact_provider";
+      /** Enabled */
+      readonly enabled: boolean;
+      /** Provider */
+      readonly provider: string | null;
+      /**
+       * Purpose
+       * @enum {string}
+       */
+      readonly purpose:
+        | "recognition"
+        | "embeddings"
+        | "generation"
+        | "evaluation"
+        | "tutoring"
+        | "translation";
+      /** Retention Days */
+      readonly retention_days?: number | null;
+    };
     /** ProviderEditPayload */
     readonly ProviderEditPayload: {
       /**
@@ -17314,6 +17651,13 @@ export interface components {
         readonly [key: string]: unknown;
       } | null;
     };
+    /** RemovalStatus */
+    readonly RemovalStatus: {
+      /** Pending */
+      readonly pending: boolean;
+      /** Previous */
+      readonly previous: string | null;
+    };
     /** RenameBody */
     readonly RenameBody: {
       /** New Name */
@@ -17556,6 +17900,111 @@ export interface components {
       readonly worker_count: number;
       /** Worker Id */
       readonly worker_id: string;
+    };
+    /** SchoolAccount */
+    readonly SchoolAccount: {
+      /** Learner */
+      readonly learner: boolean;
+      /** Name */
+      readonly name: string;
+      /** Parent */
+      readonly parent: boolean;
+      /** User Id */
+      readonly user_id: string;
+    };
+    /** SchoolAuthority */
+    readonly SchoolAuthority: {
+      /** Enabled */
+      readonly enabled: boolean;
+    };
+    /** SchoolChild */
+    readonly SchoolChild: {
+      /** Name */
+      readonly name: string;
+      /** Permissions */
+      readonly permissions: readonly string[];
+      /** Student Id */
+      readonly student_id: string;
+    };
+    /** SchoolCorrection */
+    readonly SchoolCorrection: {
+      /** Age */
+      readonly age: number;
+    };
+    /** SchoolData */
+    readonly SchoolData: {
+      /** Events */
+      readonly events: readonly components["schemas"]["SchoolEvent"][];
+      /** Pending */
+      readonly pending: boolean;
+      readonly preferences: components["schemas"]["SchoolPreferences"] | null;
+      /** Previous */
+      readonly previous: string | null;
+    };
+    /** SchoolEvent */
+    readonly SchoolEvent: {
+      /** Category */
+      readonly category: string;
+      /** Event Id */
+      readonly event_id: string;
+      /** Occurred At */
+      readonly occurred_at: string;
+      /** Value */
+      readonly value: string;
+    };
+    /** SchoolLink */
+    readonly SchoolLink: {
+      /** Parent Id */
+      readonly parent_id: string;
+      /** Permissions */
+      readonly permissions: readonly string[];
+      /** Student Id */
+      readonly student_id: string;
+    };
+    /** SchoolLinkChange */
+    readonly SchoolLinkChange: {
+      /** Permissions */
+      readonly permissions: readonly string[];
+    };
+    /** SchoolPortal */
+    readonly SchoolPortal: {
+      /** Portal */
+      readonly portal: string;
+      /** Revision */
+      readonly revision: string;
+      /** User Id */
+      readonly user_id: string;
+    };
+    /** SchoolPreferences */
+    readonly SchoolPreferences: {
+      /** Age */
+      readonly age: number;
+      /** Daily Minutes */
+      readonly daily_minutes: number | null;
+      /**
+       * Diagram
+       * @default false
+       */
+      readonly diagram: boolean;
+      /** English */
+      readonly english: boolean;
+      /**
+       * Grade
+       * @constant
+       */
+      readonly grade: 4;
+      /**
+       * Language
+       * @constant
+       */
+      readonly language: "fi";
+      /** Objective */
+      readonly objective: string;
+    };
+    /** SchoolRemoval */
+    readonly SchoolRemoval: {
+      /** Previous */
+      readonly previous: string | null;
     };
     /**
      * SchoolToday
@@ -19645,6 +20094,7 @@ export type SchemaCodexOAuthCallbackPayload =
   components["schemas"]["CodexOAuthCallbackPayload"];
 export type SchemaCodexReasoningEffortUpdate =
   components["schemas"]["CodexReasoningEffortUpdate"];
+export type SchemaCollectionPolicy = components["schemas"]["CollectionPolicy"];
 export type SchemaCommitRequest = components["schemas"]["CommitRequest"];
 export type SchemaCompilePageRequest =
   components["schemas"]["CompilePageRequest"];
@@ -19701,6 +20151,7 @@ export type SchemaCreateVideoNoteRequest =
   components["schemas"]["CreateVideoNoteRequest"];
 export type SchemaCreateWorkspacePayload =
   components["schemas"]["CreateWorkspacePayload"];
+export type SchemaDailyPreference = components["schemas"]["DailyPreference"];
 export type SchemaDailyUsage = components["schemas"]["DailyUsage"];
 export type SchemaDataMigrationPayload =
   components["schemas"]["DataMigrationPayload"];
@@ -19894,6 +20345,7 @@ export type SchemaNavigationSession =
   components["schemas"]["NavigationSession"];
 export type SchemaNetworkSettingsUpdate =
   components["schemas"]["NetworkSettingsUpdate"];
+export type SchemaNewSchoolChild = components["schemas"]["NewSchoolChild"];
 export type SchemaNotebookCaptureRequest =
   components["schemas"]["NotebookCaptureRequest"];
 export type SchemaNotebookEntryItem =
@@ -19949,6 +20401,8 @@ export type SchemaProbeLightRagServerRequest =
   components["schemas"]["ProbeLightRagServerRequest"];
 export type SchemaProbeWeKnoraRequest =
   components["schemas"]["ProbeWeKnoraRequest"];
+export type SchemaProcessingChoice = components["schemas"]["ProcessingChoice"];
+export type SchemaProcessingNotice = components["schemas"]["ProcessingNotice"];
 export type SchemaProviderEditPayload =
   components["schemas"]["ProviderEditPayload"];
 export type SchemaProviderModeUpdate =
@@ -19993,6 +20447,7 @@ export type SchemaRegenerateBlockRequest =
 export type SchemaRegisterRequest = components["schemas"]["RegisterRequest"];
 export type SchemaRegistryEditPayload =
   components["schemas"]["RegistryEditPayload"];
+export type SchemaRemovalStatus = components["schemas"]["RemovalStatus"];
 export type SchemaRenameBody = components["schemas"]["RenameBody"];
 export type SchemaRenamePathRequest =
   components["schemas"]["RenamePathRequest"];
@@ -20018,6 +20473,18 @@ export type SchemaRoundSummaryRequest =
   components["schemas"]["RoundSummaryRequest"];
 export type SchemaRunStartRequest = components["schemas"]["RunStartRequest"];
 export type SchemaRuntimeStatus = components["schemas"]["RuntimeStatus"];
+export type SchemaSchoolAccount = components["schemas"]["SchoolAccount"];
+export type SchemaSchoolAuthority = components["schemas"]["SchoolAuthority"];
+export type SchemaSchoolChild = components["schemas"]["SchoolChild"];
+export type SchemaSchoolCorrection = components["schemas"]["SchoolCorrection"];
+export type SchemaSchoolData = components["schemas"]["SchoolData"];
+export type SchemaSchoolEvent = components["schemas"]["SchoolEvent"];
+export type SchemaSchoolLink = components["schemas"]["SchoolLink"];
+export type SchemaSchoolLinkChange = components["schemas"]["SchoolLinkChange"];
+export type SchemaSchoolPortal = components["schemas"]["SchoolPortal"];
+export type SchemaSchoolPreferences =
+  components["schemas"]["SchoolPreferences"];
+export type SchemaSchoolRemoval = components["schemas"]["SchoolRemoval"];
 export type SchemaSchoolToday = components["schemas"]["SchoolToday"];
 export type SchemaServerPayload = components["schemas"]["ServerPayload"];
 export type SchemaServicePreviewPayload =
@@ -38446,6 +38913,250 @@ export interface operations {
       };
     };
   };
+  readonly school_accounts_api_school_admin_accounts_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": readonly components["schemas"]["SchoolAccount"][];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly school_links_api_school_admin_links_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": readonly components["schemas"]["SchoolLink"][];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly school_change_link_api_school_admin_links__parent___student__put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly parent: string;
+        readonly student: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolLinkChange"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolLink"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly school_authority_api_school_admin_parents__user_id__put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly user_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolAuthority"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolAuthority"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly adult_portal_api_school_me_access_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolPortal"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly my_school_preferences_api_school_me_preferences_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolPreferences"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly my_school_privacy_api_school_me_privacy_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["CollectionPolicy"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   readonly school_today_api_school_me_today_get: {
     readonly parameters: {
       readonly query?: never;
@@ -38466,6 +39177,594 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["SchoolToday"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly school_students_api_school_students_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": readonly components["schemas"]["SchoolChild"][];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly add_school_child_api_school_students_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["NewSchoolChild"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolChild"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly school_child_api_school_students__student_id__get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolChild"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly get_school_controls_api_school_students__student_id__controls_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["CollectionPolicy"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly edit_school_controls_api_school_students__student_id__controls_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["CollectionPolicy"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["CollectionPolicy"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly get_daily_preference_api_school_students__student_id__daily_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["DailyPreference"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly set_daily_preference_api_school_students__student_id__daily_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["DailyPreference"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["DailyPreference"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly inspect_school_data_api_school_students__student_id__data_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolData"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly remove_school_data_api_school_students__student_id__data_delete: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolRemoval"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["RemovalStatus"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly correct_school_data_api_school_students__student_id__data_patch: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolCorrection"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolCorrection"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly suggested_diagram_api_school_students__student_id__diagram_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolAuthority"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly accept_diagram_api_school_students__student_id__diagram_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolAuthority"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolAuthority"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly get_school_preferences_api_school_students__student_id__preferences_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolPreferences"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly edit_school_preferences_api_school_students__student_id__preferences_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SchoolPreferences"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SchoolPreferences"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly school_providers_api_school_students__student_id__processing_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": readonly components["schemas"]["ProcessingNotice"][];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly configure_school_purpose_api_school_students__student_id__processing_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly student_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ProcessingChoice"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ProcessingChoice"];
         };
       };
       /** @description Validation Error */

@@ -13,11 +13,12 @@ export function mayLoadToday(auth: AuthStatus | null, modules: ModuleStatus[]) {
   )
 }
 
-export async function loadToday(signal: AbortSignal) {
+export async function loadToday(signal: AbortSignal, principal: string) {
   const today = await requestJson<components['schemas']['SchoolToday']>('/api/school/me/today', {
     cache: 'no-store',
+    headers: { 'X-School-Principal': principal },
     signal,
   })
   // This slice only supports an explicitly confirmed empty day.
-  return Array.isArray(today?.assignments) && today.assignments.length === 0
+  return Array.isArray(today?.assignments) && today.assignments.length === 0 ? today : null
 }

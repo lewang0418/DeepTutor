@@ -1,0 +1,97 @@
+# School Learning for families
+
+[Developer handbook](README.md) · [Storage](DATA_STORAGE.md) · [Testing](TESTING.md) · [Approved scope](../_bmad-output/planning-artifacts/prd.md)
+
+This fork adds a browser workspace for a household practising Finnish Grade 4 mathematics. Each child signs in separately. The household administrator controls who can act as a parent. Parents can switch between English and Finnish inside School Learning without changing the rest of DeepTutor.
+
+## Open the workspace
+
+Use an existing [source installation](AGENT_SETUP.md) with the project environment, local accounts, the web frontend and one backend worker. Keep the installation private. Stop DeepTutor before changing module settings. On a new installation, register the first administrator on the local machine before allowing household access.
+
+1. In the runtime home's `data/user/settings/auth.json`, enable `auth_enabled`. Keep the existing secret and account settings. Disable PocketBase for this local-account pilot. Restart after changing authentication.
+2. Check the module selection in the repository root.
+
+   ```sh
+   uv run --no-sync python -m deeptutor_cli module list
+   ```
+
+   If the installed module is disabled, run `uv run --no-sync python -m deeptutor_cli module enable school-learning` with the app stopped. Its required modules are server, knowledge, parsing, questions and mastery. For a wheel deployment, use matching builds of `deeptutor-school-learning`, the required modules, core and web from this fork.
+3. Start DeepTutor with `uv run --no-sync python -m deeptutor_cli start`. Use the browser address printed by the launcher. Open **School Learning** in the learning area, or append `/school` to that address. The selected local account determines the landing view.
+4. For a household network, put the frontend and API behind one trusted HTTPS origin. Forward WebSocket upgrades, overwrite forwarded headers, set the exact [allowed origins](CONTAINERIZATION.md) and keep both internal ports private. Use encrypted transport between machines. Use loopback for local development.
+
+School access is unavailable in anonymous mode. An ordinary adult account sees the entry after receiving parent authority. A learner with no work sees **Tänään** (Today) and an empty list. A copied parent URL cannot select another account.
+
+## Set up the family
+
+| Signed in as | Action | Result |
+| --- | --- | --- |
+| Administrator | In the existing account settings, create a standard adult account. Open `/school/admin` and select **Grant access** for that account. | The adult can open Family overview. School administrator status alone provides no access to the child's learning records. |
+| Parent | In **My children**, choose **Add a child**. Enter a nickname and a new password. Repeat for each child. | Each new learner has a separate local identity and a link to the creator. Retry a failed creation under the same parent with the same nickname. |
+| Administrator | For an existing learner, choose the parent and child in **Access to an existing child**. Select the permitted operations and save. | A link can have one or more individually selected permissions. Clear the permissions to end this school link. Use **Revoke access** to withdraw the adult's school authority. |
+| Parent | Open the child's profile. Confirm age and Grade 4, set the goal, decide whether to offer English and choose a daily preference. Save and reopen the child. | For example, Emma can be 10 with the goal `Murtolukujen vertailu` (comparing fractions) and a 15-minute preference. Each sibling keeps separate settings. |
+| Learner | Sign in with the learner account and open `/school/today`. Open **Mitä tallennetaan?** for the privacy explanation. | The child can see their own work and the information recorded. |
+
+School permissions cover preferences, time, retention, external processing and correction or deletion. The other four guardian permissions also affect the existing DeepTutor account. Book and assignment management uses `assign_materials`. Reports require `view_reports`. Grant only the rights needed. An administrator may need to refresh after a change made by another administrator.
+
+On a shared tablet, sign out before handing it over. Keep passwords out of shared browser profiles. The school pages use session memory and private responses. The service rechecks the signed-in identity and live guardian link before protected operations.
+
+## Privacy and deletion
+
+- Under **Collection and retention**, review required continuity data separately from optional progress, written explanations and requests to change lasting preferences. Disabling an optional category removes its records. Choose a retention interval between 1 and 3650 days. Profile details, guardian links and assigned books have separate lifetimes.
+- The parent can approve or decline a proposed diagram preference. A one-time request for help does not set a permanent preference.
+- **External processing** starts with all six purposes off. Recognition, embeddings, generation, evaluation, tutoring and translation require individual approval. The page shows the eligible configured host and disclosure categories. Changing a model or endpoint invalidates the existing approval. A purpose checkbox authorises use when an integration is available. It does not configure a provider or force a network request. Provider retention can be unknown.
+- **Stored school data** shows profile activity and permits an age correction. **Delete school data** names the child and asks for confirmation. Cancel or press Escape to keep the data. A confirmed deletion clears the learner's school profile, academic records, materials and external approvals. The local sign-in, guardian relationships and limits on collection remain. An interrupted cleanup blocks access until the retry succeeds. Contact the provider separately about any copies it received.
+- The background leader runs maintenance at startup and every 15 minutes while enabled. Disabling the module preserves the private store. Before reactivation, review retention and any pending deletions. The service never sends a queued request from an offline recovery check.
+
+## Storage and recovery
+
+The dedicated store is `$DEEPTUTOR_HOME/data/system/school-learning/school_learning.sqlite3`. Assets are in the adjacent `assets` directory under the learner's opaque ID. Keep `data/system` out of public file routes, agent mounts and shared folders. The existing account, grant and guardian stores remain authoritative for local identity. The school database contains links and permissions, rules for retaining school data, versioned schema state and opaque audit records.
+
+Use a separate private vault and key location. Do not put keys, receipts, backups or learner files in Git. These commands illustrate an **offline rehearsal**. Stop the API, frontend, CLI tasks, partners and other writers. The command also takes DeepTutor's exclusive environment lease. Use a disposable copy for testing. The backup includes the entire runtime `data` tree with all accounts, hidden files, settings and credentials. It also includes registered external workspaces, including their hidden `.deeptutor` data. Review the external paths with the household administrator first.
+
+Set `DEEPTUTOR_HOME` to the source home, `VAULT` to an existing private directory outside the installation and `KEY` to a new private key path outside the vault and all workspaces. Use a different filename for each snapshot. Run key generation once per installation.
+
+```sh
+school_recovery() {
+  uv run --no-sync python -m deeptutor.school_learning.recovery --key-file "$KEY" "$@"
+}
+school_recovery keygen
+school_recovery backup "$VAULT/before-upgrade.dtb" --kind upgrade
+school_recovery policy "$VAULT/current.policy"
+```
+
+If a workspace lives outside `data`, append `--workspace "/absolute/registered/path"` to the backup command for **each** external registration. The program fails closed on missing registrations, symlinks, overlapping roots or an unresolved grant. The archive uses [Fernet authenticated encryption](https://cryptography.io/en/latest/fernet/) for the inventory and bounded file chunks. Keep the key separately. Losing it prevents recovery.
+
+Keep the latest policy file and the receipt printed by `policy` independently of the snapshot. Refresh them from the authoritative installation with all writers stopped after privacy or access changes and just before a restore. The receipt is the operator's proof of which current file to use. An older archive and an old matching receipt cannot tell you about decisions made since then. **If the latest decisions cannot be established, leave the copy offline.** Never use a receipt found inside an old snapshot as proof of currency.
+
+Set `CURRENT_RECEIPT` to the latest independently recorded value and `CANDIDATE` to a new path on private storage. Run the following from the candidate build.
+
+```sh
+school_recovery restore "$VAULT/before-upgrade.dtb" "$CANDIDATE" \
+  --policy "$VAULT/current.policy" --current-receipt "$CURRENT_RECEIPT" --upgrade
+```
+
+The verifier checks file digests, registration IDs and owners, rebases restored workspace paths beneath the isolated destination, verifies database integrity and compares all prior school rows through migration. It then applies current deletions, guardian restrictions, collection rules and expiry. It clears external approvals and reopens the store twice to verify retained rows. Reapprove each provider explicitly after review. Changed identities or account credentials require an up-to-date backup. A failure leaves a quarantine marker in the new copy. Do not remove the marker to bypass a failed verification.
+
+To rehearse rollback, use the matching previous build, the verified pre-upgrade archive, a **new** destination and the latest policy receipt. Run the restore command without `--upgrade`. Check the reported file, workspace, learner and relationship counts. Confirm both children and their expected permissions in isolation before using the restored home. The command never replaces the running installation. Keep the restored external directories together with their rebased runtime home.
+
+Daily archives expire after seven days by default. Weekly archives (`--kind weekly`) expire after 28 days. Use `--days N` to set a shorter interval. The shortest applicable parental retention limit caps the lifetime. Keep the verified upgrade copy through acceptance within that limit. The verifier rejects expired archives. Configure the vault's retention policy to dispose of expired copies and replace the independent index securely. The recovery command does not create scheduled backups or purge the vault.
+
+## Verification
+
+Run the following checks from the repository root with a disposable `DEEPTUTOR_HOME`. Stop any running DeepTutor instance sharing the Python environment before lifecycle tests.
+
+```sh
+uv run --no-sync python -m pytest -q tests/school_learning tests/modules/test_school_learning.py
+uv run --no-sync python scripts/check_architecture.py
+uv run --no-sync python scripts/export_frontend_contracts.py --check
+npm --prefix web run check:fast
+```
+
+For the UI audit, start the web app locally, set `WEB_BASE_URL` to the loopback frontend address and run the installed browser tests from `web/`.
+
+```sh
+npx --no-install playwright test school-learning.audit.ts --project ui-audit --workers=2
+```
+
+Use synthetic accounts and provider stubs. Keep real devices, independently reviewed textbook pairs, provider timings and family observation results separate from automated evidence. The [measurement procedure](../_bmad-output/planning-artifacts/prd.md#performance) explains what qualifies for the pilot.

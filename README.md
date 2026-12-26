@@ -417,6 +417,7 @@ Start with a **workspace** for each subject or project. Home, Learning, and Reso
 | --- | --- | --- |
 | **Home** | Workspace | Chat, Task Board, Calendar, and Learning notebook |
 | **Learning** | Workspace | Books, Mastery Path, Immersive Reading, and Practice |
+| **[School Learning](docs-for-dev/SCHOOL_LEARNING.md)** | Household workspace in this fork | Finnish Grade 4 mathematics with separate learner profiles and parent controls |
 | **Resources** | Workspace | Chat History, Favorites, Learning journal, Question Bank, and Knowledge Center |
 | **Partners** | Account | Persistent companions, Partner Groups, resource access, and IM channels |
 | **Personalization** | Account | My Agents, Personas, Skills, MCP Services, CLI Apps, Memory, and Settings |
