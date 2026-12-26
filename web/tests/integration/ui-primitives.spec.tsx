@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -31,6 +31,21 @@ describe("shared UI primitives", () => {
     // live inside a tablist without invalid ARIA children).
     const tooltip = await screen.findByRole("tooltip");
     expect(button).toHaveAttribute("aria-describedby", tooltip.id);
+  });
+
+  it("keeps a field selected before the dialog's first animation frame", async () => {
+    render(
+      <Dialog open title="New learner" onClose={vi.fn()}>
+        <input aria-label="Name" data-autofocus />
+        <input type="password" aria-label="Password" />
+      </Dialog>,
+    );
+    const password = screen.getByLabelText("Password");
+    await act(async () => {
+      password.focus();
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    });
+    expect(password).toHaveFocus();
   });
 
   it("traps focus, closes with Escape, and restores the trigger", async () => {

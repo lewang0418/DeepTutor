@@ -71,6 +71,8 @@ export function Dialog({
     document.body.style.overflow = "hidden";
     const frame = requestAnimationFrame(() => {
       const root = dialogRef.current;
+      // Respect typing or autofill that started before the first frame.
+      if (root?.contains(document.activeElement)) return;
       const target =
         root?.querySelector<HTMLElement>("[data-autofocus]") ??
         root?.querySelector<HTMLElement>(FOCUSABLE) ??
