@@ -1,5 +1,6 @@
 """Student data stays unavailable until active records and owned files are removed."""
 
+import logging
 from pathlib import Path
 from sqlite3 import Connection
 
@@ -10,9 +11,11 @@ from deeptutor.school_learning.contracts.family import (
     SchoolEvent,
     SchoolRemoval,
 )
+from deeptutor.school_learning.errors import SchoolError
 from deeptutor.school_learning.security import audit, privacy, require_parent
 from deeptutor.school_learning.storage import database
 
+logger = logging.getLogger(__name__)
 RIGHT = "manage_student_data"
 
 
@@ -118,11 +121,25 @@ def remove(actor: str, student_id: str, request: SchoolRemoval) -> RemovalStatus
 def maintain() -> None:
     with database.transaction(write=False) as db:
         ids = [row[0] for row in db.execute("SELECT student_id FROM school_students")]
+    deferred = 0
     for student_id in ids:
-        with database.transaction() as db:
-            if not db.execute(
-                "SELECT 1 FROM school_students WHERE student_id=?", (student_id,)
-            ).fetchone():
-                continue
-            if not finish(db, student_id).pending:
+        try:
+            with database.transaction() as db:
+                if not db.execute(
+                    "SELECT 1 FROM school_students WHERE student_id=?", (student_id,)
+                ).fetchone():
+                    continue
+                if finish(db, student_id).pending:
+                    deferred += 1
+                    continue
                 privacy.cleanup(db, student_id)
+        except (OSError, SchoolError):
+            # Roll back this child's transaction before moving on. Offline
+            # verification calls cleanup directly and must still fail closed.
+            deferred += 1
+    if deferred:
+        logger.warning(
+            "School cleanup deferred for %d %s. Check private storage.",
+            deferred,
+            "learner" if deferred == 1 else "learners",
+        )
