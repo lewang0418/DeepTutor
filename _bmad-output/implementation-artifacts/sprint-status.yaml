@@ -1,0 +1,138 @@
+# generated: 2026-12-26T14:20:54+02:00
+# last_updated: 2026-12-26T14:20:54+02:00
+# project: DeepTutor
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+
+generated: '2026-12-26T14:20:54+02:00'
+last_updated: '2026-12-26T14:20:54+02:00'
+project: DeepTutor
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+development_status:
+
+  # Epic 1 — Secure Family Learning Environment
+  epic-1: backlog
+  1-1-access-school-learning-within-the-existing-workspace: backlog
+  1-2-grant-and-revoke-school-parent-authority: backlog
+  1-3-create-and-distinguish-two-learner-profiles: backlog
+  1-4-control-access-to-an-existing-learner: backlog
+  1-5-set-grade-4-learning-preferences: backlog
+  1-6-choose-what-information-is-collected-and-retained: backlog
+  1-7-review-changes-suggested-by-learning-activity: backlog
+  1-8-authorise-external-processing-by-purpose: backlog
+  1-9-inspect-correct-and-delete-school-information: backlog
+  1-10-switch-accounts-safely-on-a-shared-device: backlog
+  1-11-recover-family-records-without-restoring-revoked-access: backlog
+  epic-1-retrospective: optional
+
+  # Epic 2 — Digital Textbook Library
+  epic-2: backlog
+  2-1-create-a-textbook-on-a-childs-shelf: backlog
+  2-2-photograph-and-preview-one-physical-textbook-page: backlog
+  2-3-capture-and-order-several-pages-from-a-phone: backlog
+  2-4-import-a-pdf-with-faithful-page-previews: backlog
+  2-5-follow-an-import-through-interruption-and-retry: backlog
+  2-6-recognise-finnish-textbook-structure-and-printed-references: backlog
+  2-7-identify-missing-duplicate-and-uncertain-pages: backlog
+  2-8-correct-and-verify-an-individual-source-page: backlog
+  2-9-expand-a-verified-book-and-find-pages-across-sessions: backlog
+  epic-2-retrospective: optional
+
+  # Epic 3 — Parent-Controlled Learning Assignments
+  epic-3: backlog
+  3-1-start-a-private-assignment-from-verified-material: backlog
+  3-2-set-the-learning-objective-target-and-deadline: backlog
+  3-3-choose-a-daily-allowance-and-continuation-rule: backlog
+  3-4-respect-one-daily-allowance-across-devices: backlog
+  3-5-keep-every-school-request-within-the-selected-material: backlog
+  3-6-preview-and-publish-an-assignment-once: backlog
+  3-7-find-the-right-assignment-and-understand-its-goal: backlog
+  3-8-inspect-the-assigned-original-source-safely: backlog
+  3-9-narrow-a-published-assignment-without-exposing-old-material: backlog
+  epic-3-retrospective: optional
+
+  # Epic 4 — Independent Interactive Learning
+  epic-4: backlog
+  4-1-start-one-assigned-exercise-from-today: backlog
+  4-2-submit-a-typed-or-selected-answer-and-see-the-result: backlog
+  4-3-save-work-automatically-and-return-to-the-same-question: backlog
+  4-4-check-the-original-textbook-while-answering: backlog
+  4-5-read-english-alongside-the-finnish-question: backlog
+  4-6-write-or-draw-mathematical-reasoning: backlog
+  4-7-receive-a-checked-grade-4-exercise-from-assigned-pages: backlog
+  4-8-explain-a-comparison-and-spot-a-mathematical-mistake: backlog
+  4-9-read-a-safe-explanation-in-the-exercise: backlog
+  4-10-recover-one-confirmed-result-after-a-lost-connection: backlog
+  4-11-finish-an-independent-lesson-and-see-what-comes-next: backlog
+  epic-4-retrospective: optional
+
+  # Epic 5 — Adaptive Teaching and Mistake Recovery
+  epic-5: backlog
+  5-1-ask-for-a-first-hint-without-losing-the-question: backlog
+  5-2-clarify-the-reasoning-behind-an-incorrect-answer: backlog
+  5-3-change-the-explanation-when-words-are-insufficient: backlog
+  5-4-correct-a-mistake-and-explain-what-changed: backlog
+  5-5-try-a-fresh-problem-after-assisted-work: backlog
+  5-6-step-down-after-two-comparable-errors-and-return-after-success: backlog
+  epic-5-retrospective: optional
+
+  # Epic 6 — Knowledge Mastery and Retention
+  epic-6: backlog
+  6-1-distinguish-independent-work-from-aided-practice: backlog
+  6-2-see-the-difference-between-remembering-and-understanding: backlog
+  6-3-demonstrate-application-on-familiar-and-unfamiliar-problems: backlog
+  6-4-find-untested-objectives-and-practise-remaining-gaps: backlog
+  6-5-return-for-a-short-delayed-recall-check: backlog
+  6-6-demonstrate-deep-mastery-after-seven-days: backlog
+  6-7-review-progress-without-mistaking-activity-for-mastery: backlog
+  epic-6-retrospective: optional
+
+  # Epic 7 — Parental Insights and Intervention
+  epic-7: backlog
+  7-1-see-each-authorised-childs-progress-together: backlog
+  7-2-inspect-the-evidence-behind-one-objective: backlog
+  7-3-identify-a-recurring-misconception-without-labelling-the-child: backlog
+  7-4-choose-one-practical-activity-for-a-difficulty: backlog
+  7-5-keep-family-results-current-while-children-practise: backlog
+  epic-7-retrospective: optional
+
+  # Epic 8 — Motivation and Meaningful Achievements
+  epic-8: backlog
+  8-1-earn-xp-once-for-a-demonstrated-improvement: backlog
+  8-2-see-why-a-badge-was-earned: backlog
+  8-3-celebrate-learning-without-interrupting-practice: backlog
+  8-4-keep-rewards-separate-from-mastery-and-attendance: backlog
+  epic-8-retrospective: optional
