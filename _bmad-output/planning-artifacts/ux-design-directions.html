@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepTutor · School Learning design directions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.55 system-ui;--bg:#fdfcf9;--ink:#1c1816;--card:white;--accent:#b0501e;--secondary:#6d645a;--line:#e6decc;--on:white;background:var(--bg);color:var(--ink)}
+body.dark{color-scheme:dark;--bg:#1a1918;--ink:#e8e4de;--card:#242220;--accent:#d4734b;--secondary:#9b9590;--line:#3a3634;--on:#1c1816}
+header,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 3%;font-size:.875rem}
+header strong{margin-right:auto}
+button,select,textarea{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-width:100%}
+button,select{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.primary{color:var(--on);background:var(--accent);border-color:transparent;font-weight:600}
+.primary:hover{box-shadow:0 0 0 3px var(--line)}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+article{container-type:inline-size;min-width:0;overflow-wrap:anywhere;border-inline-end:1px solid var(--line)}
+.narrow article{width:min(390px,100%);margin:auto;border:1px solid var(--line)}
+.shell{display:grid;grid-template-columns:218px minmax(0,1fr);min-height:calc(100vh - 70px)}
+aside{padding:24px 16px;background:color-mix(in srgb,var(--line) 24%,var(--bg));font-size:.9rem}
+.brand{font-size:1.25rem;font-weight:700;letter-spacing:-.04em;margin-bottom:36px}
+.brand b,small{color:var(--accent)}
+aside span{display:block;padding:10px;border-radius:10px;min-height:44px}
+.active,.tint{background:color-mix(in srgb,var(--accent) 10%,var(--card));font-weight:600}
+main{width:100%;min-width:0;max-width:1100px;margin:0 auto;padding:32px 5%;container-type:inline-size}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:1.8rem;letter-spacing:-.035em;margin:20px 0}
+h2{font-size:1.35rem;line-height:1.35}
+small,.meta,footer{font-size:.9rem}
+small{font-weight:650}
+.meta,footer{color:var(--secondary)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
+section small{display:block;margin-bottom:10px}
+footer{padding:20px 0;border-top:1px solid var(--line);margin-top:32px}
+footer button{margin-left:auto;color:var(--ink)}
+.focus{max-width:620px;margin:auto;padding-block:5%}
+.focus section{text-align:center;padding:36px 20px}
+.split{grid-template-columns:3fr 2fr}
+.path{border-left:2px solid var(--line);padding-left:16px;display:grid;gap:12px}
+.compact section{padding:16px;border-radius:0;border-width:0 0 1px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.compact section div{flex:1 1 240px}
+.compact h2,.compact p{margin:0;font-size:1rem}
+.strip{display:flex;height:32px;margin:10px 0;gap:4px}
+.strip i{flex:1;background:var(--line);border-radius:4px}
+.strip i:first-child{background:var(--accent)}
+figure{margin:20px 0}
+textarea{width:100%;border-color:var(--secondary);margin:10px 0}
+@container(max-width:759px){.shell{display:block}aside{padding:12px 5%}.brand{margin:0}aside span{display:none}aside .active{display:inline-block}main{padding-top:16px}}
+@container(max-width:519px){.grid{grid-template-columns:1fr}section{padding:16px}}
+</style>
+<header>
+<strong>DeepTutor / Design review</strong>
+<select id="first" aria-label="Direction"></select>
+<select id="second" aria-label="Compare with"><option value="">Compare with…</option></select>
+<select id="role" aria-label="Preview role"><option>Emma · Student</option><option>Alex · Parent</option></select>
+<label><input id="phone" type="checkbox"> 390 px</label>
+<label><input id="theme" type="checkbox"> Dark</label>
+</header>
+<div id="gallery"></div>
+<script>
+const $ = id => document.getElementById(id)
+const names = ['Workspace cards','Single task','Textbook first','Lesson steps','Compact list','Progress first']
+names.forEach((name,i)=>{
+  for(const id of ['first','second']) $(id).add(new Option((i+1)+' · '+name,i+1))
+})
+const diagram = '<figure role="img" aria-label="Kaksi yhtä pitkää palkkia. Yhdestä on väritetty kolmasosa ja toisesta neljäsosa.">'+
+  [3,4].map(n=>'<div class="strip">'+'<i></i>'.repeat(n)+'</div>').join('')+'</figure>'
+function preview(n){
+  const parent = $('role').selectedIndex===1
+  const links = parent ? ['Yleiskatsaus','Lapset','Oppikirjat','Tehtävät','Suositukset','Vanhempien asetukset'] :
+    ['Tänään','Omat tehtävät','Oppikirjat','Harjoittele','Saavutukset']
+  const element = document.createElement('article')
+  element.lang='fi'
+  element.innerHTML = `<div class="shell"><aside><div class="brand"><b>◈</b> DeepTutor</div>
+    <p>Kouluoppiminen</p>${links.map((name,i)=>`<span class="${i?'':'active'}">${name}</span>`).join('')}</aside>
+    <main><div class="meta">Kouluoppiminen　 /　 ${parent?'Alex · Emma, 4. luokka':'Emma · 4. luokka'}</div>
+    <h1>${links[0]}</h1><div class="home"></div>
+    <section class="detail" hidden></section>
+    <footer><span lang="en">0${n}　${names[n-1]}</span><button lang="en" aria-pressed="false">English</button></footer></main></div>`
+  const find = s=>element.querySelector(s)
+  const card = (tag,title,copy,extra='')=>`<section><div><small>${tag}</small><h2>${title}</h2><p class="meta">${copy}</p></div>${extra}</section>`
+  const action = '<button class="primary">'+(parent?'Tarkista rajaus':'Jatka tehtävää')+'　→</button>'
+  const task = card(parent?'Emman tehtävä':'Matematiikka　·　15 min','Vertaa murtolukuja','Matematiikka 4　·　s. 42–49',action)
+  const progress = card('Edistyminen','2 / 6 tehtävää','Tavoite 3 / 5 · Soveltaminen')
+  const book = card('Matematiikka 4　·　s. 42','Murtoluvut','Esimerkkikuva',diagram)
+  const next = parent ? card('Suositus','Harjoitelkaa yhdessä','Jakakaa kaksi yhtä pitkää paperisuikaletta eri tavoin.') :
+    card('Äskettäin','Yhtä suuret osat','Matematiikka 4　·　s. 42')
+  find('.home').innerHTML = [
+    `<p>Ajankohtaista</p><div class="grid">${task}${progress}</div><br>${next}`,
+    `<div class="focus">${task}</div>`,
+    `<div class="grid split">${book}<div>${task}<br>${progress}</div></div>`,
+    `<div class="path"><div class="meta">✓　1　Kertaus</div>${task}<div class="meta">○　3　Yhteenveto</div></div>`,
+    `<div class="compact">${task}${progress}${next}</div>`,
+    `<div class="tint" style="padding:24px;border-radius:16px;margin-bottom:16px">2 / 6 tehtävää tehty<progress style="width:100%;accent-color:var(--accent)" value="2" max="6" aria-label="Tehtävät"></progress>Tavoite 3 / 5 · Soveltaminen</div><div class="grid">${task}${next}</div>`
+  ][n-1]
+  const detail = find('.detail')
+  detail.innerHTML = '<small>Matematiikka 4　·　s. 42–49</small>'+(parent?
+    '<h2>Emman tehtävän rajaus</h2><p>Vain sivut 42–49 · 15 min päivässä</p><p>Tavoite 3 / 5 · Soveltaminen</p>':
+    '<h2>Kumpi on suurempi, ⅓ vai ¼? Perustele.</h2><button class="hint">Näytä vihje</button><div hidden><p>Ajattele kahta yhtä suurta kokonaisuutta. Miten osien määrä vaikuttaa yhden osan kokoon?</p>'+diagram+'</div><label>Vastauksesi<textarea rows="3"></textarea></label>')+
+    '<button class="back">← Takaisin</button>'
+  const translation = document.createElement('p')
+  translation.lang='en'
+  translation.hidden=true
+  find('footer').before(translation)
+  function translate(){
+    translation.textContent = detail.hidden ? 'Compare fractions · Maths 4, pages 42–49 · '+(parent?'Review scope':'Continue exercise') :
+      parent?'Emma · Only pages 42–49 · 15 minutes per day · Target 3 of 5, Apply':
+      'Which is larger, ⅓ or ¼? Explain your reasoning.'
+  }
+  find('footer button').onclick = e=>{
+    translation.hidden=!translation.hidden
+    e.currentTarget.setAttribute('aria-pressed',String(!translation.hidden))
+    translate()
+  }
+  function show(open){
+    detail.hidden=!open
+    find('.home').hidden=open
+    translate()
+    find(open?'.back':'.primary').focus()
+  }
+  find('.primary').onclick=()=>show(true)
+  find('.back').onclick=()=>show(false)
+  if(!parent)find('.hint').onclick=e=>{
+    const hint=e.currentTarget.nextElementSibling
+    hint.hidden=!hint.hidden
+    e.currentTarget.textContent=hint.hidden?'Näytä vihje':'Piilota vihje'
+  }
+  return element
+}
+function render(){
+  $('gallery').replaceChildren(...[$('first').value,$('second').value].filter(Boolean).map(preview))
+}
+for(const id of ['first','second','role']) $(id).onchange=render
+$('theme').onchange=e=>document.body.classList.toggle('dark',e.target.checked)
+$('phone').onchange=e=>$('gallery').classList.toggle('narrow',e.target.checked)
+render()
+</script>
+</html>
