@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { initI18n } from '@/i18n/init'
 import { en, fi } from '@/features/school-learning/textbooks/messages'
@@ -83,6 +83,22 @@ it('keeps only the accepted order on retry after a lost response', async () => {
   expect(calls[1].get('item_id')).toBe(calls[2].get('item_id'))
   view.unmount()
   expect(URL.revokeObjectURL).toHaveBeenCalled()
+})
+
+it('preserves a completed image decode when reordering pages in the same frame', async () => {
+  render(<TextbookImporter bookId="book" onDone={vi.fn()} onCancel={vi.fn()} />)
+  const files = ['first.png', 'second.png'].map(f => new File(['test'], f, { type: 'image/png' }))
+  fireEvent.change(screen.getByLabelText(en.chooseFiles), { target: { files } })
+  const submit = screen.getByRole('button', { name: en.send })
+  expect(submit).toBeDisabled()
+  await act(async () => {
+    for (const image of screen.getAllByRole('img')) fireEvent.load(image)
+    await Promise.resolve()
+    await Promise.resolve()
+    fireEvent.click(screen.getByLabelText('Move page 2 earlier'))
+  })
+  expect(screen.getByText('1. second.png')).toBeVisible()
+  expect(submit).toBeEnabled()
 })
 
 it('cancelled camera preview offers another file and never submits', () => {

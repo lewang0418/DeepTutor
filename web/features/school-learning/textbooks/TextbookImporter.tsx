@@ -150,16 +150,19 @@ export function TextbookImporter({ bookId, replace, onDone, onCancel }: Props) {
     if (index !== undefined) release(items[index])
     setInvalid(undefined)
     setError(undefined)
-    setItems(
+    // A preview can finish decoding in the same frame as a user edit.
+    setItems(current =>
       index === undefined
-        ? [...items, ...added]
-        : items.map((entry, i) => (i === index ? added[0] : entry))
+        ? [...current, ...added]
+        : current.map(entry => (entry.id === items[index].id ? added[0] : entry))
     )
   }
   function move(index: number, to: number) {
-    const next = [...items]
-    next.splice(to, 0, ...next.splice(index, 1))
-    setItems(next)
+    setItems(current => {
+      const next = [...current]
+      next.splice(to, 0, ...next.splice(index, 1))
+      return next
+    })
   }
   async function submit() {
     if (active.current || !items.length) return
@@ -296,7 +299,7 @@ export function TextbookImporter({ bookId, replace, onDone, onCancel }: Props) {
                         aria-label={label('remove', { n })}
                         onClick={() => {
                           release(item)
-                          setItems(items.filter(other => other.id !== item.id))
+                          setItems(current => current.filter(other => other.id !== item.id))
                         }}
                       >
                         <X aria-hidden size={18} />
