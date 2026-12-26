@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useState } from 'react'
 import { ArrowLeft, BookOpen, ClipboardList } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type {
@@ -17,6 +18,7 @@ import { Collection, Providers } from './Privacy'
 export function Profile({ studentId }: { studentId: string }) {
   const { t: label } = useTranslation('school-family')
   const path = '/students/' + encodeURIComponent(studentId)
+  const [collectionVersion, setCollectionVersion] = useState(0)
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-4 md:p-8">
       <Link
@@ -66,7 +68,7 @@ export function Profile({ studentId }: { studentId: string }) {
                         path={path}
                         canSetTime={can('manage_learning_time')}
                       />
-                      <Proposal path={path} refresh={refresh} />
+                      <Proposal key={collectionVersion} path={path} refresh={refresh} />
                     </>
                   )}
                 </Resource>
@@ -78,7 +80,13 @@ export function Profile({ studentId }: { studentId: string }) {
                 <details className="school-card">
                   <summary className="cursor-pointer font-semibold">{label('collection')}</summary>
                   <Resource<SchemaCollectionPolicy> path={path + '/controls'}>
-                    {settings => <Collection value={settings} path={path} />}
+                    {settings => (
+                      <Collection
+                        value={settings}
+                        path={path}
+                        onSaved={() => setCollectionVersion(version => version + 1)}
+                      />
+                    )}
                   </Resource>
                 </details>
               )}
@@ -93,7 +101,12 @@ export function Profile({ studentId }: { studentId: string }) {
                 </details>
               )}
               {can('manage_student_data') && (
-                <StudentData path={path} name={student.name} refresh={refreshChild} />
+                <StudentData
+                  collectionVersion={collectionVersion}
+                  path={path}
+                  name={student.name}
+                  refresh={refreshChild}
+                />
               )}
               <details className="school-card">
                 <summary className="cursor-pointer font-semibold">{label('accessOnly')}</summary>

@@ -9,7 +9,15 @@ import { schoolSend } from '../api'
 
 const categories = ['progress', 'reasoning', 'suggestions'] as const
 
-export function Collection({ value, path }: { value: SchemaCollectionPolicy; path: string }) {
+export function Collection({
+  value,
+  path,
+  onSaved,
+}: {
+  value: SchemaCollectionPolicy
+  path: string
+  onSaved: () => void
+}) {
   const { t: label } = useTranslation('school-family')
   const [state, setState] = useState<string>()
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -32,6 +40,7 @@ export function Collection({ value, path }: { value: SchemaCollectionPolicy; pat
     try {
       await schoolSend(path + '/controls', 'PUT', body)
       setState('saved')
+      onSaved()
     } catch {
       setState('error')
     }

@@ -14,11 +14,17 @@ interface DataProps {
   refresh: () => void
 }
 
-export function StudentData({ path, ...props }: DataProps) {
+export function StudentData({
+  path,
+  collectionVersion,
+  ...props
+}: DataProps & { collectionVersion: number }) {
   const { t: label } = useTranslation('school-family')
   const [open, setOpen] = useState(false)
+  // Refresh erased records without losing a parent's unfinished age correction.
+  const [age, setAge] = useState<string>()
   return (
-    <Resource<SchemaSchoolData> path={path + '/data'}>
+    <Resource<SchemaSchoolData> key={collectionVersion} path={path + '/data'}>
       {data => (
         <>
           {data.pending && <p role="status">{label('pendingRemoval')}</p>}
@@ -28,9 +34,15 @@ export function StudentData({ path, ...props }: DataProps) {
               {label('providerRemoval')}
             </p>
           )}
-          <details className="school-card" onToggle={event => setOpen(event.currentTarget.open)}>
+          <details
+            open={open}
+            className="school-card"
+            onToggle={event => setOpen(event.currentTarget.open)}
+          >
             <summary className="cursor-pointer font-semibold">{label('inspect')}</summary>
-            {open && <Records path={path + '/data'} data={data} {...props} />}
+            {open && (
+              <Records age={age} setAge={setAge} path={path + '/data'} data={data} {...props} />
+            )}
           </details>
         </>
       )}
@@ -38,7 +50,18 @@ export function StudentData({ path, ...props }: DataProps) {
   )
 }
 
-function Records({ path, name, refresh, data }: DataProps & { data: SchemaSchoolData }) {
+function Records({
+  path,
+  name,
+  refresh,
+  data,
+  age,
+  setAge,
+}: DataProps & {
+  data: SchemaSchoolData
+  age: string | undefined
+  setAge: (value: string) => void
+}) {
   const { t: label, i18n } = useTranslation('school-family')
   const [confirm, setConfirm] = useState(false)
   const [state, setState] = useState<string>()
@@ -92,7 +115,8 @@ function Records({ path, name, refresh, data }: DataProps & { data: SchemaSchool
                 type="number"
                 className="school-field"
                 name="age"
-                defaultValue={data.preferences.age}
+                value={age ?? data.preferences.age}
+                onChange={event => setAge(event.target.value)}
                 required
                 min={6}
                 max={15}
