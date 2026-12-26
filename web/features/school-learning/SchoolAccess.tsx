@@ -10,6 +10,7 @@ import {
   type AuthStatus,
 } from '@/lib/auth'
 import { requestJson } from '@/shared/api/client'
+import { isApiError } from '@/shared/api/errors'
 import { flushSync } from 'react-dom'
 import type { SchemaSchoolPortal, SchemaSchoolToday } from '@/contracts/generated/api'
 import { loadToday, mayLoadToday } from './access'
@@ -21,6 +22,7 @@ type Session =
       key: string
       actor: string
       concealed?: boolean
+      reconnecting?: string
       today?: SchemaSchoolToday
     }
   | { status: 'loading' | 'unavailable' }
@@ -33,11 +35,15 @@ export function SchoolAccess({ children }: { children: ReactNode }) {
   const { modules, error } = useModules()
   const pathname = usePathname()
   const inSchool = pathname === '/school' || pathname.startsWith('/school/')
+  const lesson = pathname.startsWith('/school/learn/') ? pathname : undefined
   const [result, setResult] = useState<{ inSchool: boolean; session: Session }>()
   const [concealed, setConcealed] = useState(false)
 
   // Never reuse a previous principal's data across a gate or route transition.
-  if (result && (error || result.inSchool !== inSchool)) setResult(undefined)
+  const retrying = result?.session.status === 'ready' && result.session.reconnecting
+  if (result && (error || result.inSchool !== inSchool || (retrying && retrying !== lesson))) {
+    setResult(undefined)
+  }
 
   useEffect(() => {
     if (!modules || error) return
@@ -51,7 +57,18 @@ export function SchoolAccess({ children }: { children: ReactNode }) {
         : await fetchAuthStatus()
       const denied = { status: 'unavailable' } as const
       if (signal.aborted || !auth?.enabled || !auth.authenticated || !auth.user_id) return denied
-      if (mayLoadToday(auth, inventory)) {
+      const learner = mayLoadToday(auth, inventory)
+      if (lesson) {
+        // A confirmed change must clear the old draft even if the new
+        // learner's assignment lookup then encounters a network failure.
+        setResult(previous =>
+          previous?.session.status === 'ready' &&
+          (!learner || previous.session.actor !== auth.user_id)
+            ? undefined
+            : previous
+        )
+      }
+      if (learner) {
         const today = await loadToday(signal, auth.user_id)
         return today
           ? { status: 'ready', portal: 'learner', key: auth.user_id, actor: auth.user_id, today }
@@ -75,7 +92,6 @@ export function SchoolAccess({ children }: { children: ReactNode }) {
       active = new AbortController()
       const { signal } = active
       void resolve(signal)
-        .catch((): Session => ({ status: 'unavailable' }))
         .then(session => {
           if (signal.aborted) return
           setResult({ inSchool, session })
@@ -83,6 +99,31 @@ export function SchoolAccess({ children }: { children: ReactNode }) {
           if (inSchool && session.status === 'ready') {
             refreshTimer = setTimeout(refresh, session.portal === 'parent' ? 5000 : 30000)
           }
+        })
+        .catch(failure => {
+          if (signal.aborted) return
+          const retryable =
+            isApiError(failure) &&
+            failure.retryable &&
+            ((failure.status === undefined && failure.code === 'network_error') ||
+              failure.status === 408 ||
+              failure.status === 429 ||
+              (failure.status ?? 0) >= 500)
+          // Only an already mounted exercise can keep its local draft.
+          // Hidden work stays concealed until a fresh authorised response.
+          setResult(previous => {
+            const session = previous?.session
+            if (
+              retryable &&
+              lesson &&
+              session?.status === 'ready' &&
+              session.portal === 'learner'
+            ) {
+              return { inSchool, session: { ...session, reconnecting: lesson } }
+            }
+            return { inSchool, session: { status: 'unavailable' } }
+          })
+          if (inSchool && retryable) refreshTimer = setTimeout(refresh, 5000)
         })
     }
     function onBoundary() {
@@ -114,6 +155,7 @@ export function SchoolAccess({ children }: { children: ReactNode }) {
     }
     // useModules already refreshes on focus. Keep controls mounted during that check.
     refresh()
+    if (inSchool) window.addEventListener('online', refresh)
     window.addEventListener('storage', onStorage)
     window.addEventListener(AUTH_BOUNDARY_KEY, onBoundary)
     window.addEventListener('pagehide', onHide)
@@ -122,13 +164,14 @@ export function SchoolAccess({ children }: { children: ReactNode }) {
     return () => {
       active.abort()
       clearTimeout(refreshTimer)
+      window.removeEventListener('online', refresh)
       window.removeEventListener('storage', onStorage)
       window.removeEventListener(AUTH_BOUNDARY_KEY, onBoundary)
       window.removeEventListener('pagehide', onHide)
       window.removeEventListener('pageshow', onShow)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [modules, error, inSchool])
+  }, [modules, error, inSchool, lesson])
 
   const session: Session = error
     ? { status: 'unavailable' }

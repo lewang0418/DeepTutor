@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { randomUuid } from '@/lib/random-uuid'
 import { isApiError } from '@/shared/api/errors'
 import { schoolSend } from '../api'
+import { useSchoolSession } from '../SchoolAccess'
 import { inaccessible, type Answer, type Draft, type Outcome, type Submission } from './common'
 
 type Confirmation = 'saved' | 'saving' | 'unsaved' | 'conflict'
@@ -20,14 +21,30 @@ export function useLessonDraft(sessionId: string, initial: Draft, onInvalid: () 
   const submission = useRef<Submission | null>(null)
   const controller = useRef<AbortController | null>(null)
   const conflict = useRef(false)
+  const session = useSchoolSession()
+  const today = session.status === 'ready' ? session.today : undefined
+  const awaitingAccess =
+    session.status === 'ready' && Boolean(session.concealed || session.reconnecting)
+  const paused = useRef(awaitingAccess)
+  useLayoutEffect(() => {
+    paused.current = awaitingAccess
+  }, [awaitingAccess])
 
   const save = useCallback(async (): Promise<boolean> => {
     if (saving.current) return saving.current
     if (!controller.current || conflict.current) return false
+    if (paused.current) {
+      if (pending.current) setStatus('unsaved')
+      return false
+    }
     const signal = controller.current.signal
     const commit = async () => {
       try {
         while (pending.current && !signal.aborted) {
+          if (paused.current) {
+            setStatus('unsaved')
+            return false
+          }
           const response = pending.current
           setStatus('saving')
           const saved = await schoolSend<Draft>(
@@ -70,16 +87,25 @@ export function useLessonDraft(sessionId: string, initial: Draft, onInvalid: () 
   useEffect(() => {
     const active = new AbortController()
     controller.current = active
-    function reconnect() {
-      if (pending.current) void save()
-    }
-    window.addEventListener('online', reconnect)
     return () => {
       active.abort()
       if (timer.current) clearTimeout(timer.current)
-      window.removeEventListener('online', reconnect)
     }
   }, [save])
+
+  useEffect(() => {
+    // The browser's online event alone cannot confirm the same learner
+    // and scope. Wait for SchoolAccess to refresh the assignment list.
+    function reconnect() {
+      if (pending.current) void save()
+    }
+    if (today) {
+      if (!paused.current) reconnect()
+      return
+    }
+    window.addEventListener('online', reconnect)
+    return () => window.removeEventListener('online', reconnect)
+  }, [save, today])
 
   function edit(value: Answer) {
     if (submission.current || conflict.current) return

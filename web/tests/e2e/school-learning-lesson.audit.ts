@@ -358,3 +358,38 @@ test('Withholds malformed partitions and keeps an available alternative and the 
   await expect(input).toHaveValue('Oma keskeneräinen vastaus')
   expect(fixture.commands).toEqual(['start', 'start', 'start'])
 })
+
+test('An offline focus change keeps an unsaved answer until the connection returns', async ({
+  page,
+}) => {
+  test.setTimeout(60000)
+  const fixture = await setup(page, 'modern', 'light')
+  await page.goto('/school/learn/school-session-one', { waitUntil: 'domcontentloaded' })
+  const input = page.getByRole('textbox', { name: 'Perustele' })
+  await expect(input).toBeVisible({ timeout: 30000 })
+  const note = 'Oma perustelu katkon aikana'
+  const revision = fixture.view.draft.revision
+  let down = true
+  let offlineRefreshes = 0
+  await page.route('**/api/**', route => {
+    const path = new URL(route.request().url()).pathname
+    if (down && path === '/api/modules') offlineRefreshes++
+    return down ? route.abort('internetdisconnected') : route.fallback()
+  })
+  await page.context().setOffline(true)
+  await input.fill(note)
+  await expect(page.getByText('Työtä ei ole vielä tallennettu.', { exact: false })).toBeVisible()
+  await page.evaluate(async () => {
+    window.dispatchEvent(new Event('focus'))
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  })
+  await expect(input).toHaveValue(note)
+  down = false
+  const refreshed = page.waitForResponse(r => new URL(r.url()).pathname === '/api/modules')
+  await page.context().setOffline(false)
+  expect((await refreshed).ok()).toBe(true)
+  await expect.poll(() => fixture.view.draft.response.reasoning).toBe(note)
+  await expect(input).toHaveValue(note)
+  expect(offlineRefreshes).toBe(0)
+  expect(fixture.view.draft.revision).toBe(revision + 1)
+})

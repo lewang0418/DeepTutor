@@ -41,6 +41,17 @@ function reload() {
   subscribers.forEach(refresh => refresh())
 }
 
+// A focus refresh is optional. Replacing a loaded inventory with an offline
+// error would unmount any active form, including its unsaved draft.
+function refreshOnFocus() {
+  if (!navigator.onLine) {
+    window.addEventListener('online', reload, { once: true })
+    return
+  }
+  window.removeEventListener('online', reload)
+  reload()
+}
+
 export function useModules() {
   const [modules, setModules] = useState<ModuleStatus[] | null>(null)
   const [error, setError] = useState(false)
@@ -48,10 +59,13 @@ export function useModules() {
   useEffect(() => {
     const refresh = () => setRevision(value => value + 1)
     subscribers.add(refresh)
-    window.addEventListener('focus', reload)
+    window.addEventListener('focus', refreshOnFocus)
     return () => {
       subscribers.delete(refresh)
-      if (!subscribers.size) window.removeEventListener('focus', reload)
+      if (!subscribers.size) {
+        window.removeEventListener('focus', refreshOnFocus)
+        window.removeEventListener('online', reload)
+      }
     }
   }, [])
   useEffect(() => {

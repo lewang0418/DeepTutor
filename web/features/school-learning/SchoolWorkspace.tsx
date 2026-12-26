@@ -43,8 +43,20 @@ export function SchoolWorkspace({ children }: { children: ReactNode }) {
       hidden={session.concealed}
       className="school-page h-full min-w-0 overflow-auto bg-background text-foreground"
     >
-      <SchoolLanguage learner={portal === 'learner'}>{children}</SchoolLanguage>
+      <SchoolLanguage learner={portal === 'learner'}>
+        {session.reconnecting && <Reconnecting />}
+        {children}
+      </SchoolLanguage>
     </div>
+  )
+}
+
+function Reconnecting() {
+  const { t: lessonText } = useTranslation('school-lessons', { lng: 'fi' })
+  return (
+    <p role="status" lang="fi" className="mx-auto max-w-5xl px-4 pt-4">
+      {lessonText('reconnecting')}
+    </p>
   )
 }
 
