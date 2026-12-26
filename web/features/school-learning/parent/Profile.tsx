@@ -17,6 +17,7 @@ import { Collection, Providers } from './Privacy'
 
 export function Profile({ studentId }: { studentId: string }) {
   const { t: label } = useTranslation('school-family')
+  const { t: progressText } = useTranslation('school-mastery')
   const path = '/students/' + encodeURIComponent(studentId)
   const [collectionVersion, setCollectionVersion] = useState(0)
   return (
@@ -99,6 +100,17 @@ export function Profile({ studentId }: { studentId: string }) {
                     )}
                   </Resource>
                 </details>
+              )}
+              {can('view_reports') && can('manage_student_data') && (
+                <Link
+                  href={
+                    '/school/parent/evaluation?student=' + encodeURIComponent(student.student_id)
+                  }
+                  prefetch={false}
+                  className="school-action"
+                >
+                  {progressText('assessment')}
+                </Link>
               )}
               {can('manage_student_data') && (
                 <StudentData

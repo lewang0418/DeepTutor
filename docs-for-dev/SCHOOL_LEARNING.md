@@ -70,15 +70,17 @@ Readable PDF text is extracted locally. Scans and photographs need either manual
 
 Open the published assignment to remove material. Preview and confirm the narrower selection. Older links will require the current version. Later textbook additions never broaden a published task. Create a separate assignment for extra material.
 
-The learner can inspect **Omat tehtävät** (My assignments), choose **Avaa tehtävä** (Open assignment) and select a printed page. Only the assigned regions are visible. Close the preview to return to the same task.
+The learner can inspect **Omat tehtävät** (My assignments), choose **Avaa tehtävä** (Open assignment) and select a printed page. **Näytä teksti** (Show text) displays the verified wording of the selected regions. Focus the preview and use Page Down to read a tall page. Press Escape to return to the same task.
 
 ## Practise a lesson
 
-1. Sign in as the learner. In **Tänään** (Today), find the Finnish goal and choose **Aloita** (Start) or **Jatka** (Continue). One exercise opens at a time.
+1. Sign in as the learner. In **Tänään** (Today), find the Finnish goal and choose **Aloita** (Start) or **Jatka** (Continue). The highlighted button gives priority to unfinished work. You can also choose another available goal. One exercise opens at a time.
 2. Choose **Näytä kirja** (Show book) to check the selected part of the printed page. If available, **English** adds the translated instructions beside the Finnish. Translation preserves independent work.
 3. Choose or type an answer. When asked to **Perustele** (Explain), write a reason or use **Lisää suikaleet** (Add strips) to compare parts of a whole. A drawing is an additional way to show work. The app does not infer a mathematical explanation from handwriting.
 4. Wait for **Tallennettu** (Saved) before switching devices. Edits awaiting confirmation live only in this tab. Choose **Tarkista** (Check) to submit. If confirmation is interrupted, keep the page open and retry the same answer to recover the result.
 5. Choose **Seuraava tehtävä** (Next exercise) or **Lopeta** (Finish). The summary shows how many exercises are complete. A learner can return to unfinished work within the daily time limit.
+
+If the connection drops, leave the exercise open. The app checks the learner and assignment again before saving. A different account, removed assignment or changed scope cannot continue that draft.
 
 The core practice uses checked Grade 4 fraction problems and works without an external provider. With separate parental approval, the configured model can select a checked variant or explanation using a short verified excerpt and permitted mathematical cues. The learner’s name, answer, drawings and history stay out of those requests.
 
@@ -90,6 +92,28 @@ The core practice uses checked Grade 4 fraction problems and works without an ex
 4. Two independent first errors on different problems for the same goal and difficulty lead to simpler practice. A correct answer with help keeps that level. Solving a fresh simpler problem independently brings back the original difficulty. The exercise count can grow to include these extra steps.
 
 The local hint and diagram work without provider access. **Selitä lisää** (Explain more) requires separate approval for tutoring. Closing a hint keeps the current answer. A learner can finish for now if there is no new checked problem available.
+
+## Check progress and return for review
+
+On **Tänään** (Today), open **Edistymiseni** (My progress). Match the book and due date. Each skill shows the highest level demonstrated, the parent's target and the latest result. **Ei vielä kokeiltu** means the skill has not been assessed. Completing the activities does not by itself establish the target.
+
+| Level | What the learner demonstrates |
+|---|---|
+| 1 · Muistan | Two independent recalls on different prompts |
+| 2 · Ymmärrän | A correct independent explanation in words or an equivalent diagram |
+| 3 · Sovellan | At least three independent successes in the latest four different familiar problems |
+| 4 · Osaan uudessa tilanteessa | Two new situations solved independently with correct reasoning |
+| 5 · Osaan vielä myöhemminkin | After seven days at level 4, an independent teach-back and at least four independent successes in a set of five fresh problems |
+
+Each level builds on the previous one. Only the first answer to a distinct problem counts towards these thresholds. English translation preserves independence. A hint or prior maths teaching makes an answer assisted. A correction can lead to another chance on a fresh problem. Expand **Miten tämä arvioitiin?** to see how the results were assessed.
+
+Look under **Kertaus** (Review) for due work. The short check two or three days after practice is separate from the seven-day check. A missed check stays untested. A later check records the actual delay. Use **Harjoittele** to work on a gap, including after a target has been met. Progress recording must be enabled for saved evidence and scheduled reviews.
+
+### Observe a session
+
+A parent with permission to view reports and manage student data can open the child's profile and select **Observe a practice session**. Find the book, due date and skill, then choose **Observe next session** before the child starts a new session. Cancel the request here if plans change.
+
+For each first answer, mark the reference and whether an adult taught the maths beforehand. Setup, encouragement and help after submission do not count as earlier teaching. Match the references in the same view. Select **Unsure** when needed. Missing or conflicting observations cannot establish independence. Keep names, answers and notes off the local sheet and discard it after matching.
 
 ## Storage and recovery
 
@@ -123,7 +147,7 @@ school_recovery restore "$ARCHIVE" "$CANDIDATE" \
 
 The verifier checks file digests, registration IDs and owners, rebases restored workspace paths beneath the isolated destination, verifies database integrity and compares all prior school rows through migration. It applies current deletions, guardian restrictions, collection rules and expiry. It removes unreferenced generated files from the offline copy, checks the retained textbook images and required original uploads against their recorded checksums, clears external approvals and reopens the store twice. Reapprove each provider explicitly after review. Changed identities or account credentials require an up-to-date backup. An invalid destination is refused before extraction. A failed verification leaves the candidate in quarantine. Do not remove the marker to bypass a failed verification.
 
-If source revisions, assigned material, profile settings, credentials or grants have since changed, an older snapshot can be unsuitable. The verifier leaves it offline. Use a current household backup. A category cleared before a later opt-in stays cleared. Restored imports can run locally only. An interrupted provider call needs review before further processing.
+If source revisions, assigned material, profile settings, observed teaching decisions, credentials or grants have since changed, an older snapshot can be unsuitable. The verifier leaves it offline. Use a current household backup. Restoring drops observation requests that were cancelled, consumed or lost permission. A category cleared before a later opt-in stays cleared. Restored imports can run locally only. An interrupted provider call needs review before further processing.
 
 The verifier rebases registered paths and gives each custom workspace catalogue a private creation directory. Before starting the candidate, review `DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS` and any deployment path overrides. Remove references to the original installation from the candidate environment. If non-admin users need external directories, allow only the specific restored paths that the administrator has approved for shared use. Never allow the entire backup or runtime directory. Test each registration under its actual owner.
 

@@ -222,6 +222,24 @@ it('removes protected state on a revoked history restore', async () => {
   )
 })
 
+it('clears a scheduled review that is no longer eligible on focus', async () => {
+  render(<ExerciseWorkspace sessionId="session1" />)
+  await screen.findByText(question)
+  mock.get.mockRejectedValue(
+    new ApiError({
+      scope: 'session',
+      code: 'REVIEW_UNAVAILABLE',
+      status: 409,
+      retryable: false,
+      message: 'Review unavailable',
+    })
+  )
+  act(() => window.dispatchEvent(new Event('focus')))
+  expect(await screen.findByText(fi.unavailable)).toBeVisible()
+  expect(screen.queryByText(question)).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: fi.today })).toHaveAttribute('href', '/school/today')
+})
+
 it('only offers Finish at a strict limit and tells completed from remaining', async () => {
   mock.get.mockResolvedValue({
     ...initial,
@@ -374,6 +392,10 @@ it('offers a safe stop if no verified variant exists and keeps the accepted answ
   render(<ExerciseWorkspace sessionId="session1" />)
   await user.click(await screen.findByRole('button', { name: 'Seuraava tehtävä' }))
   expect(await screen.findByText(/uutta tarkistettua tehtävää/i)).toBeVisible()
+  expect(screen.getByRole('link', { name: fi.practice })).toHaveAttribute(
+    'href',
+    '/school/practice'
+  )
   expect(screen.getByText(outcome.feedback)).toBeVisible()
   expect(screen.getByRole('button', { name: 'Lopeta' })).toBeEnabled()
 })
@@ -405,7 +427,7 @@ it('closes historical work when a fresh policy withholds saved reasoning', async
         outcome,
         question,
         printed_page: 42,
-        answer: { answer: '⅓', reasoning: 'Yksityinen perustelu' },
+        answer: { answer: '1/11', reasoning: 'Yksityinen perustelu' },
       }
     return {
       ...initial,
@@ -421,6 +443,12 @@ it('closes historical work when a fresh policy withholds saved reasoning', async
   await user.click(await screen.findByText('Aiemmat vastaukset'))
   await user.click(await screen.findByRole('button', { name: 'Näytä vastaukseni' }))
   expect(await screen.findByText('Yksityinen perustelu')).toBeVisible()
+  expect(screen.getByText(question)).toHaveAttribute('aria-hidden', 'true')
+  expect(
+    screen.getByText('Kumpi on suurempi, yksi kolmasosa vai yksi neljäsosa? Perustele.')
+  ).toBeInTheDocument()
+  expect(screen.getByText('1/11')).toHaveAttribute('aria-hidden', 'true')
+  expect(screen.getByText('1 jaettuna luvulla 11')).toBeInTheDocument()
   reasoning = false
   fireEvent(window, new Event('focus'))
   await waitFor(() => expect(screen.queryByText('Yksityinen perustelu')).not.toBeInTheDocument())

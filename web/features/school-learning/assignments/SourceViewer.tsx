@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { ChevronLeft } from 'lucide-react'
 import { apiFetch } from '@/shared/api/client'
 import { schoolHeaders } from '../api'
+import { MathText } from '../MathText'
 
 type Props = {
   assignmentId: string
@@ -15,7 +16,7 @@ type Props = {
   onUnavailable?: () => void
 }
 
-type Result = { path: string; url?: string; printed?: number }
+type Result = { path: string; url?: string; printed?: number; text?: string }
 
 export function SourceViewer({
   assignmentId,
@@ -26,6 +27,7 @@ export function SourceViewer({
 }: Props) {
   const { t: label } = useTranslation('school-assignments', { lng: 'fi' })
   const [result, setResult] = useState<Result>()
+  const [showText, setShowText] = useState(false)
   const [retry, setRetry] = useState(0)
   const back = useRef<HTMLButtonElement>(null)
   const unavailable = useRef(onUnavailable)
@@ -64,23 +66,31 @@ export function SourceViewer({
       try {
         const response = await apiFetch(validate ? assignment + '/time' + query : path, {
           cache: 'no-store',
-          headers: schoolHeaders(),
+          headers: {
+            ...schoolHeaders(),
+            ...(!validate && showText ? { Accept: 'text/plain' } : {}),
+          },
           signal,
         })
         denied = [401, 403, 404, 409].includes(response.status)
         if (!response.ok) throw new Error()
         if (!validate) {
           const printed = Number(response.headers.get('X-School-Printed'))
-          if (
-            !Number.isInteger(printed) ||
-            printed < 1 ||
-            response.headers.get('Content-Type') !== 'image/png'
-          )
-            throw new Error()
-          const image = await response.blob()
-          if (signal.aborted) return
-          url = URL.createObjectURL(image)
-          setResult({ path, url, printed })
+          if (!Number.isInteger(printed) || printed < 1) throw new Error()
+          const format = response.headers.get('Content-Type')?.split(';')[0]
+          if (showText) {
+            if (format !== 'text/plain') throw new Error()
+            const text = await response.text()
+            if (signal.aborted) return
+            if (!text.trim()) throw new Error()
+            setResult({ path, printed, text })
+          } else {
+            if (format !== 'image/png') throw new Error()
+            const image = await response.blob()
+            if (signal.aborted) return
+            url = URL.createObjectURL(image)
+            setResult({ path, url, printed })
+          }
         }
         if (!signal.aborted) timer = window.setTimeout(() => void request(true), 5000)
       } catch {
@@ -99,7 +109,7 @@ export function SourceViewer({
       document.removeEventListener('visibilitychange', reload)
       events.forEach(event => window.removeEventListener(event, reload))
     }
-  }, [assignment, path, query, retry])
+  }, [assignment, path, query, retry, showText])
   const active = result?.path === path ? result : undefined
   return (
     <section
@@ -118,23 +128,46 @@ export function SourceViewer({
           <ChevronLeft size={18} aria-hidden />
           {label('closeSource')}
         </button>
+        <button
+          type="button"
+          className="school-action"
+          onClick={() => {
+            setResult(undefined)
+            setShowText(current => !current)
+          }}
+        >
+          {label(showText ? 'showPicture' : 'showText')}
+        </button>
         {active?.printed && (
           <h3 className="font-semibold">{label('printed', { n: active.printed })}</h3>
         )}
       </div>
       {!active ? (
         <p role="status">{label('loading')}</p>
-      ) : active.url ? (
-        <div className="max-h-[70dvh] overflow-auto rounded-xl bg-muted">
-          <Image
-            src={active.url}
-            alt={label('original', { n: active.printed })}
-            unoptimized
-            width={1200}
-            height={1800}
-            className="h-auto w-full"
-            onError={() => setResult({ path })}
-          />
+      ) : active.url || active.text ? (
+        <div
+          role="region"
+          aria-label={label('scrollPage', { n: active.printed })}
+          tabIndex={0}
+          className="max-h-[70dvh] overflow-auto rounded-xl bg-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {active.text ? (
+            <p className="whitespace-pre-wrap [overflow-wrap:anywhere] p-4">
+              <MathText value={active.text} />
+            </p>
+          ) : (
+            active.url && (
+              <Image
+                src={active.url}
+                alt={label('original', { n: active.printed })}
+                unoptimized
+                width={1200}
+                height={1800}
+                className="h-auto w-full"
+                onError={() => setResult({ path })}
+              />
+            )
+          )}
         </div>
       ) : (
         <div role="alert" className="space-y-2">

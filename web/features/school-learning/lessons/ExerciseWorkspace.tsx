@@ -200,6 +200,11 @@ function Lesson({ view, refresh, invalidate, replace, reload, discard }: LessonP
           role="alert"
         >
           <p>{lessonText(clock.error ? 'balanceError' : (actionError ?? 'unavailable'))}</p>
+          {actionError === 'noVariant' && !clock.error && !stopped && view.save_progress && (
+            <Link href="/school/practice" className={primary}>
+              {lessonText('practice')}
+            </Link>
+          )}
           <button
             type="button"
             className={secondary}

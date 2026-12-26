@@ -1,21 +1,25 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { BookOpen, ChevronLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { SchemaAssignmentSummary as Assignment } from '@/contracts/generated/api'
 import { schoolGet } from '../api'
-import { StartLessons } from '../lessons/StartLesson'
+import { StartLessons, type LessonPriority, type LessonAction } from '../lessons/StartLesson'
 import { field } from '../textbooks/NewBook'
 import { AssignmentFacts, dateLabel } from './AssignmentFacts'
 
 const SourceViewer = dynamic(() => import('./SourceViewer').then(mod => mod.SourceViewer))
 
-function AssignmentGoals({ assignment }: { assignment: Assignment }) {
+function AssignmentGoals({ assignment, ...actions }: { assignment: Assignment } & LessonPriority) {
   return (
-    <StartLessons assignmentId={assignment.assignment_id}>
+    <StartLessons
+      assignmentId={assignment.assignment_id}
+      context={assignment.book_title + ' · ' + dateLabel(assignment.deadline)}
+      {...actions}
+    >
       <ul className="space-y-2">
         {assignment.objectives.map(goal => (
           <li key={goal.objective_id} lang="fi">
@@ -127,6 +131,14 @@ export function TodayAssignments({ assignments, full = false }: Props) {
   const visible = assignments.filter(
     item => filter === 'all' || item.overdue === (filter === 'overdue')
   )
+  const [actions, setActions] = useState<Record<string, LessonAction>>({})
+  const onAction = useCallback((id: string, action: LessonAction) => {
+    setActions(previous => (previous[id] === action ? previous : { ...previous, [id]: action }))
+  }, [])
+  // Prefer returning to unfinished work, then follow the visible due-date order.
+  const primary =
+    visible.find(item => actions[item.assignment_id] === 'ongoing') ??
+    visible.find(item => actions[item.assignment_id] === 'new')
   const buttons = useRef(new Map<string, HTMLButtonElement>())
   function close() {
     setSelected(undefined)
@@ -197,7 +209,11 @@ export function TodayAssignments({ assignments, full = false }: Props) {
                 {assignment.balance.mode === 'limited' &&
                   ' · ' + label('plus', { n: assignment.balance.extension_seconds / 60 })}
               </p>
-              <AssignmentGoals assignment={assignment} />
+              <AssignmentGoals
+                assignment={assignment}
+                highlight={assignment === primary}
+                onAction={onAction}
+              />
               <button
                 type="button"
                 className="school-action"

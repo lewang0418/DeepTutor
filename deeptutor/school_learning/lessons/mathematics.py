@@ -100,7 +100,11 @@ class Problem(BaseModel):
 
     @property
     def reason_required(self) -> bool:
-        return self.kind not in {"familiar", "recall"}
+        # Delayed accuracy is assessed separately from the required teach-back.
+        return self.kind not in {"familiar", "recall", "delayed"}
+
+    def needs_reason(self, *, correction: bool) -> bool:
+        return self.reason_required or (correction and self.kind in {"familiar", "delayed"})
 
     @property
     def problem_id(self) -> str:
@@ -232,28 +236,35 @@ def candidates(family: Concept, kind: ProblemKind, difficulty: Level) -> Iterato
         for a in range(2, b)
         if (a, b) != primary and (family != "equivalence" or b % a == 0)
     ]
-    templates = _TEMPLATES[kind]
-    if difficulty == "simpler" and "strips" in templates:
-        templates = ("strips",)
+    # Keep the first simpler activities visual. Exhausting the three strip
+    # pairs for equivalent fractions need not end work on the same small numbers.
+    groups: tuple[tuple[Template, ...], ...] = (_TEMPLATES[kind],)
+    if difficulty == "simpler" and kind == "familiar":
+        groups = (("strips",), ("pieces",), ("quantity",))
+    elif difficulty == "simpler" and "strips" in _TEMPLATES[kind]:
+        groups = (("strips",),)
     seen = set()
-    for i, (a, b) in enumerate(pairs):
-        for template in templates:
-            if template == "loaves" and i > 0:
-                continue
-            left, right = (
-                (b, a) if i % 2 and family == "unit_comparison" and template != "number" else (a, b)
-            )
-            p = Problem(
-                family=family,
-                kind=kind,
-                difficulty=difficulty,
-                template=template,
-                left=left,
-                right=right,
-            )
-            if p.problem_id not in seen:
-                seen.add(p.problem_id)
-                yield p
+    for templates in groups:
+        for i, (a, b) in enumerate(pairs):
+            for template in templates:
+                if template == "loaves" and i > 0:
+                    continue
+                left, right = (
+                    (b, a)
+                    if i % 2 and family == "unit_comparison" and template != "number"
+                    else (a, b)
+                )
+                p = Problem(
+                    family=family,
+                    kind=kind,
+                    difficulty=difficulty,
+                    template=template,
+                    left=left,
+                    right=right,
+                )
+                if p.problem_id not in seen:
+                    seen.add(p.problem_id)
+                    yield p
 
 
 def _phrase(text: str) -> str:
@@ -404,7 +415,7 @@ def assess(problem: Problem, response: LessonAnswer, *, correction: bool = False
 
     if correct is False and _compared_denominators(problem, response):
         return Evaluation(False, False)
-    if not problem.reason_required and not (correction and problem.kind == "familiar"):
+    if not problem.needs_reason(correction=correction):
         return Evaluation(correct, None)
     key_type = (
         "loaves"

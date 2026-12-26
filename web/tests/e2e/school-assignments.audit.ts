@@ -180,11 +180,19 @@ async function setup(page: Page, layout: string, theme: string) {
       return state.revoked ? route.fulfill({ status: 409, json: {} }) : json(summary.balance)
     if (path === '/api/school/assignments/a/pages/p42/source') {
       if (state.revoked) return route.fulfill({ status: 409, json: {} })
+      if (route.request().headers().accept === 'text/plain') {
+        expect(new URL(route.request().url()).searchParams.get('scope_version')).toBe('1')
+        return route.fulfill({
+          contentType: 'text/plain; charset=utf-8',
+          headers: { 'X-School-Printed': '42' },
+          body: 'Kumpi on suurempi, ⅓ vai 1/11?',
+        })
+      }
       return route.fulfill({
         contentType: 'image/png',
         headers: { 'X-School-Printed': '42' },
         body: Buffer.from(
-          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+          'iVBORw0KGgoAAAANSUhEUgAAAAwAAABICAIAAABN3oPKAAAAMklEQVR4nO3QsQ0AMAjEQPD+O38kFoA6smtX10lqi/VwkmCiDuGEBEiABEiABEjA1wQPDHQDjS1N4mgAAAAASUVORK5CYII=',
           'base64'
         ),
       })
@@ -282,7 +290,22 @@ for (const layout of ['classic', 'modern']) {
       await expect(back).toBeFocused({ timeout: 20000 })
       await expect(panel.getByRole('img', { name: 'Oppikirjan sivu 42' })).toBeVisible()
       await noOverflow()
-      await back.press('Escape')
+      await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
+      const scroll = panel.getByRole('region', { name: 'Selaa sivua 42' })
+      await back.press('Tab')
+      await expect(button('Näytä teksti')).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(scroll).toBeFocused()
+      await page.keyboard.press('End')
+      await expect.poll(() => scroll.evaluate(node => node.scrollTop)).toBeGreaterThan(0)
+      await noOverflow()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Enter')
+      await expect(panel.getByText('Kumpi on suurempi, ⅓ vai 1/11?')).toBeVisible()
+      expect(await scroll.ariaSnapshot()).toContain('yksi kolmasosa vai 1 jaettuna luvulla 11')
+      await noOverflow()
+      await page.keyboard.press('Escape')
+      await page.evaluate(() => (document.documentElement.style.fontSize = '100%'))
       await expect(first).toBeFocused()
       await page.setViewportSize({ width: 1440, height: 900 })
       await first.click()

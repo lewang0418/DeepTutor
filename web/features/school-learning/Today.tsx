@@ -2,6 +2,7 @@
 
 import { PrivacyNotice } from './student/PrivacyNotice'
 import { useSchoolSession } from './SchoolAccess'
+import { DueReviews, ProgressLinks } from './mastery/DueReviews'
 import { TodayAssignments } from './assignments/TodayAssignments'
 import { BookOpenCheck } from 'lucide-react'
 import { useState } from 'react'
@@ -28,7 +29,10 @@ export function Today() {
           </button>
         </header>
         {assignments?.length ? (
-          <TodayAssignments assignments={assignments} />
+          <>
+            <TodayAssignments assignments={assignments} />
+            <DueReviews />
+          </>
         ) : (
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card px-5 py-12 text-center text-card-foreground">
             <span className="rounded-full bg-muted p-4">
@@ -37,6 +41,7 @@ export function Today() {
             <p className="text-xl font-medium">{schoolText('empty')}</p>
           </div>
         )}
+        <ProgressLinks />
         <PrivacyNotice language={language} />
       </div>
     </section>

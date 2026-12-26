@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Check } from 'lucide-react'
 import { scopedUrl } from '@/lib/workspace-scope'
@@ -18,9 +18,25 @@ interface Props {
   objectiveId?: string
   kind?: Start['kind']
   resume?: boolean
+  subtle?: boolean
+  describedBy?: string
 }
 
-export function StartLesson({ assignmentId, objectiveId, kind = 'normal', resume = false }: Props) {
+export type LessonAction = 'ongoing' | 'new' | null
+
+export interface LessonPriority {
+  highlight?: boolean
+  onAction?: (id: string, action: LessonAction) => void
+}
+
+export function StartLesson({
+  assignmentId,
+  objectiveId,
+  kind = 'normal',
+  resume = false,
+  subtle = false,
+  describedBy,
+}: Props) {
   const router = useRouter()
   const lessonText = useWords()
   const [state, setState] = useState<'ready' | 'pending' | 'failed'>('ready')
@@ -39,7 +55,13 @@ export function StartLesson({ assignmentId, objectiveId, kind = 'normal', resume
   }
   return (
     <div>
-      <button className={primary} type="button" disabled={state === 'pending'} onClick={begin}>
+      <button
+        className={subtle ? secondary : primary}
+        aria-describedby={describedBy}
+        type="button"
+        disabled={state === 'pending'}
+        onClick={begin}
+      >
         {lessonText(
           state === 'pending'
             ? 'loading'
@@ -60,16 +82,29 @@ export function StartLesson({ assignmentId, objectiveId, kind = 'normal', resume
 
 export function StartLessons({
   assignmentId,
+  context,
+  highlight = true,
+  onAction,
   children,
-}: {
+}: LessonPriority & {
   assignmentId: string
+  context?: string
   children?: ReactNode
 }) {
+  const descriptionId = useId()
+  const describe = (index: number) =>
+    [context && descriptionId, descriptionId + '-' + index].filter(Boolean).join(' ')
   const lessonText = useWords()
   const access = useSchoolSession()
   const today = access.status === 'ready' ? access.today : undefined
   const [iteration, setIteration] = useState(0)
   const [data, setData] = useState<ObjectiveStatus[] | null>()
+  const next =
+    data?.find(item => item.status === 'ongoing') ?? data?.find(item => item.status === 'new')
+  const action: LessonAction = next?.status === 'ongoing' ? 'ongoing' : next ? 'new' : null
+  useEffect(() => {
+    onAction?.(assignmentId, action)
+  }, [onAction, assignmentId, action])
   useEffect(() => {
     const controller = new AbortController()
     void schoolGet<ObjectiveStatus[]>(
@@ -115,33 +150,46 @@ export function StartLessons({
       </>
     )
   return (
-    <ul className="divide-y divide-border">
-      {data.map(item => (
-        <li
-          key={item.objective_id}
-          className="flex flex-wrap items-center justify-between gap-3 py-3"
-        >
-          <div className="min-w-0 flex-1">
-            <p>{item.objective}</p>
-            <span className="text-sm text-muted-foreground">
-              {item.completed} / {item.total}
-            </span>
-          </div>
-          {item.status === 'completed' && item.session_id ? (
-            <a className={secondary} href={lessonPath(item.session_id)}>
-              <Check size={19} aria-hidden />
-              {lessonText('finished')}
-            </a>
-          ) : (
-            <StartLesson
-              assignmentId={assignmentId}
-              objectiveId={item.objective_id}
-              resume={item.status === 'ongoing'}
-            />
-          )}
-        </li>
-      ))}
-    </ul>
+    <>
+      {context && (
+        <span hidden id={descriptionId}>
+          {context} ·
+        </span>
+      )}
+      <ul className="divide-y divide-border">
+        {data.map((item, index) => (
+          <li
+            key={item.objective_id}
+            className="flex flex-wrap items-center justify-between gap-3 py-3"
+          >
+            <div className="min-w-0 flex-1">
+              <p id={descriptionId + '-' + index}>{item.objective}</p>
+              <span className="text-sm text-muted-foreground">
+                {item.completed} / {item.total}
+              </span>
+            </div>
+            {item.status === 'completed' && item.session_id ? (
+              <a
+                className={secondary}
+                href={lessonPath(item.session_id)}
+                aria-describedby={describe(index)}
+              >
+                <Check size={19} aria-hidden />
+                {lessonText('finished')}
+              </a>
+            ) : (
+              <StartLesson
+                assignmentId={assignmentId}
+                objectiveId={item.objective_id}
+                resume={item.status === 'ongoing'}
+                subtle={!highlight || item !== next}
+                describedBy={describe(index)}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 

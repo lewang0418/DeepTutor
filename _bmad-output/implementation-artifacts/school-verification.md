@@ -104,3 +104,24 @@ The branch `feat/school-coaching` started at `217d72d8e`. Six stories add gradua
 ### Review and limits
 
 Review addressed pending adaptations after alternate entry, duplicate receipts, help disclosure, retention and verification of existing columns during the coaching migration. See [the coaching review](school-coaching-verification.md). One pre-existing narrow-screen formula scroll assertion failed intermittently in the separate Learning suite. An eight-run stress check reproduced it on both the original and new builds. All 18 Learning cases passed on the next full run and on each build in serial. The pilot still needs a Finnish reviewer, real assistive technology, appropriate task difficulty and a family trial.
+
+## Epic 6
+
+The branch `feat/school-mastery-progress` started at `cbe5128f8`. Seven stories connect saved responses, assistance and local observation to the five levels, progress, practice and scheduled recall. The family workflow uses separate permission checks for each child.
+
+### Checks and evidence
+
+- The full Python suite passed 17,028 tests and 31 subtests, with 136 skips and 68 warnings.
+- `npm --prefix web run check:fast` passed 1,538 Node and 1,990 Vitest tests with 59 existing lint warnings. All 34 school Chromium cases passed.
+- Scoped Ruff, mypy with imported packages skipped, ESLint, TypeScript, locale checks, architecture and import boundaries, generated requirements, OpenAPI and TypeScript contracts and documentation checks passed.
+- 429 focused Python checks and 66 focused school UI tests passed. All 18 existing learning Chromium checks passed. The isolated production build met all nine JavaScript budgets. The published contracts add four school paths and a negotiated plain-text alternative to the existing selected-page response.
+- A signed Chromium session selected a second assignment by due date. The learner saw a level-five target beside the untested result. Two first responses stayed unresolved until a parent identified one prior teaching event. The result then showed one assisted and one independent answer, below level one. The local automated accessibility scans of both role views found no definite violations.
+- A second learner submitted a response to an assignment from a separate verified six-page PDF. Neither signed learner could open the other's session. The version-five upgrade preserved the existing 95 rows. The new offline backup and restore verified 123 files, 12 workspaces, three learners, three links and 134 rows.
+- A signed controlled-clock rehearsal progressed through all five levels, including the two-day review, a seven-day teach-back and five fresh questions. Five correct delayed answers without a valid teach-back stayed at level four. Signed tests checked enrolment, authority changes, withdrawal of a required observation, partial review sets, actual delay, expired evidence, correction handling and the privacy of restored decisions.
+- In a live local browser a learner went offline with an unconfirmed explanation, changed focus, stayed offline through a 30-second gate refresh, then reconnected. One save survived reload. The gate and form tests also covered a changed learner, scope or permission, a hidden tab and denied access. A parent clearing optional records saw an immediate refresh that preserved unrelated edits.
+- The concurrent-workload rehearsal used only a local cue responder and disposable accounts. The first restore correctly cleared provider consent. The fixture now obtains fresh parental approval in the isolated copy. The benchmark protocol and complete timed sets belong to the family overview checks.
+- On the final restored candidate the learner saw one primary action across three assignments. The button context named the correct book, date and goal. The original session and both observation decisions survived. The browser check compares the session path separately from its workspace query string.
+
+### Review and limits
+
+Review found and corrected stale scheduled work, cancelled observation requests restored from old copies, mismatched grading of delayed questions, exhausted simpler variants, unsaved work lost during an outage, obsolete data after a parent opt-out, indistinguishable duplicate book titles and competing primary actions. The five delayed questions check independent accuracy. The separate teach-back still requires an explanation. The selected-page preview supports keyboard scrolling and reads only the verified text of permitted regions. A test mistook the prefix of a generated session or turn ID for a rejected negative diagram value. Reproducing it with a fixed ID verified the correction. The test checks both identifiers exactly and scans all other fields. Physical-device, educational quality and observed family results remain open.

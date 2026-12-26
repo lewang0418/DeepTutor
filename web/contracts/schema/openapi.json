@@ -10289,6 +10289,79 @@
         "title": "NotebookReference",
         "type": "object"
       },
+      "ObservationAssignment": {
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "book": {
+            "title": "Book",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "book",
+          "deadline",
+          "objectives",
+          "pending"
+        ],
+        "title": "ObservationAssignment",
+        "type": "object"
+      },
+      "ObservedResponse": {
+        "properties": {
+          "attempt_id": {
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "teaching": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "unsure",
+                  "conflict"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teaching"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "label",
+          "teaching"
+        ],
+        "title": "ObservedResponse",
+        "type": "object"
+      },
       "Occurrence": {
         "description": "One rendered instance of a stored event.",
         "properties": {
@@ -13090,6 +13163,158 @@
         "title": "SchoolAccount",
         "type": "object"
       },
+      "SchoolAssignmentProgress": {
+        "properties": {
+          "assessed": {
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocked": {
+            "title": "Blocked",
+            "type": "boolean"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "deadline": {
+            "format": "date",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "last_activity": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Activity"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolObjectiveProgress"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
+          "target_met": {
+            "title": "Target Met",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "untested": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Untested",
+            "type": "array"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "title",
+          "deadline",
+          "completed",
+          "total",
+          "last_activity",
+          "blocked",
+          "objectives",
+          "assessed",
+          "untested",
+          "target_met"
+        ],
+        "title": "SchoolAssignmentProgress",
+        "type": "object"
+      },
+      "SchoolAttemptResult": {
+        "properties": {
+          "assessed_at": {
+            "format": "date-time",
+            "title": "Assessed At",
+            "type": "string"
+          },
+          "correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct"
+          },
+          "kind": {
+            "enum": [
+              "recall",
+              "explain",
+              "familiar",
+              "unfamiliar",
+              "teach_back",
+              "early",
+              "delayed",
+              "error_puzzle"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning"
+          },
+          "repeated": {
+            "title": "Repeated",
+            "type": "boolean"
+          },
+          "support": {
+            "enum": [
+              "independent",
+              "assisted",
+              "unresolved",
+              "correction"
+            ],
+            "title": "Support",
+            "type": "string"
+          },
+          "translated": {
+            "title": "Translated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "assessed_at",
+          "kind",
+          "correct",
+          "reasoning",
+          "support",
+          "translated",
+          "repeated"
+        ],
+        "title": "SchoolAttemptResult",
+        "type": "object"
+      },
       "SchoolAuthority": {
         "additionalProperties": false,
         "properties": {
@@ -13332,6 +13557,30 @@
         "title": "SchoolData",
         "type": "object"
       },
+      "SchoolEvaluation": {
+        "properties": {
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationAssignment"
+            },
+            "title": "Assignments",
+            "type": "array"
+          },
+          "responses": {
+            "items": {
+              "$ref": "#/components/schemas/ObservedResponse"
+            },
+            "title": "Responses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "assignments",
+          "responses"
+        ],
+        "title": "SchoolEvaluation",
+        "type": "object"
+      },
       "SchoolEvent": {
         "properties": {
           "category": {
@@ -13471,6 +13720,221 @@
           "permissions"
         ],
         "title": "SchoolLinkChange",
+        "type": "object"
+      },
+      "SchoolMastery": {
+        "properties": {
+          "assisted": {
+            "title": "Assisted",
+            "type": "integer"
+          },
+          "attempted": {
+            "title": "Attempted",
+            "type": "integer"
+          },
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "corrections": {
+            "title": "Corrections",
+            "type": "integer"
+          },
+          "day_seven_hits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Seven Hits"
+          },
+          "delayed": {
+            "$ref": "#/components/schemas/SchoolRecallCheck"
+          },
+          "due": {
+            "items": {
+              "enum": [
+                "early",
+                "teach_back",
+                "delayed"
+              ],
+              "type": "string"
+            },
+            "title": "Due",
+            "type": "array"
+          },
+          "early": {
+            "$ref": "#/components/schemas/SchoolRecallCheck"
+          },
+          "established_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Established At"
+          },
+          "familiar_count": {
+            "title": "Familiar Count",
+            "type": "integer"
+          },
+          "familiar_hits": {
+            "title": "Familiar Hits",
+            "type": "integer"
+          },
+          "independent_successes": {
+            "title": "Independent Successes",
+            "type": "integer"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SchoolAttemptResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "practice_kind": {
+            "enum": [
+              "recall",
+              "explain",
+              "familiar",
+              "unfamiliar"
+            ],
+            "title": "Practice Kind",
+            "type": "string"
+          },
+          "reasoned_successes": {
+            "title": "Reasoned Successes",
+            "type": "integer"
+          },
+          "reasoned_transfers": {
+            "title": "Reasoned Transfers",
+            "type": "integer"
+          },
+          "recalls": {
+            "title": "Recalls",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolAttemptResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "rubric_version": {
+            "title": "Rubric Version",
+            "type": "integer"
+          },
+          "teach_back": {
+            "title": "Teach Back",
+            "type": "boolean"
+          },
+          "teach_back_attempted": {
+            "title": "Teach Back Attempted",
+            "type": "boolean"
+          },
+          "transfer_attempts": {
+            "title": "Transfer Attempts",
+            "type": "integer"
+          },
+          "transfers": {
+            "title": "Transfers",
+            "type": "integer"
+          },
+          "unresolved": {
+            "title": "Unresolved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rubric_version",
+          "level",
+          "established_at",
+          "latest",
+          "results",
+          "attempted",
+          "correct",
+          "recalls",
+          "reasoned_successes",
+          "transfer_attempts",
+          "transfers",
+          "reasoned_transfers",
+          "independent_successes",
+          "assisted",
+          "unresolved",
+          "early",
+          "delayed",
+          "day_seven_hits",
+          "teach_back",
+          "teach_back_attempted",
+          "familiar_hits",
+          "familiar_count",
+          "corrections",
+          "due",
+          "practice_kind"
+        ],
+        "title": "SchoolMastery",
+        "type": "object"
+      },
+      "SchoolObjectiveProgress": {
+        "properties": {
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "mastery": {
+            "$ref": "#/components/schemas/SchoolMastery"
+          },
+          "needs_practice": {
+            "title": "Needs Practice",
+            "type": "boolean"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "objective_id",
+          "goal",
+          "target",
+          "mastery",
+          "needs_practice"
+        ],
+        "title": "SchoolObjectiveProgress",
+        "type": "object"
+      },
+      "SchoolObservationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "SchoolObservationRequest",
         "type": "object"
       },
       "SchoolPage": {
@@ -13757,6 +14221,81 @@
         "title": "SchoolPreferences",
         "type": "object"
       },
+      "SchoolProgress": {
+        "properties": {
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolAssignmentProgress"
+            },
+            "title": "Assignments",
+            "type": "array"
+          },
+          "recording": {
+            "title": "Recording",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recording",
+          "assignments"
+        ],
+        "title": "SchoolProgress",
+        "type": "object"
+      },
+      "SchoolRecallCheck": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "delay_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Seconds"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "untested",
+              "incomplete",
+              "met",
+              "review"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "due_at",
+          "delay_seconds",
+          "hits",
+          "count"
+        ],
+        "title": "SchoolRecallCheck",
+        "type": "object"
+      },
       "SchoolRegion": {
         "additionalProperties": false,
         "properties": {
@@ -13839,6 +14378,91 @@
           "previous"
         ],
         "title": "SchoolRemoval",
+        "type": "object"
+      },
+      "SchoolReview": {
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocked": {
+            "title": "Blocked",
+            "type": "boolean"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "early",
+              "teach_back",
+              "delayed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "objective_id",
+          "goal",
+          "kind",
+          "blocked"
+        ],
+        "title": "SchoolReview",
+        "type": "object"
+      },
+      "SchoolReviewQueue": {
+        "properties": {
+          "recording": {
+            "title": "Recording",
+            "type": "boolean"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolReview"
+            },
+            "title": "Reviews",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recording",
+          "reviews"
+        ],
+        "title": "SchoolReviewQueue",
+        "type": "object"
+      },
+      "SchoolTeachingMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "teaching": {
+            "enum": [
+              "yes",
+              "no",
+              "unsure"
+            ],
+            "title": "Teaching",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "teaching"
+        ],
+        "title": "SchoolTeachingMatch",
         "type": "object"
       },
       "SchoolToday": {
@@ -57577,7 +58201,12 @@
         "responses": {
           "200": {
             "content": {
-              "image/png": {}
+              "image/png": {},
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
             },
             "description": "Successful Response"
           },
@@ -58802,6 +59431,136 @@
           }
         },
         "summary": "My School Privacy",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/me/progress": {
+      "get": {
+        "operationId": "progress_api_school_me_progress_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolProgress"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Progress",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/me/reviews": {
+      "get": {
+        "operationId": "review_queue_api_school_me_reviews_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolReviewQueue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Queue",
         "tags": [
           "school-learning"
         ]
@@ -60818,6 +61577,255 @@
           }
         },
         "summary": "Accept Diagram",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/students/{student_id}/evaluation": {
+      "get": {
+        "operationId": "evaluation_api_school_students__student_id__evaluation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolEvaluation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluation",
+        "tags": [
+          "school-learning"
+        ]
+      },
+      "put": {
+        "operationId": "match_prior_teaching_api_school_students__student_id__evaluation_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolTeachingMatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolEvaluation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Match Prior Teaching",
+        "tags": [
+          "school-learning"
+        ]
+      }
+    },
+    "/api/school/students/{student_id}/evaluation/assignments/{assignment_id}": {
+      "put": {
+        "operationId": "observe_session_api_school_students__student_id__evaluation_assignments__assignment_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolObservationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolEvaluation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Observe Session",
         "tags": [
           "school-learning"
         ]

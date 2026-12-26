@@ -34,11 +34,13 @@ def host_controls(data: Path) -> dict[str, str]:
 
 # Opaque digests suffice to identify a withdrawn or changed authority. Never copy
 # textbook contents, answers or provider input into the separate decision file.
+_REQUEST_FIELDS = "student_id,assignment_id,scope_version,parent_id,requested_at"
 _ACCESS = {
     "school_students": "student_id,preferences",
     "school_pages": "page_id,book_id,revision,verified,discarded,checksum",
     "school_assignments": "assignment_id,student_id,version,scope_version,relationship_id,status",
     "school_imports": "import_id,book_id,status,dispatching",
+    "school_observation_requests": _REQUEST_FIELDS,
 }
 
 
@@ -46,14 +48,50 @@ def tables(db: Connection) -> set[str]:
     return {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 
 
+def _digest(table: str, *fields: object) -> str:
+    return hashlib.sha256(json.dumps([table, *fields]).encode()).hexdigest()
+
+
 def access(db: Connection) -> list[str]:
     names = tables(db)
-    return [
-        hashlib.sha256(json.dumps([table, *r]).encode()).hexdigest()
+    result = [
+        _digest(table, *r)
         for table, fields in _ACCESS.items()
         if table in names
         for r in db.execute(f"SELECT {fields} FROM {table}")
     ]
+    if "school_evidence" in names:
+        # Only the teaching decision on the original observed response is mutable.
+        result.extend(
+            _digest("school_evidence", *row)
+            for row in db.execute(
+                """SELECT student_id,assignment_id,scope_version,objective_id,attempt_id,teaching
+                   FROM school_evidence WHERE observed=1 AND correction_of IS NULL"""
+            )
+        )
+    return result
+
+
+def _reconcile_requests(db: Connection, current: set[str], guardians: dict) -> None:
+    # Each request is good for a single session. A later one for the same
+    # assignment cannot renew a consumed or withdrawn request in the backup.
+    rows = db.execute(
+        f"""SELECT {_REQUEST_FIELDS},relationship_id,permissions
+            FROM school_observation_requests LEFT JOIN school_links USING(student_id,parent_id)"""
+    ).fetchall()
+    for *request, relationship, permissions in rows:
+        guardian = guardians.get(relationship)
+        if (
+            guardian
+            and "view_reports" in guardian[2]
+            and {"manage_student_data", "view_reports"} <= set(json.loads(permissions))
+            and _digest("school_observation_requests", *request) in current
+        ):
+            continue
+        db.execute(
+            "DELETE FROM school_observation_requests WHERE student_id=? AND assignment_id=?",
+            request[:2],
+        )
 
 
 def usage(db: Connection) -> dict[str, tuple[str, int, bool]]:
@@ -90,11 +128,15 @@ def _verify_textbooks(db: Connection) -> None:
 
 
 def verify(db: Connection, state: dict) -> None:
-    check(
-        set(access(db)).issubset(state["access"]),
-        "Learner settings or material permissions changed. Use a current household backup.",
-    )
     names = tables(db)
+    current = set(state["access"])
+    if "school_observation_requests" in names:
+        _reconcile_requests(db, current, state["guardians"])
+    check(
+        set(access(db)).issubset(current),
+        "Learner settings, material permissions or teaching records changed. "
+        "Use a current household backup.",
+    )
     if "school_imports" in names:
         # Never resume a possibly dispatched operation. Undispatched work may be
         # reviewed locally even if the parent approves a provider again later.

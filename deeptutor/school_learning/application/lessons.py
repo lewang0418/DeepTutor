@@ -31,6 +31,7 @@ from ..security.providers import authorized_config
 from ..storage import database, tutoring
 from ..storage import lessons as repo
 from . import assignment_service
+from .mastery import claim_observed, record_evidence, require_review, review_is_current
 
 _NORMAL: tuple[ProblemKind, ...] = (
     "recall",
@@ -40,22 +41,6 @@ _NORMAL: tuple[ProblemKind, ...] = (
     "error_puzzle",
     "unfamiliar",
 )
-
-
-# Epic 6 supplies the academic projection in this transaction. No rewards or
-# independent mastery decisions are made by the lesson service.
-def claim_observed(db: sqlite3.Connection, student_id: str, assignment_id: str) -> bool:
-    return False
-
-
-def record_evidence(db: sqlite3.Connection, **evidence: object) -> list[str]:
-    return []
-
-
-def require_review(
-    db: sqlite3.Connection, student_id: str, assignment_id: str, objective_id: str, kind: str
-) -> str:
-    raise SchoolError("REVIEW_UNAVAILABLE", 409)
 
 
 @dataclass(frozen=True)
@@ -103,6 +88,11 @@ def _check_retention(db: sqlite3.Connection, student_id: str) -> str:
     return cutoff.isoformat()
 
 
+def require_current_review(db: sqlite3.Connection, item: Activity) -> None:
+    if not review_is_current(db, item.scope, item.objective, item.session):
+        raise SchoolError("REVIEW_UNAVAILABLE", 409)
+
+
 def activity(
     db: sqlite3.Connection,
     student_id: str,
@@ -128,7 +118,9 @@ def activity(
         raise SchoolError("EXERCISE_UNAVAILABLE", 409) from None
     if problem.family != objective.concept or problem.problem_id != exercise["problem_id"]:
         raise SchoolError("ASSIGNMENT_SCOPE_CHANGED", 409)
+    item = Activity(session, exercise, scope, objective, source, problem)
     if active:
+        require_current_review(db, item)
         if (
             session["paused"]
             or session["finished"]
@@ -139,7 +131,7 @@ def activity(
             learning_time.require_practice(db, student_id, scope.assignment_id)
         else:
             check_balance(db, student_id, scope.assignment_id)
-    return Activity(session, exercise, scope, objective, source, problem)
+    return item
 
 
 def _choose(
@@ -149,6 +141,15 @@ def _choose(
 
 
 def variants(
+    db: sqlite3.Connection, session: sqlite3.Row, objective: AssignmentObjective, kind: ProblemKind
+) -> list[Problem]:
+    options = _available(db, session, objective, kind)
+    if not options:
+        raise SchoolError("PRACTICE_VARIANT_UNAVAILABLE", 409)
+    return options
+
+
+def _available(
     db: sqlite3.Connection, session: sqlite3.Row, objective: AssignmentObjective, kind: ProblemKind
 ) -> list[Problem]:
     permitted = security.settings(db, session["student_id"]).progress
@@ -166,9 +167,52 @@ def variants(
             valid.append(problem)
             if len(valid) == 4:
                 break
-    if not valid:
-        raise SchoolError("PRACTICE_VARIANT_UNAVAILABLE", 409)
     return valid
+
+
+def _recover_practice(
+    db: sqlite3.Connection, session: sqlite3.Row, objective: AssignmentObjective
+) -> None:
+    """Only an explicit Practice request may replace an exhausted, unissued step."""
+    session_id = session["session_id"]
+    exercise = repo.current(db, session_id)
+    position = exercise["position"] + 1
+    plan = json.loads(session["plan"])
+    latest = _last(db, exercise["exercise_id"])
+    if (
+        not latest
+        or latest.correct is None
+        or latest.revision != exercise["draft_revision"]
+        or position >= len(plan)
+    ):
+        return
+    if _available(db, session, objective, plan[position]):
+        return
+    student = session["student_id"]
+    item = activity(db, student, exercise["exercise_id"], active=False)
+    if latest.correct and item.problem.reason_required and not latest.reasoning:
+        return
+    # Keep the same scope, source rotation, difficulty and distinct-problem
+    # history. An unused recall can bridge an exhausted comparison set.
+    preferred = require_review(
+        db, student, session["assignment_id"], objective.objective_id, "practice"
+    )
+    state = repo.guidance(db, session_id)
+    choices: tuple[ProblemKind, ...] = ("recall", "familiar", "explain")
+    if not state or state["difficulty"] != "simpler":
+        choices = (cast(ProblemKind, preferred), *choices)
+    for kind in dict.fromkeys(choices):
+        if kind == plan[position]:
+            continue
+        options = _available(db, session, objective, kind)
+        if options:
+            plan[position] = kind
+            db.execute(
+                "UPDATE school_lesson_sessions SET plan=? WHERE session_id=?",
+                (json.dumps(plan), session_id),
+            )
+            move(db, item, options[0])
+            return
 
 
 def start(
@@ -196,10 +240,24 @@ def start(
                AND s.kind='normal' AND s.finished=0 AND g.step IS NOT NULL""",
             (student_id, assignment_id, scope.scope_version, objective.objective_id),
         ).fetchone()
+    if (
+        existing
+        and not existing["finished"]
+        and not review_is_current(db, scope, objective, existing)
+    ):
+        # Release the one-open-session slot without deleting saved receipts.
+        # The transaction rolls back unless a new check is actually due.
+        db.execute(
+            "UPDATE school_lesson_sessions SET finished=1, paused=1 WHERE session_id=?",
+            (existing["session_id"],),
+        )
+        existing = None
     if existing is not None and (request.kind == "normal" or not existing["finished"]):
         session_id = existing["session_id"]
         if learning_time.balance(db, student_id, assignment_id).stopped:
             return view(db, student_id, session_id)
+        if request.kind == "practice":
+            _recover_practice(db, existing, objective)
         return resume(db, student_id, session_id)
     learning_time.require_practice(db, student_id, assignment_id)
     plan = list(_NORMAL)
@@ -350,7 +408,9 @@ def summary(
     return finished, planned, latest
 
 
-def view(db: sqlite3.Connection, student_id: str, session_id: str) -> LessonView:
+def view(
+    db: sqlite3.Connection, student_id: str, session_id: str, *, closing: bool = False
+) -> LessonView:
     session = repo.session(db, student_id, session_id)
     exercise = repo.current(db, session_id)
     item = activity(db, student_id, exercise["exercise_id"], active=False)
@@ -363,7 +423,7 @@ def view(db: sqlite3.Connection, student_id: str, session_id: str) -> LessonView
         else "completed"
         if session["finished"]
         else "summary"
-        if session["paused"]
+        if session["paused"] or closing
         else "active"
     )
     total = len(json.loads(session["plan"]))
@@ -374,6 +434,7 @@ def view(db: sqlite3.Connection, student_id: str, session_id: str) -> LessonView
     draft = None
     turn = None
     if status == "active":
+        require_current_review(db, item)
         if not db.execute("PRAGMA query_only").fetchone()[0]:
             tutoring.expire(db, exercise["exercise_id"])
         task = LessonTask(
@@ -482,7 +543,7 @@ def submit(
         raise SchoolError("ANSWER_REQUIRED", 422)
     correction = request.correction_of is not None
     result = assess(item.problem, response, correction=correction)
-    reason_needed = item.problem.reason_required or (correction and item.problem.kind == "familiar")
+    reason_needed = item.problem.needs_reason(correction=correction)
     if (
         result.correct
         and reason_needed
@@ -630,10 +691,11 @@ def move(db: sqlite3.Connection, item: Activity, problem: Problem) -> None:
 
 
 def finish(db: sqlite3.Connection, student_id: str, session_id: str) -> LessonView:
-    current = view(db, student_id, session_id)
+    # A learner can still stop a revoked check without opening another exercise.
+    current = view(db, student_id, session_id, closing=True)
     learning_time.end_practice(db, student_id, current.assignment_id)
     db.execute(
-        "UPDATE school_lesson_sessions SET paused=1, finished=? WHERE session_id=?",
+        "UPDATE school_lesson_sessions SET paused=1, finished=finished OR ? WHERE session_id=?",
         (int(current.completed == current.total), session_id),
     )
     if not security.settings(db, student_id).progress:

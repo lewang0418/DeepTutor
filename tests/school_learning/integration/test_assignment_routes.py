@@ -172,6 +172,15 @@ def test_scoped_text_and_visual_boundary_with_interrupted_access(family, book, m
     with Image.open(BytesIO(source.content)) as image:
         assert image.size == (300, 200) and image.getpixel((0, 0)) == (255, 0, 0)
         assert image.getextrema()[0][0] == 255  # Red and white, never the blue lower region.
+    accept_text = {"Accept": "text/plain"}
+    text = h.as_user("emma").get(path, headers=accept_text)
+    assert text.status_code == 200 and text.headers["content-type"].startswith("text/plain")
+    assert text.text == "1/3 vai 1/4? Sivu 42"
+    assert text.headers["x-school-printed"] == "42" and "no-store" in text.headers["cache-control"]
+    assert h.as_user("lee").get(path, headers=accept_text).status_code == 404
+    assert h.as_user("alex").get(path, headers=accept_text).status_code == 403
+    excluded = path.replace(ref.page_id, book.pages[1].page_id)
+    assert h.as_user("emma").get(excluded, headers=accept_text).status_code == 404
     assert h.as_user("lee").get(path).status_code == 404
     assert (
         h.as_user("emma").get(path.replace(ref.page_id, book.pages[1].page_id)).status_code == 404
@@ -192,6 +201,7 @@ def test_scoped_text_and_visual_boundary_with_interrupted_access(family, book, m
             service.resolve_scope(db, h.ids["emma"], aid, 1)
         assert err.value.code == "ASSIGNMENT_SCOPE_CHANGED"
     assert h.as_user("emma").get(path).status_code == 409
+    assert h.as_user("emma").get(path, headers=accept_text).status_code == 409
     assert h.as_user("emma").get("/me/today").json() == {"assignments": []}
     assert h.as_user("alex").get("/assignments/" + aid).json()["issues"]
 
@@ -232,6 +242,9 @@ def test_narrow_selection_preserves_time_and_stable_objectives(family, book, mon
     learner = h.as_user("emma")
     obj = learner.get("/me/assignments/" + aid).json()["objectives"]
     assert learner.get(old).is_success
+    accept_text = {"Accept": "text/plain"}
+    text = learner.get(old, headers=accept_text)
+    assert text.text == "1/3 vai 1/4? Sivu 45\n\nSalainen osa 45"
     assert learner.post(pulse, json=active).json()["used_seconds"] == 0
     instant[0] += timedelta(seconds=30)
     assert learner.post(pulse, json=active).json()["used_seconds"] == 30
@@ -245,6 +258,13 @@ def test_narrow_selection_preserves_time_and_stable_objectives(family, book, mon
     assert confirm(h, partial, action="narrow").json() == saved.json()
     assert preview(h, item, plan()["selection"]).status_code == 409
     learner = h.as_user("emma")
+    assert learner.get(old, headers=accept_text).status_code == 409
+    assert (
+        learner.get(
+            old.replace("scope_version=1", "scope_version=2"), headers=accept_text
+        ).status_code
+        == 404
+    )
     assert learner.get(old).status_code == 409
     assert learner.get(old.replace("scope_version=1", "scope_version=2")).status_code == 404
     assert learner.post(pulse, json=active).status_code == 409

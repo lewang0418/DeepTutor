@@ -80,7 +80,7 @@ def varied(previous: Problem, proposal: Problem) -> bool:
         return False
     if previous.kind == "recall" and proposal.kind == "recall":
         return previous.left != proposal.left
-    if previous.kind == "recall":
+    if "recall" in (previous.kind, proposal.kind):
         return True
     return {previous.left, previous.right} != {proposal.left, proposal.right}
 

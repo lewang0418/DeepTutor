@@ -55,6 +55,27 @@ def test_comparison_and_english_keep_key_private():
     )
 
 
+@pytest.mark.parametrize("concept", ["unit_comparison", "equivalence"])
+def test_delayed_accuracy_and_teach_back_have_distinct_instructions(concept):
+    for problem in candidates(concept, "delayed", "standard"):
+        assert not problem.reason_required and problem.needs_reason(correction=True)
+        assert "Perustele" not in problem.question
+        assert "Explain your reasoning" not in problem.english
+        assert assess(problem, Answer(answer=problem.key)).correct
+        # A note attached to an accuracy check can never establish reasoning.
+        assert (
+            assess(problem, Answer(answer=problem.key, reasoning="Kalat lentävät.")).reasoning
+            is None
+        )
+    for kind in ("teach_back", "early"):
+        check = next(candidates(concept, kind, "standard"))
+        assert check.reason_required and "Perustele" in check.question
+        assert "Explain your reasoning" in check.english
+        assert (
+            assess(check, Answer(answer=check.key, reasoning="Kalat lentävät.")).reasoning is None
+        )
+
+
 def test_equal_whole_drawing_checks_partitions_and_conflicts():
     p = next(candidates("unit_comparison", "explain", "standard"))
     drawing = StripModel(left_parts=3, right_parts=4, left_shaded=1, right_shaded=1, wholes="equal")

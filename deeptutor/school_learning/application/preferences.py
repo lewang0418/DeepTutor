@@ -2,7 +2,7 @@
 
 from sqlite3 import Connection
 
-from deeptutor.school_learning import lessons
+from deeptutor.school_learning import lessons, mastery
 from deeptutor.school_learning.contracts.family import CollectionPolicy, SchoolPreferences
 from deeptutor.school_learning.errors import SchoolError
 from deeptutor.school_learning.security import audit, privacy, require_parent
@@ -72,8 +72,10 @@ def apply_controls(
         )
     if "reasoning" in cleared:
         lessons.clear_reasoning(db, student_id)
+        mastery.clear_reasoning(db, student_id)
     if "progress" in cleared:
         lessons.clear_progress(db, student_id)
+        mastery.clear_progress(db, student_id)
     privacy.cleanup(db, student_id)
 
 

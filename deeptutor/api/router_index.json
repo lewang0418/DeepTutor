@@ -1,5 +1,5 @@
 {
-  "fingerprint": "642de5b2c09e3f5c5a909e50ecff356a4e8b3ce33a780c05589ab9ffa537f245",
+  "fingerprint": "f1204f3da57a8f677d246b8fbbf2684431dfcfb967776321274b6ec719dc044b",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -4026,6 +4026,46 @@
       {
         "path": "/attempts/{attempt_id}/work",
         "name": "review_work",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/evaluation",
+        "name": "evaluation",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/evaluation/assignments/{assignment_id}",
+        "name": "observe_session",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/students/{student_id}/evaluation",
+        "name": "match_prior_teaching",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/me/progress",
+        "name": "progress",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/reviews",
+        "name": "review_queue",
         "kind": "http",
         "methods": [
           "GET"

@@ -33,9 +33,9 @@ _References — FR15–16, FR19 · BR05 · NFR20 · UX-DR6, 31, 82, 110, 183–1
 - [x] Check target and date round trips, mismatched concept rejection, stale edits and absence of academic side effects.
 - [x] Verify current permissions and protected data handling in both layouts. Run focused tests before integration.
 
-## Remaining acceptance checks
+## Follow-up verification
 
-- [ ] Verify target and current mastery side by side when Epic 6 is integrated.
+- [x] A signed learner saw the untested or current result beside the chosen level-5 target. Two assignments from the same book retained their separate dates and goals. [Verified in Epic 6](school-verification.md#epic-6).
 
 ## Dev Notes
 

@@ -4,15 +4,8 @@ import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { BookOpenCheck, CircleCheck, Lightbulb } from 'lucide-react'
 import { schoolGet } from '../api'
-import {
-  inaccessible,
-  panel,
-  readMath,
-  secondary,
-  useWords,
-  type Outcome,
-  type Work,
-} from './common'
+import { MathText } from '../MathText'
+import { inaccessible, panel, secondary, useWords, type Outcome, type Work } from './common'
 
 const SubmittedDrawing = dynamic(() => import('./DrawingArea').then(mod => mod.SubmittedDrawing))
 
@@ -35,7 +28,9 @@ export function LessonFeedback({
         {lessonText(success ? 'answerOK' : result.correct === false ? 'tryAgain' : 'unclear')}
       </h3>
       {success && result.reasoning && <p>{lessonText('reasoningOK')}</p>}
-      <p>{result.feedback}</p>
+      <p>
+        <MathText value={result.feedback} />
+      </p>
       {result.assisted && <p className="text-sm">{lessonText('assisted')}</p>}
       {result.next_step && (
         <p className="font-medium">
@@ -117,15 +112,23 @@ export function Review({ result, onInvalid }: { result: Outcome; onInvalid: () =
       {work && (
         <div className="space-y-3 break-words">
           <p>{lessonText('page', { page: work.printed_page })}</p>
-          <p className="font-medium" aria-label={readMath(work.question)}>
-            {work.question}
+          <p className="font-medium">
+            <MathText value={work.question} />
           </p>
-          <p aria-label={readMath(work.answer.answer)}>{work.answer.answer}</p>
-          {work.answer.reasoning && <p className="whitespace-pre-wrap">{work.answer.reasoning}</p>}
+          <p>
+            <MathText value={work.answer.answer} />
+          </p>
+          {work.answer.reasoning && (
+            <p className="whitespace-pre-wrap">
+              <MathText value={work.answer.reasoning} />
+            </p>
+          )}
           {work.answer.strokes?.length || work.answer.model ? (
             <SubmittedDrawing value={work.answer} />
           ) : null}
-          <p>{work.outcome.feedback}</p>
+          <p>
+            <MathText value={work.outcome.feedback} />
+          </p>
         </div>
       )}
     </div>

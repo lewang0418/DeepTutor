@@ -107,7 +107,7 @@ def learner_assignment(
 @router.get(
     "/assignments/{assignment_id}/pages/{page_id}/source",
     response_class=Response,
-    responses={200: {"content": {"image/png": {}}}},
+    responses={200: {"content": {"image/png": {}, "text/plain": {"schema": {"type": "string"}}}}},
 )
 def assigned_source(
     request: Request,
@@ -118,9 +118,23 @@ def assigned_source(
 ) -> Response:
     _identity_only(request, versioned=True)
     with transaction(write=False) as db:
+        if request.headers.get("accept", "").strip().lower() == "text/plain":
+            # Use only the selected, verified regions. A page-level transcript
+            # or diagram description may contain neighbouring sections.
+            scope = assignments.resolve_scope(db, current, assignment_id, scope_version)
+            selected = [source for source in scope.sources if source.page_id == page_id]
+            if not selected:
+                raise SchoolError("RESOURCE_NOT_FOUND", 404)
+            return Response(
+                content="\n\n".join(source.text for source in selected),
+                media_type="text/plain",
+                headers={"X-School-Printed": str(selected[0].printed), "Vary": "Accept"},
+            )
         printed, data = source_image(db, current, assignment_id, scope_version, page_id)
     return Response(
-        content=data, media_type="image/png", headers={"X-School-Printed": str(printed)}
+        content=data,
+        media_type="image/png",
+        headers={"X-School-Printed": str(printed), "Vary": "Accept"},
     )
 
 

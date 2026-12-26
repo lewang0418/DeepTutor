@@ -1,5 +1,5 @@
 # generated: 2026-12-26T14:20:54+02:00
-# last_updated: 2026-12-26T23:36:56+02:00
+# last_updated: 2026-12-27T00:04:49+02:00
 # project: DeepTutor
 # project_key: NOKEY
 # tracking_system: file-system
@@ -36,7 +36,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-12-26T14:20:54+02:00'
-last_updated: '2026-12-26T23:36:56+02:00'
+last_updated: '2026-12-27T00:04:49+02:00'
 project: DeepTutor
 project_key: NOKEY
 tracking_system: file-system
@@ -111,14 +111,14 @@ development_status:
   epic-5-retrospective: optional
 
   # Epic 6 — Knowledge Mastery and Retention
-  epic-6: backlog
-  6-1-distinguish-independent-work-from-aided-practice: backlog
-  6-2-see-the-difference-between-remembering-and-understanding: backlog
-  6-3-demonstrate-application-on-familiar-and-unfamiliar-problems: backlog
-  6-4-find-untested-objectives-and-practise-remaining-gaps: backlog
-  6-5-return-for-a-short-delayed-recall-check: backlog
-  6-6-demonstrate-deep-mastery-after-seven-days: backlog
-  6-7-review-progress-without-mistaking-activity-for-mastery: backlog
+  epic-6: done
+  6-1-distinguish-independent-work-from-aided-practice: done
+  6-2-see-the-difference-between-remembering-and-understanding: done
+  6-3-demonstrate-application-on-familiar-and-unfamiliar-problems: done
+  6-4-find-untested-objectives-and-practise-remaining-gaps: done
+  6-5-return-for-a-short-delayed-recall-check: done
+  6-6-demonstrate-deep-mastery-after-seven-days: done
+  6-7-review-progress-without-mistaking-activity-for-mastery: done
   epic-6-retrospective: optional
 
   # Epic 7 — Parental Insights and Intervention

@@ -76,6 +76,41 @@ it('opens the current region in Finnish, restores focus and preserves work on Es
   expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:permitted')
 })
 
+it('requests only the authorised page as readable text and clears it after revocation', async () => {
+  const invalid = vi.fn()
+  const send = vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(source())
+    .mockResolvedValueOnce(
+      new Response('1/3 vai 1/4?', {
+        headers: { 'X-School-Printed': '42', 'Content-Type': 'text/plain; charset=utf-8' },
+      })
+    )
+    .mockResolvedValueOnce(new Response(null, { status: 409 }))
+  render(
+    <SourceViewer
+      assignmentId="fractions"
+      scopeVersion={2}
+      pageId="p42"
+      onClose={vi.fn()}
+      onUnavailable={invalid}
+    />
+  )
+  expect(await screen.findByRole('region', { name: 'Selaa sivua 42' })).toHaveAttribute(
+    'tabindex',
+    '0'
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Näytä teksti' }))
+  expect(await screen.findByText('1/3 vai 1/4?')).toHaveAttribute('aria-hidden', 'true')
+  expect(screen.getByText('1 jaettuna luvulla 3 vai 1 jaettuna luvulla 4?')).toBeInTheDocument()
+  expect(send.mock.calls[1][0]).toBe(send.mock.calls[0][0])
+  expect(new Headers(send.mock.calls[1][1]?.headers).get('Accept')).toBe('text/plain')
+  fireEvent(window, new Event('focus'))
+  expect(await screen.findByRole('alert')).toHaveTextContent(fi.sourceUnavailable)
+  expect(screen.queryByText('1/3 vai 1/4?')).toBeNull()
+  expect(invalid).toHaveBeenCalledOnce()
+})
+
 it('removes a revoked original when returning to the document', async () => {
   const invalid = vi.fn()
   vi.spyOn(globalThis, 'fetch')
@@ -393,4 +428,52 @@ it('removes old details when an authoritative refresh stops listing a task', asy
   page.rerender(<TodayAssignments assignments={[]} />)
   expect(screen.queryByText(library.goals[0].goal)).toBeNull()
   expect(screen.queryByText(assignment.book_title)).toBeNull()
+})
+
+it('highlights one visible goal, preferring unfinished work and identifying each action', async () => {
+  const other = { ...assignment, assignment_id: 'b', book_title: 'Toinen kirja', overdue: false }
+  const done = { ...assignment, assignment_id: 'done' }
+  const limit = { ...assignment, assignment_id: 'limit' }
+  const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+    const path = String(url)
+    if (init?.method === 'POST') return Response.json({ session_id: 'approved' })
+    if (!path.includes('/sessions')) return Response.json(assignment)
+    const status = path.includes('done/') ? 'completed' : path.includes('limit/') ? 'limit' : 'new'
+    return Response.json(
+      ['Vertaa', 'Perustele'].map((objective, index) => ({
+        objective_id: 'o' + index,
+        objective,
+        status: path.includes('/b/') && index ? 'ongoing' : status,
+        session_id: status === 'completed' ? 'closed' : null,
+        completed: status === 'completed' ? 6 : 0,
+        total: 6,
+        scope_version: 1,
+        can_continue: false,
+      }))
+    )
+  })
+  const { container } = render(<TodayAssignments assignments={[done, limit, assignment, other]} />)
+  const primary = () => container.querySelectorAll('button.bg-primary')
+  const resume = await screen.findByRole('button', { name: 'Jatka' })
+  await waitFor(() => expect(primary()).toHaveLength(1))
+  expect(primary()[0]).toBe(resume)
+  expect(resume).toHaveAccessibleDescription('Toinen kirja · 8.1.2027 · Perustele')
+  fireEvent.click(resume)
+  await waitFor(() =>
+    expect(requests).toHaveBeenCalledWith(
+      expect.stringContaining('/b/sessions'),
+      expect.objectContaining({
+        method: 'POST',
+        body: expect.stringContaining('"objective_id":"o1"'),
+      })
+    )
+  )
+  fireEvent.change(screen.getByLabelText(fi.filter), { target: { value: 'overdue' } })
+  await waitFor(() => expect(primary()).toHaveLength(1))
+  expect(primary()[0]).toHaveAccessibleDescription(assignment.book_title + ' · 8.1.2027 · Vertaa')
+  fireEvent.click(screen.getAllByRole('button', { name: fi.details })[2])
+  await screen.findByText(fi.boundary)
+  await waitFor(() => expect(primary()).toHaveLength(1))
+  expect(screen.getAllByRole('button', { name: 'Aloita' })).toHaveLength(2)
+  expect(primary()[0]).toHaveAccessibleDescription(assignment.book_title + ' · 8.1.2027 · Vertaa')
 })

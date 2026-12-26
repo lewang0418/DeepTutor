@@ -65,9 +65,10 @@ def cutoff(db: Connection, student_id: str) -> datetime:
 
 
 def cleanup(db: Connection, student_id: str) -> None:
-    from deeptutor.school_learning import assignments, lessons, textbooks
+    from deeptutor.school_learning import assignments, lessons, mastery, textbooks
 
     before = cutoff(db, student_id)
+    mastery.retire(db, student_id, before)
     lessons.retire(db, student_id, before)
     assignments.retire(db, student_id, before)
     textbooks.retire(db, student_id, before)

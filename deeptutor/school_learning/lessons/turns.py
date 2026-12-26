@@ -79,6 +79,7 @@ class LessonTurns:
             db, student, turn["exercise_id"], active=not completed_generation, observe=False
         )
         if completed_generation:
+            lessons.require_current_review(db, item)
             lessons.check_balance(db, student, item.scope.assignment_id)
         if action in _PURPOSE:
             lessons.authorized_config(db, student, _PURPOSE[action])
